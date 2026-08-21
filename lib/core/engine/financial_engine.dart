@@ -1,0 +1,604 @@
+import 'package:flutter/foundation.dart';
+import '../../data/data_manager.dart';
+import '../../data/local/database.dart' as db;
+import 'package:drift/drift.dart' as drift;
+import '../services/interfaces.dart';
+import '../services/sponsorship_service.dart';
+import '../services/ticket_revenue_service.dart';
+import '../services/game_clock.dart';
+
+/// Financial Management System
+///
+/// Manages team economics:
+/// - Weekly income from matches, TV rights, sponsors
+/// - Weekly expenses for salaries and facilities
+/// - Budget tracking and sustainability checks
+/// - Financial transaction logging
+///
+/// This class implements [FinancialSystem] interface for dependency injection.
+///
+/// ARCHITECTURE NOTES:
+/// - Simple, focused responsibility (finances only)
+/// - No external dependencies beyond DataManager
+/// - All calculations are clearly named and documented
+/// - Maintains financial audit trail
+///
+/// USAGE:
+/// ```dart
+/// final finances = FinancialEngine(dataManager: dataManager);
+/// final income = await finances.calculateWeeklyIncome(teamId);
+/// final expenses = await finances.calculateWeeklyExpenses(teamId);
+/// await finances.processWeeklyFinances(teamId);
+/// ```
+class FinancialEngine implements FinancialSystem {
+  final DataManager _dataManager;
+
+  // SPON/TICKETS-FIX: servicios reales de patrocinios y taquilla (antes eran
+  // código muerto y el motor usaba hardcodes por posición).
+  final SponsorshipService _sponsorshipService;
+  final TicketRevenueService _ticketRevenueService;
+
+  /// SPON-FIX: resto de pago en MILES de € por equipo. Los contratos pagan
+  /// €K/semana pero fundsMillions es entero → el resto (<1M) se acumula aquí
+  /// para la semana siguiente (la media pagada es exactamente anual/52).
+  static final Map<String, int> _sponsorshipRemainderK = {};
+
+  /// FIN-A3-FIX: recorte salarial ACTIVO por equipo (0.0 - 0.15). Antes el
+  /// recorte se aplicaba sobre el salario YA recortado cada semana en deuda
+  /// (composición exponencial: 3 semanas en rojo grave = salarios ×0.61 para
+  /// siempre). Ahora solo se escala cuando la deuda pasa a un nivel peor y se
+  /// RESTAURA al recuperar saldo positivo.
+  static final Map<String, double> _activeSalaryCut = {};
+
+  /// Creates a new FinancialEngine with dependency injection
+  ///
+  /// Parameters:
+  /// - [dataManager]: Data manager for repository access
+  FinancialEngine({required DataManager dataManager})
+    : _dataManager = dataManager,
+      _sponsorshipService = SponsorshipService(dataManager: dataManager),
+      _ticketRevenueService = TicketRevenueService(dataManager: dataManager) {
+    if (kDebugMode) {
+      debugPrint('✓ FinancialEngine initialized with dependencies');
+    }
+  }
+
+  /// Legacy constructor for backward compatibility
+  ///
+  /// DO NOT USE in new code. Use the named constructor above instead.
+  /// This exists only for compatibility with existing code.
+  ///
+  /// DEPRECATED: Will be removed in v2.0
+  @Deprecated('Use FinancialEngine(dataManager: ...) constructor instead')
+  factory FinancialEngine.legacy(DataManager dataManager) {
+    return FinancialEngine(dataManager: dataManager);
+  }
+
+  /// Calcula ingresos semanales de un equipo
+  @override
+  Future<int> calculateWeeklyIncome(String teamId) async {
+    int totalIncome = 0;
+
+    // Ingresos por partidos
+    totalIncome += await _calculateMatchIncome(teamId);
+
+    // Derechos de TV
+    totalIncome += await _calculateTVIncome(teamId);
+
+    // Patrocinios
+    totalIncome += await _calculateSponsorshipIncome(teamId);
+
+    // C8-FIX: las ventas de jugadores YA acreditan el dinero al completarse
+    // (incoming_offers_screen y cantera suman el fee a fundsMillions en ese
+    // momento). Sumarlas aquí otra vez las cobraba DOS veces — y además sin
+    // filtrar por equipo (se sumaban ventas de otras carreras/clubes).
+    return totalIncome;
+  }
+
+  /// Calcula gastos semanales de un equipo
+  @override
+  Future<int> calculateWeeklyExpenses(String teamId) async {
+    int totalExpenses = 0;
+
+    // Salarios de jugadores
+    totalExpenses += await _calculatePlayerSalaries(teamId);
+
+    // Salarios de staff
+    totalExpenses += await _calculateStaffSalaries(teamId);
+
+    // Mantenimiento de instalaciones
+    totalExpenses += await _calculateFacilityMaintenance(teamId);
+
+    return totalExpenses;
+  }
+
+  /// Actualiza finanzas semanales
+  ///
+  /// CRITICAL FIX P1.3: Budget penalty system for negative balance
+  /// - If budget goes negative, progressive penalties kick in:
+  ///   - -10M to -5M: 5% salary reduction
+  ///   - -5M to -1M: 10% salary reduction
+  ///   - Below -1M: 15% salary reduction + forced player sales
+  @override
+  Future<void> processWeeklyFinances(String teamId) async {
+    final income = await calculateWeeklyIncome(teamId);
+    final expenses = await calculateWeeklyExpenses(teamId);
+    final netIncome = income - expenses;
+
+    // Actualizar balance
+    final gameState = await _dataManager.gameStateRepository.getGameState();
+    if (gameState != null) {
+      final newFunds = gameState.fundsMillions + netIncome;
+
+      // CRITICAL FIX P1.3: Apply penalties if budget goes negative.
+      // FIN-A2-FIX: la venta forzada acredita lo recuperado a fundsMillions
+      // (los fondos gastables del usuario). Antes se acreditaba a
+      // budgetMillions del equipo (invisible) y se pisaba con este updateFunds.
+      int recoveredMillions = 0;
+      if (newFunds < 0) {
+        recoveredMillions =
+            await _applyBudgetPenalties(teamId, newFunds.abs());
+      } else {
+        // FIN-A3-FIX: saldo recuperado → restaurar salarios recortados.
+        await _restoreSalaries(teamId);
+      }
+
+      final finalFunds = (newFunds + recoveredMillions).clamp(0, 999).toInt();
+      await _dataManager.gameStateRepository.updateFunds(finalFunds);
+
+      // Registrar transacción semanal
+      await _recordWeeklyTransaction(teamId, income, expenses, netIncome);
+    }
+  }
+
+  /// Aplica penalidades por presupuesto negativo
+  /// - Reduce salarios (sin composición semanal: solo escala a niveles peores)
+  /// - Venta forzada de jugadores si es muy negativo
+  /// - Envía advertencia formal de la directiva al buzón de mensajes
+  Future<int> _applyBudgetPenalties(String teamId, int debtAmount) async {
+    debugPrint('⚠️ BUDGET PENALTY TRIGGERED: Team in debt of €${debtAmount}M');
+
+    String alertTitle = '⚠️ Advertencia Financiera de la Directiva';
+    String alertBody = '';
+    int recoveredMillions = 0;
+
+    // FIN-A3-FIX: nivel objetivo de recorte según deuda. Solo se aplica el
+    // INCREMENTO respecto al recorte ya activo (no se re-aplica cada semana).
+    double targetCut;
+    if (debtAmount > 10) {
+      targetCut = 0.15;
+      recoveredMillions = await _forcedPlayerSales(teamId, debtAmount ~/ 2);
+      debugPrint('🔴 SEVERE: 15% salary cut + forced player sales');
+      alertTitle = '🚨 CRISIS FINANCIERA CRÍTICA - Intervención de la Directiva';
+      alertBody =
+          'El club acumula una deuda de €${debtAmount}M. La Junta Directiva se ha visto obligada a reducir un 15% los salarios y vender activos de la plantilla para evitar la bancarrota. Tu puesto como mánager está en grave peligro si no restableces el equilibrio financiero.';
+    } else if (debtAmount > 5) {
+      targetCut = 0.10;
+      debugPrint('🟠 MODERATE: 10% salary reduction');
+      alertTitle = '⚠️ Déficit Presupuestario Grave - Ajuste Salarial';
+      alertBody =
+          'El déficit de €${debtAmount}M ha forzado a la directiva a recortar un 10% los salarios del plantel. Se exige moderación en el gasto y congelación de nuevas contrataciones.';
+    } else if (debtAmount > 0) {
+      targetCut = 0.05;
+      debugPrint('🟡 LIGHT: 5% salary reduction');
+      alertTitle = '⚠️ Aviso de Tesorería - Saldo Negativo';
+      alertBody =
+          'El balance semanal ha caído en números rojos (-€${debtAmount}M). Se ha aplicado un ajuste preventivo del 5% en salarios. Por favor, vigila las finanzas en la próxima jornada.';
+    } else {
+      return recoveredMillions;
+    }
+
+    final currentCut = _activeSalaryCut[teamId] ?? 0.0;
+    if (targetCut > currentCut) {
+      await _reduceSalaries(teamId, currentCut, targetCut);
+      _activeSalaryCut[teamId] = targetCut;
+    }
+
+    try {
+      await _dataManager.messagesRepository.createMessage(
+        messageType: 'board',
+        title: alertTitle,
+        body: alertBody,
+        senderName: 'Junta Directiva',
+        priority: 2, // High priority
+        amount: debtAmount,
+      );
+    } catch (e) {
+      debugPrint('⚠️ Could not send board penalty message: $e');
+    }
+
+    return recoveredMillions;
+  }
+
+  /// Reduce salarios de todos los jugadores del equipo desde [fromCut] hasta
+  /// [toCut] (fracciones acumuladas del salario ORIGINAL, p.ej. 0.05 → 0.15).
+  Future<void> _reduceSalaries(
+    String teamId,
+    double fromCut,
+    double toCut,
+  ) async {
+    try {
+      final players = await _dataManager.playerRepository.getPlayersByTeam(
+        teamId,
+      );
+      // Factor para pasar del nivel actual al nuevo SIN componer semanas:
+      // newSalary = original * (1 - toCut); como el salario actual refleja
+      // fromCut, basta multiplicar por (1-toCut)/(1-fromCut).
+      final factor = (1 - toCut) / (1 - fromCut);
+      for (final player in players) {
+        final newSalary = (player.salary * factor).round();
+        await _dataManager.playerRepository.updatePlayer(
+          player.id,
+          salary: newSalary,
+        );
+
+        debugPrint(
+          '💰 Reduced salary: ${player.name} from €${player.salary} to €$newSalary',
+        );
+      }
+    } catch (e) {
+      debugPrint('Error reducing salaries: $e');
+    }
+  }
+
+  /// FIN-A3-FIX: restaura los salarios originales (desde la tabla `contracts`
+  /// si existe fila; si no, revirtiendo el factor de recorte) cuando el club
+  /// sale de números rojos.
+  Future<void> _restoreSalaries(String teamId) async {
+    final cut = _activeSalaryCut[teamId];
+    if (cut == null || cut <= 0) return;
+
+    try {
+      final players = await _dataManager.playerRepository.getPlayersByTeam(
+        teamId,
+      );
+      final restoreFactor = 1 / (1 - cut);
+      for (final player in players) {
+        int restoredSalary = (player.salary * restoreFactor).round();
+
+        // Preferir el salario contractual real si hay fila de contrato.
+        try {
+          final contract = await _dataManager.contractRepository
+              .getContractByPlayer(player.id);
+          final contractSalary = contract?.salaryWeekly;
+          if (contractSalary != null && contractSalary > 0) {
+            restoredSalary = contractSalary;
+          }
+        } catch (_) {}
+
+        if (restoredSalary != player.salary) {
+          await _dataManager.playerRepository.updatePlayer(
+            player.id,
+            salary: restoredSalary,
+          );
+          debugPrint(
+            '💰 Restored salary: ${player.name} to €$restoredSalary',
+          );
+        }
+      }
+    } catch (e) {
+      debugPrint('Error restoring salaries: $e');
+    } finally {
+      _activeSalaryCut.remove(teamId);
+    }
+  }
+
+  /// Vende jugadores automáticamente para recuperar dinero
+  /// Prioriza jugadores: jóvenes con bajo rating, o veteranos
+  Future<int> _forcedPlayerSales(String teamId, int targetMoney) async {
+    int recoveredMillions = 0;
+    try {
+      final players = await _dataManager.playerRepository.getPlayersByTeam(
+        teamId,
+      );
+
+      // FIN-05-FIX: antes este método solo sumaba a una variable local y
+      // hacía debugPrint — no vendía a nadie ni recuperaba dinero (la crisis
+      // financiera prometía ventas forzadas que nunca ocurrían). Ahora se
+      // libera al jugador, se acumula el 30% de su valor y se registra el
+      // ingreso contable.
+      int recoveredEuros = 0;
+      final toSell = <db.Player>[];
+
+      // Prioridad 1: Veteranos con bajo rating
+      for (final player
+          in players.where((p) => p.age > 32 && p.rating < 70)) {
+        toSell.add(player);
+        recoveredEuros += (player.marketValue * 0.3).round();
+        if (recoveredEuros >= targetMoney * 1000000) break;
+      }
+
+      // Prioridad 2: Jóvenes con bajo potencial
+      if (recoveredEuros < targetMoney * 1000000) {
+        for (final player in players.where(
+          (p) => p.age < 26 && (p.potential ?? 0) < 70,
+        )) {
+          toSell.add(player);
+          recoveredEuros += (player.marketValue * 0.3).round();
+          if (recoveredEuros >= targetMoney * 1000000) break;
+        }
+      }
+
+      for (final player in toSell) {
+        final feeEuros = (player.marketValue * 0.3).round();
+        // FIN-A4-FIX: sin mínimo de 1M — antes un suplente de €300k
+        // "recuperaba" 1M (redondeo + clamp) y cada crisis imprimía dinero.
+        // Si el 30% no llega al millón, se recupera 0 (el jugador aun así se
+        // libera para ahorrar su nómina).
+        final feeM = (feeEuros / 1000000).round().clamp(0, 999).toInt();
+        // Liberar al jugador (agente libre disponible)
+        await _dataManager.playerRepository.updatePlayer(
+          player.id,
+          teamId: null,
+          clearTeamId: true,
+          transferStatus: 'available',
+        );
+        // FIN-A2-FIX: NO acreditar a budgetMillions (invisible e inutilizable
+        // para el usuario). El dinero se acumula y processWeeklyFinances lo
+        // suma a fundsMillions (los fondos que el usuario realmente gasta).
+        recoveredMillions += feeM;
+        // Asiento contable (solo si hubo ingreso real)
+        if (feeM > 0) {
+          await _dataManager.transactionRepository.createTransaction(
+            type: 'income',
+            category: 'forced_sale',
+            amount: feeM.toDouble(),
+            description: 'Venta forzada de ${player.name} (crisis financiera)',
+            transactionDate: await _gameNow(),
+          );
+        }
+        debugPrint(
+          '  💸 Sold ${player.name} (age ${player.age}) for €${feeM}M (cost cutting)',
+        );
+      }
+
+      debugPrint(
+        '💰 Forced sales realized €${recoveredMillions}M to recover from debt',
+      );
+    } catch (e) {
+      debugPrint('Error in forced player sales: $e');
+    }
+    return recoveredMillions;
+  }
+
+  /// Calcula ingresos por partidos (taquilla)
+  Future<int> _calculateMatchIncome(String teamId) async {
+    // Obtener último partido jugado
+    final lastMatch = await _dataManager.matchRepository.getLastMatchForTeam(
+      teamId,
+    );
+    if (lastMatch == null) return 0;
+
+    // FIN-07-FIX: solo los partidos de LOCAL generan taquilla (antes se
+    // cobraba ingresos de estadio también jugando fuera).
+    if (lastMatch.homeTeamId != teamId) return 0;
+
+    // TICKETS-FIX: taquilla vía TicketRevenueService — capacidad REAL del
+    // estadio (mapa de estadios), asistencia acumulada, posición, rival y
+    // forma. Antes: capacidad por defecto 30k y fórmula ad-hoc.
+    final revenue = await _ticketRevenueService.calculateMatchRevenue(
+      teamId: teamId,
+      opponentTeamId: lastMatch.awayTeamId,
+      isHomeMatch: true,
+    );
+
+    // Afina la asistencia futura con la real del partido, si se registró.
+    if (lastMatch.attendance != null && lastMatch.attendance! > 0) {
+      try {
+        final config = await _ticketRevenueService.getOrCreateConfig(teamId);
+        if (config.stadiumCapacity > 0) {
+          await _ticketRevenueService.recordAttendance(
+            teamId,
+            (lastMatch.attendance! / config.stadiumCapacity).clamp(0.0, 1.0),
+          );
+        }
+      } catch (e) {
+        debugPrint('⚠️ No se pudo registrar asistencia: $e');
+      }
+    }
+
+    return revenue.clamp(0, 999);
+  }
+
+  /// Calcula ingresos por TV
+  ///
+  /// FIN-A5-FIX: antes 10-15M POR SEMANA (~380-570M/temporada) frente a
+  /// patrocinios reales de 8-45M AL AÑO → fondos estructuralmente infinitos
+  /// hasta el clamp de 999M y las comprobaciones de "salud financiera"
+  /// triviales. Ahora 2-4M/semana (≈76-152M/temporada el club grande), la
+  /// principal fuente de ingresos pero sostenible con las nóminas.
+  Future<int> _calculateTVIncome(String teamId) async {
+    final leaguePosition = await _getLeaguePosition(teamId);
+
+    // Ingresos base por TV
+    int tvIncome = 2; // Millones base por semana
+
+    // Bonus por posición
+    if (leaguePosition <= 5) {
+      tvIncome += 2;
+    } else if (leaguePosition <= 10) {
+      tvIncome += 1;
+    }
+
+    return tvIncome;
+  }
+
+  /// Calcula ingresos por patrocinios
+  ///
+  /// SPON-FIX: ahora paga los CONTRATOS reales de la tabla sponsorships
+  /// (auto-firmados según reputación y renovados al expirar) en lugar de un
+  /// hardcode por posición de liga. Pago semanal con acumulador de miles:
+  /// la media pagada es exactamente anual/52 sin perder los <1M por semana.
+  Future<int> _calculateSponsorshipIncome(String teamId) async {
+    try {
+      await _sponsorshipService.ensureDefaultSponsorships(teamId);
+      final weeklyK = await _sponsorshipService
+          .calculateWeeklySponsorshipIncomeThousands(teamId);
+
+      final totalK = weeklyK + (_sponsorshipRemainderK[teamId] ?? 0);
+      final payM = totalK ~/ 1000;
+      _sponsorshipRemainderK[teamId] = totalK % 1000;
+      return payM.clamp(0, 999);
+    } catch (e) {
+      debugPrint('⚠️ Error calculando patrocinios: $e');
+      return 0;
+    }
+  }
+
+  /// Calcula gastos en salarios de jugadores
+  Future<int> _calculatePlayerSalaries(String teamId) async {
+    final team = await _dataManager.teamRepository.getTeamWithPlayers(
+      teamId,
+      _dataManager.playerRepository,
+    );
+    if (team == null) return 0;
+
+    // Salarios semanales totales en EUR/semana
+    int totalWeeklySalaries = 0;
+    for (final player in team.players) {
+      totalWeeklySalaries += player.salary;
+    }
+
+    // Convertir EUR/semana a millones (1M = 1,000,000 EUR)
+    // Usamos round para no perder por completo los clubes más modestos.
+    // FIN-06-FIX: clamp mínimo 1M — antes una nómina < 0,5M/semana se
+    // redondeaba a 0 y NUNCA se descontaba (salarios gratis para clubes
+    // modestos; descuadre con Finanzas que sí mostraba la nómina exacta).
+    return ((totalWeeklySalaries / 1000000).round()).clamp(1, 999).toInt();
+  }
+
+  /// Calcula gastos en staff
+  Future<int> _calculateStaffSalaries(String teamId) async {
+    // FIN-03-FIX: antes 5M fijos por semana (más que la nómina de jugadores
+    // de muchos clubes) → déficit estructural. Se reduce a 1M.
+    return 1;
+  }
+
+  /// Calcula mantenimiento de instalaciones
+  Future<int> _calculateFacilityMaintenance(String teamId) async {
+    final facilities = await _dataManager.facilitiesRepository.getFacilities(
+      teamId,
+    );
+
+    // FIN-03-FIX: antes 1M por nivel y por instalación (12 instalaciones ×
+    // niveles 1-3 = 12-36M/semana) → mejorar el club llevaba a la quiebra.
+    // Ahora 0,1M por nivel: ~1-5M/semana típico según el desarrollo.
+    double maintenance = 0;
+    for (final facility in facilities) {
+      maintenance += facility.level * 0.1;
+    }
+
+    return maintenance.round();
+  }
+
+  /// Obtiene posición en liga
+  Future<int> _getLeaguePosition(String teamId) async {
+    final gameState = await _dataManager.gameStateRepository.getGameState();
+    if (gameState == null) return 10; // Default medio
+
+    final leagueId = gameState.leagueId;
+    if (leagueId == null) return 10; // Default medio
+
+    final leagueTable = await _dataManager.leagueRepository.getLeagueTable(
+      leagueId,
+    );
+
+    // Buscar entrada del equipo
+    db.League? teamEntry;
+    try {
+      teamEntry = leagueTable.firstWhere((entry) => entry.teamId == teamId);
+    } catch (e) {
+      return 10; // Default medio si no se encuentra el equipo
+    }
+
+    return teamEntry.position;
+  }
+
+  /// Registra transacción semanal
+  Future<void> _recordWeeklyTransaction(
+    String teamId,
+    int income,
+    int expenses,
+    int netIncome,
+  ) async {
+    await _dataManager.transactionRepository.createTransaction(
+      type: netIncome >= 0 ? 'income' : 'expense',
+      category: 'weekly_balance',
+      amount: netIncome.abs().toDouble(),
+      description:
+          'Balance semanal: +${income}M ingresos, -${expenses}M gastos = ${netIncome >= 0 ? '+' : ''}${netIncome}M',
+      transactionDate: await _gameNow(),
+    );
+  }
+
+  /// FIX-AUDIT-RELOJ: fecha del juego para asientos contables (los ingresos
+  /// semanales, ventas forzadas y compras quedan fechados dentro de la
+  /// temporada simulada y el gráfico de Finanzas cuadra).
+  Future<DateTime> _gameNow() async {
+    final gs = await _dataManager.gameStateRepository.getGameState();
+    return GameClock.now(
+      currentSeason: gs?.currentSeason,
+      currentGameweek: gs?.currentGameweek ?? 1,
+    );
+  }
+
+  /// Verifica si el equipo puede hacer una compra
+  Future<bool> canAffordPurchase(String teamId, int amountMillions) async {
+    final gameState = await _dataManager.gameStateRepository.getGameState();
+    return gameState != null && gameState.fundsMillions >= amountMillions;
+  }
+
+  /// Procesa compra de jugador
+  Future<bool> processPlayerPurchase(
+    String teamId,
+    String playerId,
+    int amountMillions,
+  ) async {
+    if (!await canAffordPurchase(teamId, amountMillions)) {
+      return false;
+    }
+
+    // Actualizar fondos
+    final gameState = await _dataManager.gameStateRepository.getGameState();
+    if (gameState != null) {
+      await _dataManager.gameStateRepository.updateGameState(
+        db.GameStatesCompanion(
+          id: drift.Value(gameState.id),
+          fundsMillions: drift.Value(gameState.fundsMillions - amountMillions),
+        ),
+      );
+
+      // Registrar gasto
+      await _recordPurchaseTransaction(
+        teamId,
+        playerId,
+        amountMillions,
+        'player_purchase',
+      );
+    }
+
+    return true;
+  }
+
+  /// Registra transacción de compra
+  Future<void> _recordPurchaseTransaction(
+    String teamId,
+    String playerId,
+    int amount,
+    String category,
+  ) async {
+    final player = await _dataManager.playerRepository.getPlayer(playerId);
+    final description = player != null
+        ? 'Compra de ${player.name}'
+        : 'Compra de jugador';
+
+    await _dataManager.transactionRepository.createTransaction(
+      type: 'expense',
+      category: category,
+      amount: amount.toDouble(),
+      description: description,
+      relatedEntityId: playerId,
+      transactionDate: await _gameNow(),
+    );
+  }
+}

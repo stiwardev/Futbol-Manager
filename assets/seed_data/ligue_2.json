@@ -1,0 +1,1837 @@
+{
+    "league":  {
+                   "name":  "Ligue 2",
+                   "shortName":  "Ligue 2",
+                   "country":  "France",
+                   "level":  2,
+                   "season":  "2025-2026",
+                   "numberOfTeams":  20
+               },
+    "teams":  [
+                  {
+                      "id":  103,
+                      "name":  "FC Lorient",
+                      "shortName":  "Lorient",
+                      "city":  "Lorient",
+                      "stadium":  "Stade du Moustoir",
+                      "foundedYear":  1926,
+                      "colors":  [
+                                     "Orange",
+                                     "Black"
+                                 ],
+                      "budgetMillions":  35,
+                      "players":  [
+                                      {
+                                          "firstName":  "Yvon",
+                                          "lastName":  "Mvogo",
+                                          "age":  30,
+                                          "nationality":  "Switzerland",
+                                          "position":  "GK",
+                                          "overallRating":  73,
+                                          "potential":  73,
+                                          "marketValue":  8000000,
+                                          "salary":  30000
+                                      },
+                                      {
+                                          "firstName":  "Gedeon",
+                                          "lastName":  "Kalulu",
+                                          "age":  26,
+                                          "nationality":  "France",
+                                          "position":  "RB",
+                                          "overallRating":  72,
+                                          "potential":  75,
+                                          "marketValue":  15000000,
+                                          "salary":  25000
+                                      },
+                                      {
+                                          "firstName":  "Montassar",
+                                          "lastName":  "Talbi",
+                                          "age":  26,
+                                          "nationality":  "Tunisia",
+                                          "position":  "CB",
+                                          "overallRating":  72,
+                                          "potential":  76,
+                                          "marketValue":  15000000,
+                                          "salary":  25000
+                                      },
+                                      {
+                                          "firstName":  "Darline",
+                                          "lastName":  "Yongwa",
+                                          "age":  23,
+                                          "nationality":  "Cameroon",
+                                          "position":  "LB",
+                                          "overallRating":  70,
+                                          "potential":  76,
+                                          "marketValue":  12000000,
+                                          "salary":  20000
+                                      },
+                                      {
+                                          "firstName":  "Laurent",
+                                          "lastName":  "Abergel",
+                                          "age":  31,
+                                          "nationality":  "France",
+                                          "position":  "CM",
+                                          "overallRating":  73,
+                                          "potential":  73,
+                                          "marketValue":  12000000,
+                                          "salary":  30000
+                                      },
+                                      {
+                                          "firstName":  "Theo",
+                                          "lastName":  "Le Bris",
+                                          "age":  21,
+                                          "nationality":  "France",
+                                          "position":  "CAM",
+                                          "overallRating":  69,
+                                          "potential":  78,
+                                          "marketValue":  15000000,
+                                          "salary":  18000
+                                      },
+                                      {
+                                          "firstName":  "Eli",
+                                          "lastName":  "Kroupi",
+                                          "age":  17,
+                                          "nationality":  "France",
+                                          "position":  "LW",
+                                          "overallRating":  64,
+                                          "potential":  83,
+                                          "marketValue":  15000000,
+                                          "salary":  10000
+                                      },
+                                      {
+                                          "firstName":  "Aiyegun",
+                                          "lastName":  "Tosin",
+                                          "age":  25,
+                                          "nationality":  "Nigeria",
+                                          "position":  "ST",
+                                          "overallRating":  70,
+                                          "potential":  74,
+                                          "marketValue":  12000000,
+                                          "salary":  20000
+                                      },
+                                      {
+                                          "firstName":  "Julien",
+                                          "lastName":  "Ponceau",
+                                          "age":  23,
+                                          "nationality":  "France",
+                                          "position":  "CM",
+                                          "overallRating":  69,
+                                          "potential":  75,
+                                          "marketValue":  12000000,
+                                          "salary":  18000
+                                      },
+                                      {
+                                          "firstName":  "Badredine",
+                                          "lastName":  "Bouanani",
+                                          "age":  20,
+                                          "nationality":  "France",
+                                          "position":  "RW",
+                                          "overallRating":  67,
+                                          "potential":  77,
+                                          "marketValue":  10000000,
+                                          "salary":  15000
+                                      }
+                                  ]
+                  },
+                  {
+                      "id":  104,
+                      "name":  "Paris FC",
+                      "shortName":  "Paris FC",
+                      "city":  "Paris",
+                      "stadium":  "Stade Charlety",
+                      "foundedYear":  1969,
+                      "colors":  [
+                                     "Blue",
+                                     "White"
+                                 ],
+                      "budgetMillions":  22,
+                      "players":  [
+                                      {
+                                          "firstName":  "Obed",
+                                          "lastName":  "Nkambadio",
+                                          "age":  25,
+                                          "nationality":  "France",
+                                          "position":  "GK",
+                                          "overallRating":  69,
+                                          "potential":  74,
+                                          "marketValue":  8000000,
+                                          "salary":  15000
+                                      },
+                                      {
+                                          "firstName":  "Timothee",
+                                          "lastName":  "Kolodziejczak",
+                                          "age":  32,
+                                          "nationality":  "France",
+                                          "position":  "CB",
+                                          "overallRating":  71,
+                                          "potential":  71,
+                                          "marketValue":  8000000,
+                                          "salary":  25000
+                                      },
+                                      {
+                                          "firstName":  "Yohan",
+                                          "lastName":  "Demoncy",
+                                          "age":  27,
+                                          "nationality":  "France",
+                                          "position":  "CB",
+                                          "overallRating":  68,
+                                          "potential":  71,
+                                          "marketValue":  8000000,
+                                          "salary":  18000
+                                      },
+                                      {
+                                          "firstName":  "Ousmane",
+                                          "lastName":  "Kante",
+                                          "age":  28,
+                                          "nationality":  "Guinea",
+                                          "position":  "CDM",
+                                          "overallRating":  70,
+                                          "potential":  72,
+                                          "marketValue":  12000000,
+                                          "salary":  20000
+                                      },
+                                      {
+                                          "firstName":  "Adama",
+                                          "lastName":  "Camara",
+                                          "age":  24,
+                                          "nationality":  "Mali",
+                                          "position":  "CM",
+                                          "overallRating":  68,
+                                          "potential":  74,
+                                          "marketValue":  12000000,
+                                          "salary":  15000
+                                      },
+                                      {
+                                          "firstName":  "Nouha",
+                                          "lastName":  "Dicko",
+                                          "age":  32,
+                                          "nationality":  "Mali",
+                                          "position":  "ST",
+                                          "overallRating":  70,
+                                          "potential":  70,
+                                          "marketValue":  8000000,
+                                          "salary":  25000
+                                      },
+                                      {
+                                          "firstName":  "Ilan",
+                                          "lastName":  "Kebbal",
+                                          "age":  26,
+                                          "nationality":  "Algeria",
+                                          "position":  "CAM",
+                                          "overallRating":  70,
+                                          "potential":  74,
+                                          "marketValue":  15000000,
+                                          "salary":  20000
+                                      },
+                                      {
+                                          "firstName":  "Julien",
+                                          "lastName":  "Lopez",
+                                          "age":  29,
+                                          "nationality":  "France",
+                                          "position":  "RW",
+                                          "overallRating":  69,
+                                          "potential":  70,
+                                          "marketValue":  10000000,
+                                          "salary":  20000
+                                      },
+                                      {
+                                          "firstName":  "Jean-Philippe",
+                                          "lastName":  "Krasso",
+                                          "age":  27,
+                                          "nationality":  "Ivory Coast",
+                                          "position":  "ST",
+                                          "overallRating":  70,
+                                          "potential":  73,
+                                          "marketValue":  12000000,
+                                          "salary":  22000
+                                      }
+                                  ]
+                  },
+                  {
+                      "id":  105,
+                      "name":  "SM Caen",
+                      "shortName":  "Caen",
+                      "city":  "Caen",
+                      "stadium":  "Stade Michel d\u0027Ornano",
+                      "foundedYear":  1913,
+                      "colors":  [
+                                     "Blue",
+                                     "Red"
+                                 ],
+                      "budgetMillions":  20,
+                      "players":  [
+                                      {
+                                          "firstName":  "Yannis",
+                                          "lastName":  "Clementia",
+                                          "age":  27,
+                                          "nationality":  "France",
+                                          "position":  "GK",
+                                          "overallRating":  69,
+                                          "potential":  72,
+                                          "marketValue":  8000000,
+                                          "salary":  18000
+                                      },
+                                      {
+                                          "firstName":  "Alexandre",
+                                          "lastName":  "Mendy",
+                                          "age":  30,
+                                          "nationality":  "France",
+                                          "position":  "ST",
+                                          "overallRating":  72,
+                                          "potential":  72,
+                                          "marketValue":  12000000,
+                                          "salary":  30000
+                                      },
+                                      {
+                                          "firstName":  "Yoann",
+                                          "lastName":  "Court",
+                                          "age":  33,
+                                          "nationality":  "France",
+                                          "position":  "RW",
+                                          "overallRating":  70,
+                                          "potential":  70,
+                                          "marketValue":  8000000,
+                                          "salary":  25000
+                                      },
+                                      {
+                                          "firstName":  "Godson",
+                                          "lastName":  "Kyeremeh",
+                                          "age":  27,
+                                          "nationality":  "Ghana",
+                                          "position":  "RW",
+                                          "overallRating":  69,
+                                          "potential":  72,
+                                          "marketValue":  10000000,
+                                          "salary":  20000
+                                      },
+                                      {
+                                          "firstName":  "Bilal",
+                                          "lastName":  "Brahimi",
+                                          "age":  25,
+                                          "nationality":  "Algeria",
+                                          "position":  "LW",
+                                          "overallRating":  69,
+                                          "potential":  74,
+                                          "marketValue":  12000000,
+                                          "salary":  18000
+                                      },
+                                      {
+                                          "firstName":  "Noah",
+                                          "lastName":  "Clementia",
+                                          "age":  23,
+                                          "nationality":  "France",
+                                          "position":  "CM",
+                                          "overallRating":  67,
+                                          "potential":  74,
+                                          "marketValue":  10000000,
+                                          "salary":  15000
+                                      },
+                                      {
+                                          "firstName":  "Romain",
+                                          "lastName":  "Thomas",
+                                          "age":  36,
+                                          "nationality":  "France",
+                                          "position":  "CB",
+                                          "overallRating":  70,
+                                          "potential":  70,
+                                          "marketValue":  4000000,
+                                          "salary":  25000
+                                      },
+                                      {
+                                          "firstName":  "Gabriel",
+                                          "lastName":  "Boschilia",
+                                          "age":  28,
+                                          "nationality":  "Brazil",
+                                          "position":  "CAM",
+                                          "overallRating":  69,
+                                          "potential":  70,
+                                          "marketValue":  10000000,
+                                          "salary":  20000
+                                      },
+                                      {
+                                          "firstName":  "Ali",
+                                          "lastName":  "Abdi",
+                                          "age":  30,
+                                          "nationality":  "Tunisia",
+                                          "position":  "LB",
+                                          "overallRating":  69,
+                                          "potential":  69,
+                                          "marketValue":  8000000,
+                                          "salary":  20000
+                                      }
+                                  ]
+                  },
+                  {
+                      "id":  106,
+                      "name":  "Grenoble Foot 38",
+                      "shortName":  "Grenoble",
+                      "city":  "Grenoble",
+                      "stadium":  "Stade des Alpes",
+                      "foundedYear":  1911,
+                      "colors":  [
+                                     "Blue",
+                                     "White"
+                                 ],
+                      "budgetMillions":  18,
+                      "players":  [
+                                      {
+                                          "firstName":  "Brice",
+                                          "lastName":  "Maubleu",
+                                          "age":  34,
+                                          "nationality":  "France",
+                                          "position":  "GK",
+                                          "overallRating":  69,
+                                          "potential":  69,
+                                          "marketValue":  5000000,
+                                          "salary":  20000
+                                      },
+                                      {
+                                          "firstName":  "Loic",
+                                          "lastName":  "Nestor",
+                                          "age":  26,
+                                          "nationality":  "France",
+                                          "position":  "CB",
+                                          "overallRating":  67,
+                                          "potential":  71,
+                                          "marketValue":  10000000,
+                                          "salary":  15000
+                                      },
+                                      {
+                                          "firstName":  "Facinet",
+                                          "lastName":  "Conte",
+                                          "age":  24,
+                                          "nationality":  "Guinea",
+                                          "position":  "CM",
+                                          "overallRating":  66,
+                                          "potential":  72,
+                                          "marketValue":  10000000,
+                                          "salary":  12000
+                                      },
+                                      {
+                                          "firstName":  "Waniss",
+                                          "lastName":  "Taibi",
+                                          "age":  23,
+                                          "nationality":  "Algeria",
+                                          "position":  "CAM",
+                                          "overallRating":  67,
+                                          "potential":  74,
+                                          "marketValue":  12000000,
+                                          "salary":  15000
+                                      },
+                                      {
+                                          "firstName":  "Mamadou",
+                                          "lastName":  "Diarra",
+                                          "age":  29,
+                                          "nationality":  "France",
+                                          "position":  "CDM",
+                                          "overallRating":  68,
+                                          "potential":  69,
+                                          "marketValue":  10000000,
+                                          "salary":  18000
+                                      },
+                                      {
+                                          "firstName":  "Jessy",
+                                          "lastName":  "Benet",
+                                          "age":  25,
+                                          "nationality":  "France",
+                                          "position":  "ST",
+                                          "overallRating":  66,
+                                          "potential":  71,
+                                          "marketValue":  10000000,
+                                          "salary":  12000
+                                      },
+                                      {
+                                          "firstName":  "Lenny",
+                                          "lastName":  "Joseph",
+                                          "age":  24,
+                                          "nationality":  "France",
+                                          "position":  "LW",
+                                          "overallRating":  66,
+                                          "potential":  72,
+                                          "marketValue":  10000000,
+                                          "salary":  12000
+                                      },
+                                      {
+                                          "firstName":  "Junior",
+                                          "lastName":  "Olaitan",
+                                          "age":  27,
+                                          "nationality":  "Benin",
+                                          "position":  "ST",
+                                          "overallRating":  67,
+                                          "potential":  70,
+                                          "marketValue":  10000000,
+                                          "salary":  15000
+                                      }
+                                  ]
+                  },
+                  {
+                      "id":  107,
+                      "name":  "Rodez AF",
+                      "shortName":  "Rodez",
+                      "city":  "Rodez",
+                      "stadium":  "Stade Paul Lignon",
+                      "foundedYear":  1929,
+                      "colors":  [
+                                     "Red",
+                                     "Yellow"
+                                 ],
+                      "budgetMillions":  12,
+                      "players":  [
+                                      {
+                                          "firstName":  "Lionel",
+                                          "lastName":  "Mpasi",
+                                          "age":  25,
+                                          "nationality":  "France",
+                                          "position":  "GK",
+                                          "overallRating":  68,
+                                          "potential":  73,
+                                          "marketValue":  8000000,
+                                          "salary":  15000
+                                      },
+                                      {
+                                          "firstName":  "Bradley",
+                                          "lastName":  "Danger",
+                                          "age":  31,
+                                          "nationality":  "France",
+                                          "position":  "CB",
+                                          "overallRating":  68,
+                                          "potential":  68,
+                                          "marketValue":  6000000,
+                                          "salary":  20000
+                                      },
+                                      {
+                                          "firstName":  "Killian",
+                                          "lastName":  "Corredor",
+                                          "age":  25,
+                                          "nationality":  "France",
+                                          "position":  "ST",
+                                          "overallRating":  66,
+                                          "potential":  71,
+                                          "marketValue":  10000000,
+                                          "salary":  15000
+                                      },
+                                      {
+                                          "firstName":  "Giovanni",
+                                          "lastName":  "Haag",
+                                          "age":  27,
+                                          "nationality":  "France",
+                                          "position":  "CM",
+                                          "overallRating":  67,
+                                          "potential":  69,
+                                          "marketValue":  10000000,
+                                          "salary":  15000
+                                      },
+                                      {
+                                          "firstName":  "Yannis",
+                                          "lastName":  "Verdier",
+                                          "age":  26,
+                                          "nationality":  "France",
+                                          "position":  "RW",
+                                          "overallRating":  66,
+                                          "potential":  70,
+                                          "marketValue":  8000000,
+                                          "salary":  12000
+                                      },
+                                      {
+                                          "firstName":  "Wilitty",
+                                          "lastName":  "Younoussa",
+                                          "age":  24,
+                                          "nationality":  "Comoros",
+                                          "position":  "LW",
+                                          "overallRating":  65,
+                                          "potential":  71,
+                                          "marketValue":  8000000,
+                                          "salary":  12000
+                                      },
+                                      {
+                                          "firstName":  "Akim",
+                                          "lastName":  "Abdallah",
+                                          "age":  28,
+                                          "nationality":  "Comoros",
+                                          "position":  "CDM",
+                                          "overallRating":  67,
+                                          "potential":  68,
+                                          "marketValue":  8000000,
+                                          "salary":  15000
+                                      }
+                                  ]
+                  },
+                  {
+                      "id":  108,
+                      "name":  "AC Ajaccio",
+                      "shortName":  "Ajaccio",
+                      "city":  "Ajaccio",
+                      "stadium":  "Stade Francois Coty",
+                      "foundedYear":  1910,
+                      "colors":  [
+                                     "Red",
+                                     "White"
+                                 ],
+                      "budgetMillions":  25,
+                      "players":  [
+                                      {
+                                          "firstName":  "Francois-Joseph",
+                                          "lastName":  "Sollacaro",
+                                          "age":  26,
+                                          "nationality":  "France",
+                                          "position":  "GK",
+                                          "overallRating":  68,
+                                          "potential":  73,
+                                          "marketValue":  8000000,
+                                          "salary":  15000
+                                      },
+                                      {
+                                          "firstName":  "Clement",
+                                          "lastName":  "Vidal",
+                                          "age":  32,
+                                          "nationality":  "France",
+                                          "position":  "CB",
+                                          "overallRating":  69,
+                                          "potential":  69,
+                                          "marketValue":  6000000,
+                                          "salary":  20000
+                                      },
+                                      {
+                                          "firstName":  "Mohamed",
+                                          "lastName":  "Youssouf",
+                                          "age":  34,
+                                          "nationality":  "Comoros",
+                                          "position":  "CDM",
+                                          "overallRating":  69,
+                                          "potential":  69,
+                                          "marketValue":  6000000,
+                                          "salary":  22000
+                                      },
+                                      {
+                                          "firstName":  "Moussa",
+                                          "lastName":  "Soumano",
+                                          "age":  25,
+                                          "nationality":  "Mali",
+                                          "position":  "ST",
+                                          "overallRating":  67,
+                                          "potential":  72,
+                                          "marketValue":  10000000,
+                                          "salary":  15000
+                                      },
+                                      {
+                                          "firstName":  "Tim",
+                                          "lastName":  "Jabol-Folcarelli",
+                                          "age":  21,
+                                          "nationality":  "France",
+                                          "position":  "RW",
+                                          "overallRating":  64,
+                                          "potential":  74,
+                                          "marketValue":  10000000,
+                                          "salary":  10000
+                                      },
+                                      {
+                                          "firstName":  "Mounaim",
+                                          "lastName":  "El Idrissy",
+                                          "age":  32,
+                                          "nationality":  "Morocco",
+                                          "position":  "ST",
+                                          "overallRating":  70,
+                                          "potential":  70,
+                                          "marketValue":  8000000,
+                                          "salary":  25000
+                                      },
+                                      {
+                                          "firstName":  "Yoann",
+                                          "lastName":  "Touzghar",
+                                          "age":  32,
+                                          "nationality":  "Tunisia",
+                                          "position":  "ST",
+                                          "overallRating":  68,
+                                          "potential":  68,
+                                          "marketValue":  6000000,
+                                          "salary":  20000
+                                      },
+                                      {
+                                          "firstName":  "Cedric",
+                                          "lastName":  "Avinel",
+                                          "age":  34,
+                                          "nationality":  "France",
+                                          "position":  "CB",
+                                          "overallRating":  68,
+                                          "potential":  68,
+                                          "marketValue":  4000000,
+                                          "salary":  20000
+                                      }
+                                  ]
+                  },
+                  {
+                      "id":  109,
+                      "name":  "Stade Laval",
+                      "shortName":  "Laval",
+                      "city":  "Laval",
+                      "stadium":  "Stade Francis Le Basser",
+                      "foundedYear":  1902,
+                      "colors":  [
+                                     "Orange",
+                                     "White"
+                                 ],
+                      "budgetMillions":  15,
+                      "players":  [
+                                      {
+                                          "firstName":  "Mamadou",
+                                          "lastName":  "Samassa",
+                                          "age":  35,
+                                          "nationality":  "Mali",
+                                          "position":  "GK",
+                                          "overallRating":  69,
+                                          "potential":  69,
+                                          "marketValue":  4000000,
+                                          "salary":  20000
+                                      },
+                                      {
+                                          "firstName":  "Maxime",
+                                          "lastName":  "Hautbois",
+                                          "age":  29,
+                                          "nationality":  "France",
+                                          "position":  "CB",
+                                          "overallRating":  67,
+                                          "potential":  68,
+                                          "marketValue":  6000000,
+                                          "salary":  15000
+                                      },
+                                      {
+                                          "firstName":  "Enzo",
+                                          "lastName":  "Basilio",
+                                          "age":  23,
+                                          "nationality":  "France",
+                                          "position":  "CM",
+                                          "overallRating":  65,
+                                          "potential":  72,
+                                          "marketValue":  10000000,
+                                          "salary":  12000
+                                      },
+                                      {
+                                          "firstName":  "Jordan",
+                                          "lastName":  "Tell",
+                                          "age":  29,
+                                          "nationality":  "France",
+                                          "position":  "ST",
+                                          "overallRating":  68,
+                                          "potential":  69,
+                                          "marketValue":  10000000,
+                                          "salary":  18000
+                                      },
+                                      {
+                                          "firstName":  "Jimmy",
+                                          "lastName":  "Roye",
+                                          "age":  27,
+                                          "nationality":  "France",
+                                          "position":  "RW",
+                                          "overallRating":  66,
+                                          "potential":  69,
+                                          "marketValue":  8000000,
+                                          "salary":  12000
+                                      },
+                                      {
+                                          "firstName":  "Malik",
+                                          "lastName":  "Tchokounte",
+                                          "age":  29,
+                                          "nationality":  "Cameroon",
+                                          "position":  "ST",
+                                          "overallRating":  67,
+                                          "potential":  68,
+                                          "marketValue":  8000000,
+                                          "salary":  15000
+                                      },
+                                      {
+                                          "firstName":  "Yohan",
+                                          "lastName":  "Tavares",
+                                          "age":  33,
+                                          "nationality":  "Portugal",
+                                          "position":  "CB",
+                                          "overallRating":  67,
+                                          "potential":  67,
+                                          "marketValue":  5000000,
+                                          "salary":  18000
+                                      }
+                                  ]
+                  },
+                  {
+                      "id":  110,
+                      "name":  "Pau FC",
+                      "shortName":  "Pau",
+                      "city":  "Pau",
+                      "stadium":  "Stade du Hameau",
+                      "foundedYear":  1920,
+                      "colors":  [
+                                     "Yellow",
+                                     "Blue"
+                                 ],
+                      "budgetMillions":  15,
+                      "players":  [
+                                      {
+                                          "firstName":  "Oumar",
+                                          "lastName":  "Gonzalez",
+                                          "age":  30,
+                                          "nationality":  "France",
+                                          "position":  "CB",
+                                          "overallRating":  68,
+                                          "potential":  69,
+                                          "marketValue":  8000000,
+                                          "salary":  18000
+                                      },
+                                      {
+                                          "firstName":  "Mehdi",
+                                          "lastName":  "Chahiri",
+                                          "age":  32,
+                                          "nationality":  "Morocco",
+                                          "position":  "CAM",
+                                          "overallRating":  69,
+                                          "potential":  69,
+                                          "marketValue":  8000000,
+                                          "salary":  22000
+                                      },
+                                      {
+                                          "firstName":  "Mons",
+                                          "lastName":  "Bassouamina",
+                                          "age":  27,
+                                          "nationality":  "Congo",
+                                          "position":  "ST",
+                                          "overallRating":  67,
+                                          "potential":  70,
+                                          "marketValue":  10000000,
+                                          "salary":  15000
+                                      },
+                                      {
+                                          "firstName":  "Jean-Lambert",
+                                          "lastName":  "Evans",
+                                          "age":  28,
+                                          "nationality":  "Wales",
+                                          "position":  "CB",
+                                          "overallRating":  67,
+                                          "potential":  68,
+                                          "marketValue":  8000000,
+                                          "salary":  15000
+                                      },
+                                      {
+                                          "firstName":  "Sessi",
+                                          "lastName":  "D\u0027Almeida",
+                                          "age":  24,
+                                          "nationality":  "Togo",
+                                          "position":  "CDM",
+                                          "overallRating":  66,
+                                          "potential":  71,
+                                          "marketValue":  10000000,
+                                          "salary":  12000
+                                      },
+                                      {
+                                          "firstName":  "Steeve",
+                                          "lastName":  "Beusnard",
+                                          "age":  33,
+                                          "nationality":  "France",
+                                          "position":  "CM",
+                                          "overallRating":  67,
+                                          "potential":  67,
+                                          "marketValue":  6000000,
+                                          "salary":  18000
+                                      }
+                                  ]
+                  },
+                  {
+                      "id":  111,
+                      "name":  "US Quevilly-Rouen",
+                      "shortName":  "Quevilly",
+                      "city":  "Rouen",
+                      "stadium":  "Stade Robert Diochon",
+                      "foundedYear":  2018,
+                      "colors":  [
+                                     "Yellow",
+                                     "Green"
+                                 ],
+                      "budgetMillions":  15,
+                      "players":  [
+                                      {
+                                          "firstName":  "Benjamin",
+                                          "lastName":  "Leroy",
+                                          "age":  36,
+                                          "nationality":  "France",
+                                          "position":  "GK",
+                                          "overallRating":  68,
+                                          "potential":  68,
+                                          "marketValue":  3000000,
+                                          "salary":  20000
+                                      },
+                                      {
+                                          "firstName":  "Yann",
+                                          "lastName":  "Mabella",
+                                          "age":  29,
+                                          "nationality":  "France",
+                                          "position":  "RW",
+                                          "overallRating":  68,
+                                          "potential":  69,
+                                          "marketValue":  10000000,
+                                          "salary":  18000
+                                      },
+                                      {
+                                          "firstName":  "Sambou",
+                                          "lastName":  "Soumano",
+                                          "age":  26,
+                                          "nationality":  "Mali",
+                                          "position":  "ST",
+                                          "overallRating":  66,
+                                          "potential":  71,
+                                          "marketValue":  10000000,
+                                          "salary":  12000
+                                      },
+                                      {
+                                          "firstName":  "Logan",
+                                          "lastName":  "Delaurier-Chaubet",
+                                          "age":  24,
+                                          "nationality":  "France",
+                                          "position":  "CM",
+                                          "overallRating":  65,
+                                          "potential":  71,
+                                          "marketValue":  10000000,
+                                          "salary":  12000
+                                      },
+                                      {
+                                          "firstName":  "Garland",
+                                          "lastName":  "Gbelle",
+                                          "age":  27,
+                                          "nationality":  "Ivory Coast",
+                                          "position":  "LW",
+                                          "overallRating":  66,
+                                          "potential":  68,
+                                          "marketValue":  8000000,
+                                          "salary":  15000
+                                      },
+                                      {
+                                          "firstName":  "Jason",
+                                          "lastName":  "Pendant",
+                                          "age":  25,
+                                          "nationality":  "France",
+                                          "position":  "CB",
+                                          "overallRating":  65,
+                                          "potential":  70,
+                                          "marketValue":  8000000,
+                                          "salary":  12000
+                                      },
+                                      {
+                                          "firstName":  "Tidiam",
+                                          "lastName":  "Gomis",
+                                          "age":  28,
+                                          "nationality":  "Senegal",
+                                          "position":  "CDM",
+                                          "overallRating":  66,
+                                          "potential":  68,
+                                          "marketValue":  8000000,
+                                          "salary":  15000
+                                      }
+                                  ]
+                  },
+                  {
+                      "id":  112,
+                      "name":  "Amiens SC",
+                      "shortName":  "Amiens",
+                      "city":  "Amiens",
+                      "stadium":  "Stade de la Licorne",
+                      "foundedYear":  1901,
+                      "colors":  [
+                                     "White",
+                                     "Black"
+                                 ],
+                      "budgetMillions":  20,
+                      "players":  [
+                                      {
+                                          "firstName":  "Regis",
+                                          "lastName":  "Gurtner",
+                                          "age":  37,
+                                          "nationality":  "France",
+                                          "position":  "GK",
+                                          "overallRating":  69,
+                                          "potential":  69,
+                                          "marketValue":  3000000,
+                                          "salary":  22000
+                                      },
+                                      {
+                                          "firstName":  "Nicholas",
+                                          "lastName":  "Opoku",
+                                          "age":  28,
+                                          "nationality":  "Ghana",
+                                          "position":  "CB",
+                                          "overallRating":  68,
+                                          "potential":  69,
+                                          "marketValue":  10000000,
+                                          "salary":  18000
+                                      },
+                                      {
+                                          "firstName":  "Louis",
+                                          "lastName":  "Mafouta",
+                                          "age":  27,
+                                          "nationality":  "France",
+                                          "position":  "ST",
+                                          "overallRating":  68,
+                                          "potential":  71,
+                                          "marketValue":  12000000,
+                                          "salary":  18000
+                                      },
+                                      {
+                                          "firstName":  "Owen",
+                                          "lastName":  "Gene",
+                                          "age":  24,
+                                          "nationality":  "France",
+                                          "position":  "LW",
+                                          "overallRating":  65,
+                                          "potential":  71,
+                                          "marketValue":  10000000,
+                                          "salary":  12000
+                                      },
+                                      {
+                                          "firstName":  "Sebastian",
+                                          "lastName":  "Ring",
+                                          "age":  28,
+                                          "nationality":  "Denmark",
+                                          "position":  "CM",
+                                          "overallRating":  67,
+                                          "potential":  68,
+                                          "marketValue":  10000000,
+                                          "salary":  15000
+                                      },
+                                      {
+                                          "firstName":  "Papiss",
+                                          "lastName":  "Cisse",
+                                          "age":  39,
+                                          "nationality":  "Senegal",
+                                          "position":  "ST",
+                                          "overallRating":  68,
+                                          "potential":  68,
+                                          "marketValue":  2000000,
+                                          "salary":  25000
+                                      },
+                                      {
+                                          "firstName":  "Mamadou",
+                                          "lastName":  "Fofana",
+                                          "age":  25,
+                                          "nationality":  "Ivory Coast",
+                                          "position":  "CDM",
+                                          "overallRating":  66,
+                                          "potential":  71,
+                                          "marketValue":  10000000,
+                                          "salary":  12000
+                                      }
+                                  ]
+                  },
+                  {
+                      "id":  113,
+                      "name":  "USL Dunkerque",
+                      "shortName":  "Dunkerque",
+                      "city":  "Dunkerque",
+                      "stadium":  "Stade Marcel Tribut",
+                      "foundedYear":  1909,
+                      "colors":  [
+                                     "Blue",
+                                     "White"
+                                 ],
+                      "budgetMillions":  12,
+                      "players":  [
+                                      {
+                                          "firstName":  "Maxime",
+                                          "lastName":  "Bandaogo",
+                                          "age":  25,
+                                          "nationality":  "France",
+                                          "position":  "GK",
+                                          "overallRating":  67,
+                                          "potential":  72,
+                                          "marketValue":  8000000,
+                                          "salary":  12000
+                                      },
+                                      {
+                                          "firstName":  "Loic",
+                                          "lastName":  "Bessilé",
+                                          "age":  29,
+                                          "nationality":  "France",
+                                          "position":  "CB",
+                                          "overallRating":  67,
+                                          "potential":  68,
+                                          "marketValue":  8000000,
+                                          "salary":  15000
+                                      },
+                                      {
+                                          "firstName":  "Tolu",
+                                          "lastName":  "Arokodare",
+                                          "age":  24,
+                                          "nationality":  "Nigeria",
+                                          "position":  "ST",
+                                          "overallRating":  67,
+                                          "potential":  73,
+                                          "marketValue":  12000000,
+                                          "salary":  15000
+                                      },
+                                      {
+                                          "firstName":  "Opa",
+                                          "lastName":  "Sangante",
+                                          "age":  29,
+                                          "nationality":  "Senegal",
+                                          "position":  "RB",
+                                          "overallRating":  66,
+                                          "potential":  67,
+                                          "marketValue":  8000000,
+                                          "salary":  15000
+                                      },
+                                      {
+                                          "firstName":  "Gaetan",
+                                          "lastName":  "Courtet",
+                                          "age":  30,
+                                          "nationality":  "France",
+                                          "position":  "ST",
+                                          "overallRating":  67,
+                                          "potential":  67,
+                                          "marketValue":  8000000,
+                                          "salary":  18000
+                                      },
+                                      {
+                                          "firstName":  "Benjamin",
+                                          "lastName":  "Santelli",
+                                          "age":  26,
+                                          "nationality":  "France",
+                                          "position":  "CAM",
+                                          "overallRating":  65,
+                                          "potential":  70,
+                                          "marketValue":  10000000,
+                                          "salary":  12000
+                                      },
+                                      {
+                                          "firstName":  "Ugo",
+                                          "lastName":  "Bonnet",
+                                          "age":  31,
+                                          "nationality":  "France",
+                                          "position":  "CM",
+                                          "overallRating":  66,
+                                          "potential":  66,
+                                          "marketValue":  6000000,
+                                          "salary":  15000
+                                      }
+                                  ]
+                  },
+                  {
+                      "id":  114,
+                      "name":  "Estac Troyes",
+                      "shortName":  "Troyes",
+                      "city":  "Troyes",
+                      "stadium":  "Stade de l\u0027Aube",
+                      "foundedYear":  1986,
+                      "colors":  [
+                                     "Blue",
+                                     "White"
+                                 ],
+                      "budgetMillions":  25,
+                      "players":  [
+                                      {
+                                          "firstName":  "Mateusz",
+                                          "lastName":  "Lis",
+                                          "age":  27,
+                                          "nationality":  "Poland",
+                                          "position":  "GK",
+                                          "overallRating":  69,
+                                          "potential":  72,
+                                          "marketValue":  10000000,
+                                          "salary":  18000
+                                      },
+                                      {
+                                          "firstName":  "Erik",
+                                          "lastName":  "Palmer-Brown",
+                                          "age":  27,
+                                          "nationality":  "USA",
+                                          "position":  "CB",
+                                          "overallRating":  69,
+                                          "potential":  71,
+                                          "marketValue":  12000000,
+                                          "salary":  20000
+                                      },
+                                      {
+                                          "firstName":  "Jackson",
+                                          "lastName":  "Porozo",
+                                          "age":  24,
+                                          "nationality":  "Ecuador",
+                                          "position":  "CB",
+                                          "overallRating":  68,
+                                          "potential":  74,
+                                          "marketValue":  15000000,
+                                          "salary":  18000
+                                      },
+                                      {
+                                          "firstName":  "Thierno",
+                                          "lastName":  "Balde",
+                                          "age":  22,
+                                          "nationality":  "Guinea",
+                                          "position":  "RB",
+                                          "overallRating":  67,
+                                          "potential":  75,
+                                          "marketValue":  15000000,
+                                          "salary":  15000
+                                      },
+                                      {
+                                          "firstName":  "Renaud",
+                                          "lastName":  "Ripart",
+                                          "age":  30,
+                                          "nationality":  "France",
+                                          "position":  "ST",
+                                          "overallRating":  69,
+                                          "potential":  69,
+                                          "marketValue":  10000000,
+                                          "salary":  22000
+                                      },
+                                      {
+                                          "firstName":  "Lucien",
+                                          "lastName":  "Agoume",
+                                          "age":  22,
+                                          "nationality":  "France",
+                                          "position":  "CDM",
+                                          "overallRating":  68,
+                                          "potential":  76,
+                                          "marketValue":  18000000,
+                                          "salary":  18000
+                                      },
+                                      {
+                                          "firstName":  "Andreas",
+                                          "lastName":  "Bruus",
+                                          "age":  25,
+                                          "nationality":  "Denmark",
+                                          "position":  "RB",
+                                          "overallRating":  66,
+                                          "potential":  71,
+                                          "marketValue":  12000000,
+                                          "salary":  15000
+                                      }
+                                  ]
+                  },
+                  {
+                      "id":  115,
+                      "name":  "Guingamp EA",
+                      "shortName":  "Guingamp",
+                      "city":  "Guingamp",
+                      "stadium":  "Stade du Roudourou",
+                      "foundedYear":  1912,
+                      "colors":  [
+                                     "Red",
+                                     "Black"
+                                 ],
+                      "budgetMillions":  18,
+                      "players":  [
+                                      {
+                                          "firstName":  "Karl-Johan",
+                                          "lastName":  "Johnsson",
+                                          "age":  34,
+                                          "nationality":  "Sweden",
+                                          "position":  "GK",
+                                          "overallRating":  70,
+                                          "potential":  70,
+                                          "marketValue":  6000000,
+                                          "salary":  25000
+                                      },
+                                      {
+                                          "firstName":  "Jeremy",
+                                          "lastName":  "Livolant",
+                                          "age":  28,
+                                          "nationality":  "France",
+                                          "position":  "RW",
+                                          "overallRating":  67,
+                                          "potential":  68,
+                                          "marketValue":  10000000,
+                                          "salary":  15000
+                                      },
+                                      {
+                                          "firstName":  "Kalidou",
+                                          "lastName":  "Sidibe",
+                                          "age":  29,
+                                          "nationality":  "Mali",
+                                          "position":  "CB",
+                                          "overallRating":  66,
+                                          "potential":  67,
+                                          "marketValue":  8000000,
+                                          "salary":  15000
+                                      },
+                                      {
+                                          "firstName":  "Brighton",
+                                          "lastName":  "Labeau",
+                                          "age":  21,
+                                          "nationality":  "France",
+                                          "position":  "ST",
+                                          "overallRating":  64,
+                                          "potential":  73,
+                                          "marketValue":  10000000,
+                                          "salary":  10000
+                                      },
+                                      {
+                                          "firstName":  "Amine",
+                                          "lastName":  "Hemia",
+                                          "age":  26,
+                                          "nationality":  "Algeria",
+                                          "position":  "LB",
+                                          "overallRating":  65,
+                                          "potential":  69,
+                                          "marketValue":  8000000,
+                                          "salary":  12000
+                                      },
+                                      {
+                                          "firstName":  "Dylan",
+                                          "lastName":  "Louiserre",
+                                          "age":  24,
+                                          "nationality":  "France",
+                                          "position":  "CM",
+                                          "overallRating":  64,
+                                          "potential":  70,
+                                          "marketValue":  8000000,
+                                          "salary":  10000
+                                      },
+                                      {
+                                          "firstName":  "Taylor",
+                                          "lastName":  "Luvambo",
+                                          "age":  22,
+                                          "nationality":  "Angola",
+                                          "position":  "LW",
+                                          "overallRating":  63,
+                                          "potential":  72,
+                                          "marketValue":  8000000,
+                                          "salary":  10000
+                                      }
+                                  ]
+                  },
+                  {
+                      "id":  116,
+                      "name":  "Dijon FCO",
+                      "shortName":  "Dijon",
+                      "city":  "Dijon",
+                      "stadium":  "Stade Gaston Gerard",
+                      "foundedYear":  1998,
+                      "colors":  [
+                                     "Red",
+                                     "White"
+                                 ],
+                      "players":  [
+                                      {
+                                          "firstName":  "Antoine",
+                                          "lastName":  "Valerio",
+                                          "age":  30,
+                                          "nationality":  "France",
+                                          "position":  "GK",
+                                          "overallRating":  67,
+                                          "potential":  68,
+                                          "marketValue":  6000000,
+                                          "salary":  15000
+                                      },
+                                      {
+                                          "firstName":  "Moussa",
+                                          "lastName":  "Konate",
+                                          "age":  31,
+                                          "nationality":  "Senegal",
+                                          "position":  "ST",
+                                          "overallRating":  68,
+                                          "potential":  68,
+                                          "marketValue":  10000000,
+                                          "salary":  22000
+                                      },
+                                      {
+                                          "firstName":  "Frederic",
+                                          "lastName":  "Sammaritano",
+                                          "age":  38,
+                                          "nationality":  "France",
+                                          "position":  "CAM",
+                                          "overallRating":  67,
+                                          "potential":  67,
+                                          "marketValue":  2000000,
+                                          "salary":  20000
+                                      },
+                                      {
+                                          "firstName":  "Mounir",
+                                          "lastName":  "Chouiar",
+                                          "age":  25,
+                                          "nationality":  "Algeria",
+                                          "position":  "LW",
+                                          "overallRating":  66,
+                                          "potential":  72,
+                                          "marketValue":  12000000,
+                                          "salary":  15000
+                                      },
+                                      {
+                                          "firstName":  "Jacques",
+                                          "lastName":  "Siwe",
+                                          "age":  24,
+                                          "nationality":  "Cameroon",
+                                          "position":  "ST",
+                                          "overallRating":  64,
+                                          "potential":  70,
+                                          "marketValue":  8000000,
+                                          "salary":  10000
+                                      },
+                                      {
+                                          "firstName":  "Roger",
+                                          "lastName":  "Assale",
+                                          "age":  31,
+                                          "nationality":  "Ivory Coast",
+                                          "position":  "ST",
+                                          "overallRating":  67,
+                                          "potential":  67,
+                                          "marketValue":  8000000,
+                                          "salary":  18000
+                                      },
+                                      {
+                                          "firstName":  "Valentin",
+                                          "lastName":  "Rosier",
+                                          "age":  28,
+                                          "nationality":  "France",
+                                          "position":  "RB",
+                                          "overallRating":  66,
+                                          "potential":  68,
+                                          "marketValue":  10000000,
+                                          "salary":  15000
+                                      }
+                                  ]
+                  },
+                  {
+                      "id":  117,
+                      "name":  "FC Bastia-Borgo",
+                      "shortName":  "Bastia-Borgo",
+                      "city":  "Borgo",
+                      "stadium":  "Stade Armand Cesari",
+                      "foundedYear":  2017,
+                      "colors":  [
+                                     "Blue",
+                                     "White"
+                                 ],
+                      "budgetMillions":  15,
+                      "players":  [
+                                      {
+                                          "firstName":  "Johny",
+                                          "lastName":  "Placide",
+                                          "age":  38,
+                                          "nationality":  "Haiti",
+                                          "position":  "GK",
+                                          "overallRating":  66,
+                                          "potential":  66,
+                                          "marketValue":  2000000,
+                                          "salary":  15000
+                                      },
+                                      {
+                                          "firstName":  "Dominique",
+                                          "lastName":  "Guidi",
+                                          "age":  34,
+                                          "nationality":  "France",
+                                          "position":  "CB",
+                                          "overallRating":  65,
+                                          "potential":  65,
+                                          "marketValue":  4000000,
+                                          "salary":  15000
+                                      },
+                                      {
+                                          "firstName":  "Florian",
+                                          "lastName":  "Bohnert",
+                                          "age":  29,
+                                          "nationality":  "France",
+                                          "position":  "CM",
+                                          "overallRating":  64,
+                                          "potential":  65,
+                                          "marketValue":  6000000,
+                                          "salary":  12000
+                                      },
+                                      {
+                                          "firstName":  "Julien",
+                                          "lastName":  "Maggiotti",
+                                          "age":  27,
+                                          "nationality":  "France",
+                                          "position":  "ST",
+                                          "overallRating":  63,
+                                          "potential":  67,
+                                          "marketValue":  8000000,
+                                          "salary":  10000
+                                      },
+                                      {
+                                          "firstName":  "Christophe",
+                                          "lastName":  "Vincent",
+                                          "age":  33,
+                                          "nationality":  "France",
+                                          "position":  "RW",
+                                          "overallRating":  64,
+                                          "potential":  64,
+                                          "marketValue":  5000000,
+                                          "salary":  12000
+                                      },
+                                      {
+                                          "firstName":  "Anthony",
+                                          "lastName":  "Roncaglia",
+                                          "age":  37,
+                                          "nationality":  "Argentina",
+                                          "position":  "CB",
+                                          "overallRating":  65,
+                                          "potential":  65,
+                                          "marketValue":  2000000,
+                                          "salary":  15000
+                                      }
+                                  ]
+                  },
+                  {
+                      "id":  118,
+                      "name":  "FC Annecy",
+                      "shortName":  "Annecy",
+                      "city":  "Annecy",
+                      "stadium":  "Parc des Sports",
+                      "foundedYear":  1927,
+                      "colors":  [
+                                     "Red",
+                                     "White"
+                                 ],
+                      "budgetMillions":  12,
+                      "players":  [
+                                      {
+                                          "firstName":  "Theo",
+                                          "lastName":  "Borne",
+                                          "age":  28,
+                                          "nationality":  "France",
+                                          "position":  "GK",
+                                          "overallRating":  66,
+                                          "potential":  68,
+                                          "marketValue":  6000000,
+                                          "salary":  12000
+                                      },
+                                      {
+                                          "firstName":  "Ahmed",
+                                          "lastName":  "Kashi",
+                                          "age":  35,
+                                          "nationality":  "Algeria",
+                                          "position":  "CDM",
+                                          "overallRating":  67,
+                                          "potential":  67,
+                                          "marketValue":  5000000,
+                                          "salary":  18000
+                                      },
+                                      {
+                                          "firstName":  "Kapitbafan",
+                                          "lastName":  "Djoco",
+                                          "age":  26,
+                                          "nationality":  "Togo",
+                                          "position":  "ST",
+                                          "overallRating":  64,
+                                          "potential":  69,
+                                          "marketValue":  8000000,
+                                          "salary":  10000
+                                      },
+                                      {
+                                          "firstName":  "Steve",
+                                          "lastName":  "Shamal",
+                                          "age":  32,
+                                          "nationality":  "France",
+                                          "position":  "RW",
+                                          "overallRating":  65,
+                                          "potential":  65,
+                                          "marketValue":  6000000,
+                                          "salary":  15000
+                                      },
+                                      {
+                                          "firstName":  "Samuel",
+                                          "lastName":  "Ntamack",
+                                          "age":  30,
+                                          "nationality":  "France",
+                                          "position":  "CM",
+                                          "overallRating":  64,
+                                          "potential":  65,
+                                          "marketValue":  6000000,
+                                          "salary":  12000
+                                      }
+                                  ]
+                  },
+                  {
+                      "id":  119,
+                      "name":  "Valenciennes FC",
+                      "shortName":  "Valenciennes",
+                      "city":  "Valenciennes",
+                      "stadium":  "Stade du Hainaut",
+                      "foundedYear":  1913,
+                      "colors":  [
+                                     "Red",
+                                     "White"
+                                 ],
+                      "budgetMillions":  18,
+                      "players":  [
+                                      {
+                                          "firstName":  "Jordan",
+                                          "lastName":  "Poha",
+                                          "age":  26,
+                                          "nationality":  "France",
+                                          "position":  "CM",
+                                          "overallRating":  65,
+                                          "potential":  69,
+                                          "marketValue":  8000000,
+                                          "salary":  12000
+                                      },
+                                      {
+                                          "firstName":  "Sambou",
+                                          "lastName":  "Sissoko",
+                                          "age":  29,
+                                          "nationality":  "France",
+                                          "position":  "ST",
+                                          "overallRating":  66,
+                                          "potential":  67,
+                                          "marketValue":  8000000,
+                                          "salary":  15000
+                                      },
+                                      {
+                                          "firstName":  "Ilyes",
+                                          "lastName":  "Hamache",
+                                          "age":  24,
+                                          "nationality":  "France",
+                                          "position":  "LW",
+                                          "overallRating":  63,
+                                          "potential":  69,
+                                          "marketValue":  8000000,
+                                          "salary":  10000
+                                      },
+                                      {
+                                          "firstName":  "Mathias",
+                                          "lastName":  "Oyewusi",
+                                          "age":  26,
+                                          "nationality":  "Nigeria",
+                                          "position":  "ST",
+                                          "overallRating":  64,
+                                          "potential":  68,
+                                          "marketValue":  8000000,
+                                          "salary":  10000
+                                      }
+                                  ]
+                  },
+                  {
+                      "id":  120,
+                      "name":  "Paris 13 Atletico",
+                      "shortName":  "Paris 13",
+                      "city":  "Paris",
+                      "stadium":  "Stade Charlety",
+                      "foundedYear":  1947,
+                      "colors":  [
+                                     "Red",
+                                     "Blue"
+                                 ],
+                      "players":  [
+                                      {
+                                          "firstName":  "Alexis",
+                                          "lastName":  "Sauvage",
+                                          "age":  27,
+                                          "nationality":  "France",
+                                          "position":  "GK",
+                                          "overallRating":  64,
+                                          "potential":  68,
+                                          "marketValue":  5000000,
+                                          "salary":  10000
+                                      },
+                                      {
+                                          "firstName":  "Karim",
+                                          "lastName":  "Tlili",
+                                          "age":  37,
+                                          "nationality":  "Tunisia",
+                                          "position":  "ST",
+                                          "overallRating":  65,
+                                          "potential":  65,
+                                          "marketValue":  2000000,
+                                          "salary":  15000
+                                      },
+                                      {
+                                          "firstName":  "Yannis",
+                                          "lastName":  "Merdji",
+                                          "age":  25,
+                                          "nationality":  "France",
+                                          "position":  "ST",
+                                          "overallRating":  63,
+                                          "potential":  68,
+                                          "marketValue":  8000000,
+                                          "salary":  10000
+                                      },
+                                      {
+                                          "firstName":  "Alexandre",
+                                          "lastName":  "Bonnet",
+                                          "age":  31,
+                                          "nationality":  "France",
+                                          "position":  "CM",
+                                          "overallRating":  63,
+                                          "potential":  63,
+                                          "marketValue":  5000000,
+                                          "salary":  12000
+                                      },
+                                      {
+                                          "firstName":  "Lamine",
+                                          "lastName":  "Diaby-Fadiga",
+                                          "age":  23,
+                                          "nationality":  "France",
+                                          "position":  "LW",
+                                          "overallRating":  62,
+                                          "potential":  69,
+                                          "marketValue":  8000000,
+                                          "salary":  8000
+                                      },
+                                      {
+                                          "firstName":  "Youssef",
+                                          "lastName":  "Maziz",
+                                          "age":  33,
+                                          "nationality":  "France",
+                                          "position":  "CAM",
+                                          "overallRating":  63,
+                                          "potential":  63,
+                                          "marketValue":  4000000,
+                                          "salary":  12000
+                                      }
+                                  ]
+                  },
+                  {
+                      "id":  121,
+                      "name":  "FC Martigues",
+                      "shortName":  "Martigues",
+                      "city":  "Martigues",
+                      "stadium":  "Stade Francis Turcan",
+                      "foundedYear":  1921,
+                      "colors":  [
+                                     "Blue",
+                                     "Yellow"
+                                 ],
+                      "players":  [
+                                      {
+                                          "firstName":  "Lucas",
+                                          "lastName":  "Fernandes",
+                                          "age":  31,
+                                          "nationality":  "France",
+                                          "position":  "GK",
+                                          "overallRating":  64,
+                                          "potential":  65,
+                                          "marketValue":  4000000,
+                                          "salary":  10000
+                                      },
+                                      {
+                                          "firstName":  "Yohan",
+                                          "lastName":  "Bocognano",
+                                          "age":  34,
+                                          "nationality":  "France",
+                                          "position":  "CB",
+                                          "overallRating":  63,
+                                          "potential":  63,
+                                          "marketValue":  4000000,
+                                          "salary":  12000
+                                      },
+                                      {
+                                          "firstName":  "Ibrahima",
+                                          "lastName":  "Wadji",
+                                          "age":  26,
+                                          "nationality":  "Senegal",
+                                          "position":  "ST",
+                                          "overallRating":  63,
+                                          "potential":  68,
+                                          "marketValue":  8000000,
+                                          "salary":  10000
+                                      },
+                                      {
+                                          "firstName":  "Mehdi",
+                                          "lastName":  "Merghem",
+                                          "age":  31,
+                                          "nationality":  "Algeria",
+                                          "position":  "RW",
+                                          "overallRating":  64,
+                                          "potential":  64,
+                                          "marketValue":  6000000,
+                                          "salary":  12000
+                                      },
+                                      {
+                                          "firstName":  "Yanis",
+                                          "lastName":  "Cimignani",
+                                          "age":  25,
+                                          "nationality":  "France",
+                                          "position":  "CM",
+                                          "overallRating":  62,
+                                          "potential":  67,
+                                          "marketValue":  6000000,
+                                          "salary":  8000
+                                      },
+                                      {
+                                          "firstName":  "Yohan",
+                                          "lastName":  "Bai",
+                                          "age":  28,
+                                          "nationality":  "France",
+                                          "position":  "CDM",
+                                          "overallRating":  62,
+                                          "potential":  64,
+                                          "marketValue":  6000000,
+                                          "salary":  10000
+                                      }
+                                  ]
+                  },
+                  {
+                      "id":  122,
+                      "name":  "Red Star FC",
+                      "shortName":  "Red Star",
+                      "city":  "Saint-Ouen",
+                      "stadium":  "Stade Bauer",
+                      "foundedYear":  1897,
+                      "colors":  [
+                                     "Green",
+                                     "White"
+                                 ],
+                      "players":  [
+                                      {
+                                          "firstName":  "Paul",
+                                          "lastName":  "Argney",
+                                          "age":  29,
+                                          "nationality":  "France",
+                                          "position":  "GK",
+                                          "overallRating":  64,
+                                          "potential":  66,
+                                          "marketValue":  5000000,
+                                          "salary":  10000
+                                      },
+                                      {
+                                          "firstName":  "Pape",
+                                          "lastName":  "Djibril Diaw",
+                                          "age":  32,
+                                          "nationality":  "Senegal",
+                                          "position":  "CB",
+                                          "overallRating":  64,
+                                          "potential":  64,
+                                          "marketValue":  5000000,
+                                          "salary":  12000
+                                      },
+                                      {
+                                          "firstName":  "Cheikh",
+                                          "lastName":  "Timera",
+                                          "age":  27,
+                                          "nationality":  "Guinea",
+                                          "position":  "ST",
+                                          "overallRating":  63,
+                                          "potential":  67,
+                                          "marketValue":  8000000,
+                                          "salary":  10000
+                                      },
+                                      {
+                                          "firstName":  "Sacha",
+                                          "lastName":  "Banse",
+                                          "age":  25,
+                                          "nationality":  "France",
+                                          "position":  "CM",
+                                          "overallRating":  62,
+                                          "potential":  67,
+                                          "marketValue":  6000000,
+                                          "salary":  8000
+                                      },
+                                      {
+                                          "firstName":  "Damien",
+                                          "lastName":  "Durand",
+                                          "age":  30,
+                                          "nationality":  "France",
+                                          "position":  "LB",
+                                          "overallRating":  62,
+                                          "potential":  62,
+                                          "marketValue":  5000000,
+                                          "salary":  10000
+                                      },
+                                      {
+                                          "firstName":  "Nehemiah",
+                                          "lastName":  "Fernandez",
+                                          "age":  23,
+                                          "nationality":  "France",
+                                          "position":  "RW",
+                                          "overallRating":  61,
+                                          "potential":  68,
+                                          "marketValue":  6000000,
+                                          "salary":  8000
+                                      }
+                                  ]
+                  }
+              ]
+}

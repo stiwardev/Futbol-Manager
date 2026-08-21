@@ -1,0 +1,16 @@
+export 'academy/academy.dart';
+export 'calendar/season_calendar_screen.dart';
+export 'competitions/competitions.dart';
+export 'dashboard/dashboard.dart';
+export 'dynamics/dynamics.dart';
+export 'finances/finances.dart';
+export 'infrastructure/infrastructure.dart';
+export 'league/league.dart';
+export 'market/market.dart';
+export 'match/match.dart';
+export 'news/news.dart';
+export 'objectives/objectives.dart';
+export 'squad/squad.dart';
+export 'tactics/tactics.dart';
+export 'team_selection/team_selection.dart';
+export 'training/training_schedule_screen.dart';

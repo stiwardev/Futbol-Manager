@@ -1,0 +1,2540 @@
+{
+    "league":  {
+                   "name":  "2. Bundesliga",
+                   "shortName":  "2. Bundesliga",
+                   "country":  "Germany",
+                   "level":  2,
+                   "season":  "2025-2026",
+                   "numberOfTeams":  18
+               },
+    "teams":  [
+                  {
+                      "id":  103,
+                      "name":  "Hamburger SV",
+                      "shortName":  "Hamburg",
+                      "city":  "Hamburg",
+                      "stadium":  "Volksparkstadion",
+                      "foundedYear":  1887,
+                      "colors":  [
+                                     "Blue",
+                                     "White"
+                                 ],
+                      "budgetMillions":  35,
+                      "players":  [
+                                      {
+                                          "firstName":  "Daniel",
+                                          "lastName":  "Heuer Fernandes",
+                                          "age":  31,
+                                          "nationality":  "Germany",
+                                          "position":  "GK",
+                                          "overallRating":  74,
+                                          "potential":  75,
+                                          "marketValue":  10000000,
+                                          "salary":  60000
+                                      },
+                                      {
+                                          "firstName":  "Matheo",
+                                          "lastName":  "Raab",
+                                          "age":  25,
+                                          "nationality":  "Germany",
+                                          "position":  "GK",
+                                          "overallRating":  70,
+                                          "potential":  76,
+                                          "marketValue":  8000000,
+                                          "salary":  35000
+                                      },
+                                      {
+                                          "firstName":  "Sebastian",
+                                          "lastName":  "Schonlau",
+                                          "age":  30,
+                                          "nationality":  "Germany",
+                                          "position":  "CB",
+                                          "overallRating":  72,
+                                          "potential":  73,
+                                          "marketValue":  12000000,
+                                          "salary":  60000
+                                      },
+                                      {
+                                          "firstName":  "Miro",
+                                          "lastName":  "Muheim",
+                                          "age":  26,
+                                          "nationality":  "Switzerland",
+                                          "position":  "LB",
+                                          "overallRating":  71,
+                                          "potential":  75,
+                                          "marketValue":  15000000,
+                                          "salary":  50000
+                                      },
+                                      {
+                                          "firstName":  "Dennis",
+                                          "lastName":  "Hadzikadunic",
+                                          "age":  25,
+                                          "nationality":  "Bosnia",
+                                          "position":  "CB",
+                                          "overallRating":  70,
+                                          "potential":  76,
+                                          "marketValue":  15000000,
+                                          "salary":  45000
+                                      },
+                                      {
+                                          "firstName":  "Jonas",
+                                          "lastName":  "Meffert",
+                                          "age":  30,
+                                          "nationality":  "Germany",
+                                          "position":  "CDM",
+                                          "overallRating":  71,
+                                          "potential":  72,
+                                          "marketValue":  12000000,
+                                          "salary":  55000
+                                      },
+                                      {
+                                          "firstName":  "Immanuel",
+                                          "lastName":  "Pherai",
+                                          "age":  23,
+                                          "nationality":  "Netherlands",
+                                          "position":  "CAM",
+                                          "overallRating":  71,
+                                          "potential":  78,
+                                          "marketValue":  18000000,
+                                          "salary":  45000
+                                      },
+                                      {
+                                          "firstName":  "Jean-Luc",
+                                          "lastName":  "Dompé",
+                                          "age":  29,
+                                          "nationality":  "France",
+                                          "position":  "LW",
+                                          "overallRating":  71,
+                                          "potential":  73,
+                                          "marketValue":  15000000,
+                                          "salary":  55000
+                                      },
+                                      {
+                                          "firstName":  "Bakery",
+                                          "lastName":  "Jatta",
+                                          "age":  26,
+                                          "nationality":  "Gambia",
+                                          "position":  "RW",
+                                          "overallRating":  70,
+                                          "potential":  74,
+                                          "marketValue":  15000000,
+                                          "salary":  45000
+                                      },
+                                      {
+                                          "firstName":  "Robert",
+                                          "lastName":  "Glatzel",
+                                          "age":  30,
+                                          "nationality":  "Germany",
+                                          "position":  "ST",
+                                          "overallRating":  73,
+                                          "potential":  74,
+                                          "marketValue":  18000000,
+                                          "salary":  70000
+                                      },
+                                      {
+                                          "firstName":  "Ransford",
+                                          "lastName":  "Königsdörffer",
+                                          "age":  23,
+                                          "nationality":  "Germany",
+                                          "position":  "ST",
+                                          "overallRating":  70,
+                                          "potential":  77,
+                                          "marketValue":  15000000,
+                                          "salary":  40000
+                                      },
+                                      {
+                                          "firstName":  "András",
+                                          "lastName":  "Németh",
+                                          "age":  22,
+                                          "nationality":  "Hungary",
+                                          "position":  "ST",
+                                          "overallRating":  68,
+                                          "potential":  76,
+                                          "marketValue":  12000000,
+                                          "salary":  35000
+                                      },
+                                      {
+                                          "firstName":  "Guilherme",
+                                          "lastName":  "Ramos",
+                                          "age":  23,
+                                          "nationality":  "Brazil",
+                                          "position":  "CB",
+                                          "overallRating":  68,
+                                          "potential":  75,
+                                          "marketValue":  10000000,
+                                          "salary":  35000
+                                      },
+                                      {
+                                          "firstName":  "William",
+                                          "lastName":  "Mikelbrencis",
+                                          "age":  21,
+                                          "nationality":  "Latvia",
+                                          "position":  "RB",
+                                          "overallRating":  67,
+                                          "potential":  76,
+                                          "marketValue":  12000000,
+                                          "salary":  30000
+                                      }
+                                  ]
+                  },
+                  {
+                      "id":  104,
+                      "name":  "1. FC Kaiserslautern",
+                      "shortName":  "Kaiserslautern",
+                      "city":  "Kaiserslautern",
+                      "stadium":  "Fritz-Walter-Stadion",
+                      "foundedYear":  1900,
+                      "colors":  [
+                                     "Red",
+                                     "White"
+                                 ],
+                      "budgetMillions":  16,
+                      "players":  [
+                                      {
+                                          "firstName":  "Julian",
+                                          "lastName":  "Krahl",
+                                          "age":  24,
+                                          "nationality":  "Germany",
+                                          "position":  "GK",
+                                          "overallRating":  70,
+                                          "potential":  76,
+                                          "marketValue":  10000000,
+                                          "salary":  35000
+                                      },
+                                      {
+                                          "firstName":  "Andreas",
+                                          "lastName":  "Luthe",
+                                          "age":  37,
+                                          "nationality":  "Germany",
+                                          "position":  "GK",
+                                          "overallRating":  71,
+                                          "potential":  71,
+                                          "marketValue":  3000000,
+                                          "salary":  50000
+                                      },
+                                      {
+                                          "firstName":  "Boris",
+                                          "lastName":  "Tomiak",
+                                          "age":  26,
+                                          "nationality":  "Germany",
+                                          "position":  "CB",
+                                          "overallRating":  70,
+                                          "potential":  75,
+                                          "marketValue":  12000000,
+                                          "salary":  45000
+                                      },
+                                      {
+                                          "firstName":  "Kevin",
+                                          "lastName":  "Kraus",
+                                          "age":  28,
+                                          "nationality":  "Germany",
+                                          "position":  "CB",
+                                          "overallRating":  69,
+                                          "potential":  71,
+                                          "marketValue":  10000000,
+                                          "salary":  45000
+                                      },
+                                      {
+                                          "firstName":  "Tymoteusz",
+                                          "lastName":  "Puchacz",
+                                          "age":  25,
+                                          "nationality":  "Poland",
+                                          "position":  "LB",
+                                          "overallRating":  70,
+                                          "potential":  75,
+                                          "marketValue":  12000000,
+                                          "salary":  40000
+                                      },
+                                      {
+                                          "firstName":  "Marlon",
+                                          "lastName":  "Ritter",
+                                          "age":  29,
+                                          "nationality":  "Germany",
+                                          "position":  "CM",
+                                          "overallRating":  71,
+                                          "potential":  72,
+                                          "marketValue":  15000000,
+                                          "salary":  60000
+                                      },
+                                      {
+                                          "firstName":  "Jean",
+                                          "lastName":  "Zimmer",
+                                          "age":  31,
+                                          "nationality":  "Germany",
+                                          "position":  "RB",
+                                          "overallRating":  69,
+                                          "potential":  69,
+                                          "marketValue":  8000000,
+                                          "salary":  50000
+                                      },
+                                      {
+                                          "firstName":  "Ragnar",
+                                          "lastName":  "Ache",
+                                          "age":  26,
+                                          "nationality":  "Germany",
+                                          "position":  "ST",
+                                          "overallRating":  69,
+                                          "potential":  74,
+                                          "marketValue":  12000000,
+                                          "salary":  45000
+                                      },
+                                      {
+                                          "firstName":  "Terrence",
+                                          "lastName":  "Boyd",
+                                          "age":  33,
+                                          "nationality":  "USA",
+                                          "position":  "ST",
+                                          "overallRating":  69,
+                                          "potential":  69,
+                                          "marketValue":  6000000,
+                                          "salary":  55000
+                                      },
+                                      {
+                                          "firstName":  "Richmond",
+                                          "lastName":  "Tachie",
+                                          "age":  24,
+                                          "nationality":  "Ghana",
+                                          "position":  "LW",
+                                          "overallRating":  68,
+                                          "potential":  74,
+                                          "marketValue":  10000000,
+                                          "salary":  35000
+                                      },
+                                      {
+                                          "firstName":  "Aaron",
+                                          "lastName":  "Opoku",
+                                          "age":  24,
+                                          "nationality":  "Germany",
+                                          "position":  "RW",
+                                          "overallRating":  67,
+                                          "potential":  73,
+                                          "marketValue":  10000000,
+                                          "salary":  35000
+                                      },
+                                      {
+                                          "firstName":  "Philipp",
+                                          "lastName":  "Klement",
+                                          "age":  32,
+                                          "nationality":  "Germany",
+                                          "position":  "CAM",
+                                          "overallRating":  69,
+                                          "potential":  69,
+                                          "marketValue":  8000000,
+                                          "salary":  55000
+                                      },
+                                      {
+                                          "firstName":  "Almamy",
+                                          "lastName":  "Touré",
+                                          "age":  28,
+                                          "nationality":  "Mali",
+                                          "position":  "RB",
+                                          "overallRating":  68,
+                                          "potential":  70,
+                                          "marketValue":  10000000,
+                                          "salary":  45000
+                                      }
+                                  ]
+                  },
+                  {
+                      "id":  105,
+                      "name":  "FC Schalke 04",
+                      "shortName":  "Schalke",
+                      "city":  "Gelsenkirchen",
+                      "stadium":  "Veltins-Arena",
+                      "foundedYear":  1904,
+                      "colors":  [
+                                     "Blue",
+                                     "White"
+                                 ],
+                      "budgetMillions":  30,
+                      "players":  [
+                                      {
+                                          "firstName":  "Ralf",
+                                          "lastName":  "Fährmann",
+                                          "age":  36,
+                                          "nationality":  "Germany",
+                                          "position":  "GK",
+                                          "overallRating":  72,
+                                          "potential":  72,
+                                          "marketValue":  5000000,
+                                          "salary":  70000
+                                      },
+                                      {
+                                          "firstName":  "Justin",
+                                          "lastName":  "Heekeren",
+                                          "age":  23,
+                                          "nationality":  "Germany",
+                                          "position":  "GK",
+                                          "overallRating":  68,
+                                          "potential":  75,
+                                          "marketValue":  8000000,
+                                          "salary":  30000
+                                      },
+                                      {
+                                          "firstName":  "Marcin",
+                                          "lastName":  "Kamiński",
+                                          "age":  32,
+                                          "nationality":  "Poland",
+                                          "position":  "CB",
+                                          "overallRating":  70,
+                                          "potential":  70,
+                                          "marketValue":  8000000,
+                                          "salary":  60000
+                                      },
+                                      {
+                                          "firstName":  "Timo",
+                                          "lastName":  "Baumgartl",
+                                          "age":  28,
+                                          "nationality":  "Germany",
+                                          "position":  "CB",
+                                          "overallRating":  70,
+                                          "potential":  72,
+                                          "marketValue":  12000000,
+                                          "salary":  50000
+                                      },
+                                      {
+                                          "firstName":  "Thomas",
+                                          "lastName":  "Ouwejan",
+                                          "age":  28,
+                                          "nationality":  "Netherlands",
+                                          "position":  "LB",
+                                          "overallRating":  70,
+                                          "potential":  72,
+                                          "marketValue":  12000000,
+                                          "salary":  55000
+                                      },
+                                      {
+                                          "firstName":  "Ron",
+                                          "lastName":  "Schallenberg",
+                                          "age":  26,
+                                          "nationality":  "Germany",
+                                          "position":  "CDM",
+                                          "overallRating":  68,
+                                          "potential":  73,
+                                          "marketValue":  10000000,
+                                          "salary":  40000
+                                      },
+                                      {
+                                          "firstName":  "Paul",
+                                          "lastName":  "Seguin",
+                                          "age":  29,
+                                          "nationality":  "Germany",
+                                          "position":  "CM",
+                                          "overallRating":  69,
+                                          "potential":  71,
+                                          "marketValue":  12000000,
+                                          "salary":  55000
+                                      },
+                                      {
+                                          "firstName":  "Tobias",
+                                          "lastName":  "Mohr",
+                                          "age":  28,
+                                          "nationality":  "Germany",
+                                          "position":  "LW",
+                                          "overallRating":  69,
+                                          "potential":  71,
+                                          "marketValue":  12000000,
+                                          "salary":  50000
+                                      },
+                                      {
+                                          "firstName":  "Kenan",
+                                          "lastName":  "Karaman",
+                                          "age":  30,
+                                          "nationality":  "Turkey",
+                                          "position":  "ST",
+                                          "overallRating":  70,
+                                          "potential":  71,
+                                          "marketValue":  12000000,
+                                          "salary":  65000
+                                      },
+                                      {
+                                          "firstName":  "Simon",
+                                          "lastName":  "Terodde",
+                                          "age":  36,
+                                          "nationality":  "Germany",
+                                          "position":  "ST",
+                                          "overallRating":  69,
+                                          "potential":  69,
+                                          "marketValue":  5000000,
+                                          "salary":  80000
+                                      },
+                                      {
+                                          "firstName":  "Assan",
+                                          "lastName":  "Ouédraogo",
+                                          "age":  18,
+                                          "nationality":  "Germany",
+                                          "position":  "CM",
+                                          "overallRating":  67,
+                                          "potential":  82,
+                                          "marketValue":  25000000,
+                                          "salary":  25000
+                                      },
+                                      {
+                                          "firstName":  "Derry",
+                                          "lastName":  "Murkin",
+                                          "age":  23,
+                                          "nationality":  "England",
+                                          "position":  "LB",
+                                          "overallRating":  67,
+                                          "potential":  74,
+                                          "marketValue":  10000000,
+                                          "salary":  30000
+                                      },
+                                      {
+                                          "firstName":  "Bryan",
+                                          "lastName":  "Lasme",
+                                          "age":  26,
+                                          "nationality":  "Togo",
+                                          "position":  "ST",
+                                          "overallRating":  67,
+                                          "potential":  72,
+                                          "marketValue":  10000000,
+                                          "salary":  40000
+                                      }
+                                  ]
+                  },
+                  {
+                      "id":  106,
+                      "name":  "Hertha BSC",
+                      "shortName":  "Hertha",
+                      "city":  "Berlin",
+                      "stadium":  "Olympiastadion",
+                      "foundedYear":  1892,
+                      "colors":  [
+                                     "Blue",
+                                     "White"
+                                 ],
+                      "budgetMillions":  30,
+                      "players":  [
+                                      {
+                                          "firstName":  "Tjark",
+                                          "lastName":  "Ernst",
+                                          "age":  20,
+                                          "nationality":  "Germany",
+                                          "position":  "GK",
+                                          "overallRating":  68,
+                                          "potential":  78,
+                                          "marketValue":  10000000,
+                                          "salary":  25000
+                                      },
+                                      {
+                                          "firstName":  "Oliver",
+                                          "lastName":  "Christensen",
+                                          "age":  25,
+                                          "nationality":  "Denmark",
+                                          "position":  "GK",
+                                          "overallRating":  70,
+                                          "potential":  76,
+                                          "marketValue":  12000000,
+                                          "salary":  40000
+                                      },
+                                      {
+                                          "firstName":  "Marc Oliver",
+                                          "lastName":  "Kempf",
+                                          "age":  29,
+                                          "nationality":  "Germany",
+                                          "position":  "CB",
+                                          "overallRating":  71,
+                                          "potential":  72,
+                                          "marketValue":  15000000,
+                                          "salary":  70000
+                                      },
+                                      {
+                                          "firstName":  "Toni",
+                                          "lastName":  "Leistner",
+                                          "age":  34,
+                                          "nationality":  "Germany",
+                                          "position":  "CB",
+                                          "overallRating":  69,
+                                          "potential":  69,
+                                          "marketValue":  5000000,
+                                          "salary":  60000
+                                      },
+                                      {
+                                          "firstName":  "Jonjoe",
+                                          "lastName":  "Kenny",
+                                          "age":  27,
+                                          "nationality":  "England",
+                                          "position":  "RB",
+                                          "overallRating":  70,
+                                          "potential":  73,
+                                          "marketValue":  12000000,
+                                          "salary":  50000
+                                      },
+                                      {
+                                          "firstName":  "Márton",
+                                          "lastName":  "Dárdai",
+                                          "age":  22,
+                                          "nationality":  "Hungary",
+                                          "position":  "CB",
+                                          "overallRating":  69,
+                                          "potential":  76,
+                                          "marketValue":  15000000,
+                                          "salary":  35000
+                                      },
+                                      {
+                                          "firstName":  "Florian",
+                                          "lastName":  "Niederlechner",
+                                          "age":  34,
+                                          "nationality":  "Germany",
+                                          "position":  "ST",
+                                          "overallRating":  70,
+                                          "potential":  70,
+                                          "marketValue":  8000000,
+                                          "salary":  70000
+                                      },
+                                      {
+                                          "firstName":  "Haris",
+                                          "lastName":  "Tabaković",
+                                          "age":  25,
+                                          "nationality":  "Bosnia",
+                                          "position":  "ST",
+                                          "overallRating":  69,
+                                          "potential":  75,
+                                          "marketValue":  15000000,
+                                          "salary":  45000
+                                      },
+                                      {
+                                          "firstName":  "Fabian",
+                                          "lastName":  "Reese",
+                                          "age":  26,
+                                          "nationality":  "Germany",
+                                          "position":  "LW",
+                                          "overallRating":  70,
+                                          "potential":  74,
+                                          "marketValue":  15000000,
+                                          "salary":  50000
+                                      },
+                                      {
+                                          "firstName":  "Derry",
+                                          "lastName":  "Scherhant",
+                                          "age":  21,
+                                          "nationality":  "Germany",
+                                          "position":  "RW",
+                                          "overallRating":  68,
+                                          "potential":  77,
+                                          "marketValue":  15000000,
+                                          "salary":  30000
+                                      },
+                                      {
+                                          "firstName":  "Suat",
+                                          "lastName":  "Serdar",
+                                          "age":  27,
+                                          "nationality":  "Germany",
+                                          "position":  "CM",
+                                          "overallRating":  71,
+                                          "potential":  73,
+                                          "marketValue":  18000000,
+                                          "salary":  70000
+                                      },
+                                      {
+                                          "firstName":  "Michał",
+                                          "lastName":  "Karbownik",
+                                          "age":  23,
+                                          "nationality":  "Poland",
+                                          "position":  "LB",
+                                          "overallRating":  68,
+                                          "potential":  75,
+                                          "marketValue":  12000000,
+                                          "salary":  35000
+                                      },
+                                      {
+                                          "firstName":  "Bilal",
+                                          "lastName":  "Hussein",
+                                          "age":  21,
+                                          "nationality":  "Germany",
+                                          "position":  "CM",
+                                          "overallRating":  66,
+                                          "potential":  75,
+                                          "marketValue":  10000000,
+                                          "salary":  25000
+                                      }
+                                  ]
+                  },
+                  {
+                      "id":  107,
+                      "name":  "SC Paderborn 07",
+                      "shortName":  "Paderborn",
+                      "city":  "Paderborn",
+                      "stadium":  "Home Deluxe Arena",
+                      "foundedYear":  1907,
+                      "colors":  [
+                                     "Blue",
+                                     "Black",
+                                     "White"
+                                 ],
+                      "budgetMillions":  20,
+                      "players":  [
+                                      {
+                                          "firstName":  "Pelle",
+                                          "lastName":  "Boevink",
+                                          "age":  24,
+                                          "nationality":  "Netherlands",
+                                          "position":  "GK",
+                                          "overallRating":  69,
+                                          "potential":  75,
+                                          "marketValue":  10000000,
+                                          "salary":  35000
+                                      },
+                                      {
+                                          "firstName":  "Jannis",
+                                          "lastName":  "Heuer",
+                                          "age":  27,
+                                          "nationality":  "Germany",
+                                          "position":  "CB",
+                                          "overallRating":  68,
+                                          "potential":  71,
+                                          "marketValue":  10000000,
+                                          "salary":  45000
+                                      },
+                                      {
+                                          "firstName":  "Uwe",
+                                          "lastName":  "Hünemeier",
+                                          "age":  38,
+                                          "nationality":  "Germany",
+                                          "position":  "CB",
+                                          "overallRating":  67,
+                                          "potential":  67,
+                                          "marketValue":  2000000,
+                                          "salary":  50000
+                                      },
+                                      {
+                                          "firstName":  "Raphael",
+                                          "lastName":  "Obermair",
+                                          "age":  26,
+                                          "nationality":  "Austria",
+                                          "position":  "RB",
+                                          "overallRating":  67,
+                                          "potential":  72,
+                                          "marketValue":  10000000,
+                                          "salary":  35000
+                                      },
+                                      {
+                                          "firstName":  "Marcel",
+                                          "lastName":  "Hoffmeier",
+                                          "age":  25,
+                                          "nationality":  "Germany",
+                                          "position":  "CB",
+                                          "overallRating":  67,
+                                          "potential":  73,
+                                          "marketValue":  10000000,
+                                          "salary":  35000
+                                      },
+                                      {
+                                          "firstName":  "Florent",
+                                          "lastName":  "Muslija",
+                                          "age":  25,
+                                          "nationality":  "Kosovo",
+                                          "position":  "CAM",
+                                          "overallRating":  69,
+                                          "potential":  75,
+                                          "marketValue":  15000000,
+                                          "salary":  40000
+                                      },
+                                      {
+                                          "firstName":  "Filip",
+                                          "lastName":  "Bilbija",
+                                          "age":  25,
+                                          "nationality":  "Bosnia",
+                                          "position":  "ST",
+                                          "overallRating":  68,
+                                          "potential":  74,
+                                          "marketValue":  12000000,
+                                          "salary":  35000
+                                      },
+                                      {
+                                          "firstName":  "Adriano",
+                                          "lastName":  "Grimaldi",
+                                          "age":  34,
+                                          "nationality":  "Germany",
+                                          "position":  "ST",
+                                          "overallRating":  67,
+                                          "potential":  67,
+                                          "marketValue":  5000000,
+                                          "salary":  50000
+                                      },
+                                      {
+                                          "firstName":  "Ilyas",
+                                          "lastName":  "Ansah",
+                                          "age":  21,
+                                          "nationality":  "Germany",
+                                          "position":  "RW",
+                                          "overallRating":  66,
+                                          "potential":  75,
+                                          "marketValue":  12000000,
+                                          "salary":  25000
+                                      },
+                                      {
+                                          "firstName":  "Sebastian",
+                                          "lastName":  "Klaas",
+                                          "age":  22,
+                                          "nationality":  "Germany",
+                                          "position":  "LW",
+                                          "overallRating":  65,
+                                          "potential":  74,
+                                          "marketValue":  10000000,
+                                          "salary":  25000
+                                      },
+                                      {
+                                          "firstName":  "Kai",
+                                          "lastName":  "Klefisch",
+                                          "age":  21,
+                                          "nationality":  "Germany",
+                                          "position":  "CM",
+                                          "overallRating":  66,
+                                          "potential":  76,
+                                          "marketValue":  12000000,
+                                          "salary":  25000
+                                      },
+                                      {
+                                          "firstName":  "Santiago",
+                                          "lastName":  "Castañeda",
+                                          "age":  21,
+                                          "nationality":  "Colombia",
+                                          "position":  "CM",
+                                          "overallRating":  65,
+                                          "potential":  74,
+                                          "marketValue":  10000000,
+                                          "salary":  25000
+                                      }
+                                  ]
+                  },
+                  {
+                      "id":  108,
+                      "name":  "Hannover 96",
+                      "shortName":  "Hannover",
+                      "city":  "Hannover",
+                      "stadium":  "Heinz von Heiden Arena",
+                      "foundedYear":  1896,
+                      "colors":  [
+                                     "Green",
+                                     "Black",
+                                     "White"
+                                 ],
+                      "budgetMillions":  28,
+                      "players":  [
+                                      {
+                                          "firstName":  "Ron-Robert",
+                                          "lastName":  "Zieler",
+                                          "age":  35,
+                                          "nationality":  "Germany",
+                                          "position":  "GK",
+                                          "overallRating":  72,
+                                          "potential":  72,
+                                          "marketValue":  5000000,
+                                          "salary":  80000
+                                      },
+                                      {
+                                          "firstName":  "Leo",
+                                          "lastName":  "Weinkauf",
+                                          "age":  28,
+                                          "nationality":  "Germany",
+                                          "position":  "GK",
+                                          "overallRating":  68,
+                                          "potential":  70,
+                                          "marketValue":  6000000,
+                                          "salary":  35000
+                                      },
+                                      {
+                                          "firstName":  "Bright",
+                                          "lastName":  "Arrey-Mbi",
+                                          "age":  21,
+                                          "nationality":  "Germany",
+                                          "position":  "CB",
+                                          "overallRating":  69,
+                                          "potential":  78,
+                                          "marketValue":  18000000,
+                                          "salary":  40000
+                                      },
+                                      {
+                                          "firstName":  "Marcel",
+                                          "lastName":  "Halstenberg",
+                                          "age":  33,
+                                          "nationality":  "Germany",
+                                          "position":  "LB",
+                                          "overallRating":  71,
+                                          "potential":  71,
+                                          "marketValue":  8000000,
+                                          "salary":  70000
+                                      },
+                                      {
+                                          "firstName":  "Phil",
+                                          "lastName":  "Neumann",
+                                          "age":  27,
+                                          "nationality":  "Germany",
+                                          "position":  "CB",
+                                          "overallRating":  69,
+                                          "potential":  72,
+                                          "marketValue":  12000000,
+                                          "salary":  50000
+                                      },
+                                      {
+                                          "firstName":  "Sei",
+                                          "lastName":  "Muroya",
+                                          "age":  28,
+                                          "nationality":  "Japan",
+                                          "position":  "RB",
+                                          "overallRating":  68,
+                                          "potential":  70,
+                                          "marketValue":  10000000,
+                                          "salary":  45000
+                                      },
+                                      {
+                                          "firstName":  "Enzo",
+                                          "lastName":  "Leopold",
+                                          "age":  23,
+                                          "nationality":  "Germany",
+                                          "position":  "CDM",
+                                          "overallRating":  68,
+                                          "potential":  76,
+                                          "marketValue":  15000000,
+                                          "salary":  35000
+                                      },
+                                      {
+                                          "firstName":  "Fabian",
+                                          "lastName":  "Kunze",
+                                          "age":  26,
+                                          "nationality":  "Germany",
+                                          "position":  "CM",
+                                          "overallRating":  68,
+                                          "potential":  73,
+                                          "marketValue":  12000000,
+                                          "salary":  40000
+                                      },
+                                      {
+                                          "firstName":  "Havard",
+                                          "lastName":  "Nielsen",
+                                          "age":  30,
+                                          "nationality":  "Norway",
+                                          "position":  "ST",
+                                          "overallRating":  69,
+                                          "potential":  70,
+                                          "marketValue":  12000000,
+                                          "salary":  55000
+                                      },
+                                      {
+                                          "firstName":  "Andreas",
+                                          "lastName":  "Voglsammer",
+                                          "age":  33,
+                                          "nationality":  "Germany",
+                                          "position":  "ST",
+                                          "overallRating":  68,
+                                          "potential":  68,
+                                          "marketValue":  6000000,
+                                          "salary":  60000
+                                      },
+                                      {
+                                          "firstName":  "Nicolo",
+                                          "lastName":  "Tresoldi",
+                                          "age":  20,
+                                          "nationality":  "Italy",
+                                          "position":  "ST",
+                                          "overallRating":  66,
+                                          "potential":  77,
+                                          "marketValue":  15000000,
+                                          "salary":  25000
+                                      },
+                                      {
+                                          "firstName":  "Max",
+                                          "lastName":  "Besuschkow",
+                                          "age":  24,
+                                          "nationality":  "Germany",
+                                          "position":  "CAM",
+                                          "overallRating":  66,
+                                          "potential":  73,
+                                          "marketValue":  10000000,
+                                          "salary":  30000
+                                      },
+                                      {
+                                          "firstName":  "Jannik",
+                                          "lastName":  "Dehm",
+                                          "age":  27,
+                                          "nationality":  "Germany",
+                                          "position":  "RB",
+                                          "overallRating":  67,
+                                          "potential":  70,
+                                          "marketValue":  8000000,
+                                          "salary":  40000
+                                      }
+                                  ]
+                  },
+                  {
+                      "id":  109,
+                      "name":  "Karlsruher SC",
+                      "shortName":  "Karlsruhe",
+                      "city":  "Karlsruhe",
+                      "stadium":  "BBBank Wildpark",
+                      "foundedYear":  1894,
+                      "colors":  [
+                                     "Blue",
+                                     "White"
+                                 ],
+                      "budgetMillions":  18,
+                      "players":  [
+                                      {
+                                          "firstName":  "Patrick",
+                                          "lastName":  "Drewes",
+                                          "age":  31,
+                                          "nationality":  "Germany",
+                                          "position":  "GK",
+                                          "overallRating":  69,
+                                          "potential":  70,
+                                          "marketValue":  8000000,
+                                          "salary":  45000
+                                      },
+                                      {
+                                          "firstName":  "Max",
+                                          "lastName":  "Weiß",
+                                          "age":  28,
+                                          "nationality":  "Germany",
+                                          "position":  "GK",
+                                          "overallRating":  67,
+                                          "potential":  69,
+                                          "marketValue":  5000000,
+                                          "salary":  35000
+                                      },
+                                      {
+                                          "firstName":  "Marcel",
+                                          "lastName":  "Franke",
+                                          "age":  29,
+                                          "nationality":  "Germany",
+                                          "position":  "CB",
+                                          "overallRating":  68,
+                                          "potential":  70,
+                                          "marketValue":  10000000,
+                                          "salary":  45000
+                                      },
+                                      {
+                                          "firstName":  "Lilian",
+                                          "lastName":  "Egloff",
+                                          "age":  22,
+                                          "nationality":  "Germany",
+                                          "position":  "CM",
+                                          "overallRating":  67,
+                                          "potential":  75,
+                                          "marketValue":  15000000,
+                                          "salary":  30000
+                                      },
+                                      {
+                                          "firstName":  "Marvin",
+                                          "lastName":  "Wanitzek",
+                                          "age":  31,
+                                          "nationality":  "Germany",
+                                          "position":  "CAM",
+                                          "overallRating":  70,
+                                          "potential":  71,
+                                          "marketValue":  15000000,
+                                          "salary":  70000
+                                      },
+                                      {
+                                          "firstName":  "Budu",
+                                          "lastName":  "Zivzivadze",
+                                          "age":  29,
+                                          "nationality":  "Georgia",
+                                          "position":  "ST",
+                                          "overallRating":  68,
+                                          "potential":  70,
+                                          "marketValue":  12000000,
+                                          "salary":  50000
+                                      },
+                                      {
+                                          "firstName":  "Fabian",
+                                          "lastName":  "Schleusener",
+                                          "age":  32,
+                                          "nationality":  "Germany",
+                                          "position":  "ST",
+                                          "overallRating":  67,
+                                          "potential":  67,
+                                          "marketValue":  6000000,
+                                          "salary":  55000
+                                      },
+                                      {
+                                          "firstName":  "Mikkel",
+                                          "lastName":  "Kaufmann",
+                                          "age":  24,
+                                          "nationality":  "Germany",
+                                          "position":  "ST",
+                                          "overallRating":  66,
+                                          "potential":  73,
+                                          "marketValue":  12000000,
+                                          "salary":  35000
+                                      },
+                                      {
+                                          "firstName":  "Paul",
+                                          "lastName":  "Nebel",
+                                          "age":  21,
+                                          "nationality":  "Germany",
+                                          "position":  "CAM",
+                                          "overallRating":  66,
+                                          "potential":  76,
+                                          "marketValue":  15000000,
+                                          "salary":  25000
+                                      },
+                                      {
+                                          "firstName":  "Leon",
+                                          "lastName":  "Jensen",
+                                          "age":  24,
+                                          "nationality":  "Denmark",
+                                          "position":  "LB",
+                                          "overallRating":  66,
+                                          "potential":  73,
+                                          "marketValue":  10000000,
+                                          "salary":  30000
+                                      },
+                                      {
+                                          "firstName":  "Sebastian",
+                                          "lastName":  "Jung",
+                                          "age":  34,
+                                          "nationality":  "Germany",
+                                          "position":  "RB",
+                                          "overallRating":  66,
+                                          "potential":  66,
+                                          "marketValue":  5000000,
+                                          "salary":  50000
+                                      },
+                                      {
+                                          "firstName":  "Christoph",
+                                          "lastName":  "Kobald",
+                                          "age":  26,
+                                          "nationality":  "Austria",
+                                          "position":  "CB",
+                                          "overallRating":  66,
+                                          "potential":  71,
+                                          "marketValue":  8000000,
+                                          "salary":  35000
+                                      }
+                                  ]
+                  },
+                  {
+                      "id":  110,
+                      "name":  "Fortuna Düsseldorf",
+                      "shortName":  "Düsseldorf",
+                      "city":  "Düsseldorf",
+                      "stadium":  "Merkur Spiel-Arena",
+                      "foundedYear":  1895,
+                      "colors":  [
+                                     "Red",
+                                     "White"
+                                 ],
+                      "budgetMillions":  25,
+                      "players":  [
+                                      {
+                                          "firstName":  "Florian",
+                                          "lastName":  "Kastenmeier",
+                                          "age":  27,
+                                          "nationality":  "Germany",
+                                          "position":  "GK",
+                                          "overallRating":  70,
+                                          "potential":  74,
+                                          "marketValue":  12000000,
+                                          "salary":  50000
+                                      },
+                                      {
+                                          "firstName":  "Marcel",
+                                          "lastName":  "Sobottka",
+                                          "age":  30,
+                                          "nationality":  "Germany",
+                                          "position":  "CDM",
+                                          "overallRating":  68,
+                                          "potential":  69,
+                                          "marketValue":  10000000,
+                                          "salary":  55000
+                                      },
+                                      {
+                                          "firstName":  "Christos",
+                                          "lastName":  "Tzolis",
+                                          "age":  22,
+                                          "nationality":  "Greece",
+                                          "position":  "LW",
+                                          "overallRating":  71,
+                                          "potential":  80,
+                                          "marketValue":  20000000,
+                                          "salary":  45000
+                                      },
+                                      {
+                                          "firstName":  "Matthias",
+                                          "lastName":  "Zimmermann",
+                                          "age":  32,
+                                          "nationality":  "Germany",
+                                          "position":  "RB",
+                                          "overallRating":  68,
+                                          "potential":  68,
+                                          "marketValue":  8000000,
+                                          "salary":  60000
+                                      },
+                                      {
+                                          "firstName":  "Jordy",
+                                          "lastName":  "de Wijs",
+                                          "age":  29,
+                                          "nationality":  "Netherlands",
+                                          "position":  "CB",
+                                          "overallRating":  68,
+                                          "potential":  70,
+                                          "marketValue":  10000000,
+                                          "salary":  50000
+                                      },
+                                      {
+                                          "firstName":  "Yannik",
+                                          "lastName":  "Engelhardt",
+                                          "age":  23,
+                                          "nationality":  "Germany",
+                                          "position":  "CM",
+                                          "overallRating":  67,
+                                          "potential":  75,
+                                          "marketValue":  15000000,
+                                          "salary":  35000
+                                      },
+                                      {
+                                          "firstName":  "Dawid",
+                                          "lastName":  "Kownacki",
+                                          "age":  27,
+                                          "nationality":  "Poland",
+                                          "position":  "ST",
+                                          "overallRating":  69,
+                                          "potential":  72,
+                                          "marketValue":  15000000,
+                                          "salary":  60000
+                                      },
+                                      {
+                                          "firstName":  "Vincent",
+                                          "lastName":  "Vermeij",
+                                          "age":  25,
+                                          "nationality":  "Netherlands",
+                                          "position":  "ST",
+                                          "overallRating":  68,
+                                          "potential":  74,
+                                          "marketValue":  15000000,
+                                          "salary":  40000
+                                      },
+                                      {
+                                          "firstName":  "Isak",
+                                          "lastName":  "Johannesson",
+                                          "age":  25,
+                                          "nationality":  "Iceland",
+                                          "position":  "RW",
+                                          "overallRating":  67,
+                                          "potential":  73,
+                                          "marketValue":  12000000,
+                                          "salary":  35000
+                                      },
+                                      {
+                                          "firstName":  "Tim",
+                                          "lastName":  "Oberdorf",
+                                          "age":  22,
+                                          "nationality":  "Germany",
+                                          "position":  "CB",
+                                          "overallRating":  66,
+                                          "potential":  74,
+                                          "marketValue":  10000000,
+                                          "salary":  30000
+                                      },
+                                      {
+                                          "firstName":  "Nicolas",
+                                          "lastName":  "Gavory",
+                                          "age":  28,
+                                          "nationality":  "France",
+                                          "position":  "LB",
+                                          "overallRating":  67,
+                                          "potential":  69,
+                                          "marketValue":  10000000,
+                                          "salary":  45000
+                                      },
+                                      {
+                                          "firstName":  "Felix",
+                                          "lastName":  "Klaus",
+                                          "age":  32,
+                                          "nationality":  "Germany",
+                                          "position":  "RW",
+                                          "overallRating":  67,
+                                          "potential":  67,
+                                          "marketValue":  6000000,
+                                          "salary":  55000
+                                      }
+                                  ]
+                  },
+                  {
+                      "id":  111,
+                      "name":  "1. FC Nürnberg",
+                      "shortName":  "Nürnberg",
+                      "city":  "Nuremberg",
+                      "stadium":  "Max-Morlock-Stadion",
+                      "foundedYear":  1900,
+                      "colors":  [
+                                     "Red",
+                                     "White"
+                                 ],
+                      "budgetMillions":  22,
+                      "players":  [
+                                      {
+                                          "firstName":  "Christian",
+                                          "lastName":  "Mathenia",
+                                          "age":  32,
+                                          "nationality":  "Germany",
+                                          "position":  "GK",
+                                          "overallRating":  70,
+                                          "potential":  71,
+                                          "marketValue":  10000000,
+                                          "salary":  65000
+                                      },
+                                      {
+                                          "firstName":  "Jan",
+                                          "lastName":  "Reichert",
+                                          "age":  24,
+                                          "nationality":  "Germany",
+                                          "position":  "GK",
+                                          "overallRating":  66,
+                                          "potential":  73,
+                                          "marketValue":  8000000,
+                                          "salary":  25000
+                                      },
+                                      {
+                                          "firstName":  "Christopher",
+                                          "lastName":  "Schindler",
+                                          "age":  34,
+                                          "nationality":  "Germany",
+                                          "position":  "CB",
+                                          "overallRating":  68,
+                                          "potential":  68,
+                                          "marketValue":  6000000,
+                                          "salary":  60000
+                                      },
+                                      {
+                                          "firstName":  "Enrico",
+                                          "lastName":  "Valentini",
+                                          "age":  31,
+                                          "nationality":  "Germany",
+                                          "position":  "RB",
+                                          "overallRating":  67,
+                                          "potential":  67,
+                                          "marketValue":  8000000,
+                                          "salary":  55000
+                                      },
+                                      {
+                                          "firstName":  "Johannes",
+                                          "lastName":  "Geis",
+                                          "age":  31,
+                                          "nationality":  "Germany",
+                                          "position":  "CM",
+                                          "overallRating":  68,
+                                          "potential":  68,
+                                          "marketValue":  10000000,
+                                          "salary":  70000
+                                      },
+                                      {
+                                          "firstName":  "Lukas",
+                                          "lastName":  "Schleimer",
+                                          "age":  25,
+                                          "nationality":  "Germany",
+                                          "position":  "ST",
+                                          "overallRating":  67,
+                                          "potential":  73,
+                                          "marketValue":  15000000,
+                                          "salary":  40000
+                                      },
+                                      {
+                                          "firstName":  "Kwadwo",
+                                          "lastName":  "Duah",
+                                          "age":  27,
+                                          "nationality":  "Switzerland",
+                                          "position":  "ST",
+                                          "overallRating":  68,
+                                          "potential":  72,
+                                          "marketValue":  15000000,
+                                          "salary":  45000
+                                      },
+                                      {
+                                          "firstName":  "Can",
+                                          "lastName":  "Uzun",
+                                          "age":  19,
+                                          "nationality":  "Turkey",
+                                          "position":  "ST",
+                                          "overallRating":  67,
+                                          "potential":  80,
+                                          "marketValue":  20000000,
+                                          "salary":  25000
+                                      },
+                                      {
+                                          "firstName":  "Jens",
+                                          "lastName":  "Castrop",
+                                          "age":  23,
+                                          "nationality":  "Germany",
+                                          "position":  "CM",
+                                          "overallRating":  66,
+                                          "potential":  74,
+                                          "marketValue":  12000000,
+                                          "salary":  30000
+                                      },
+                                      {
+                                          "firstName":  "Benjamin",
+                                          "lastName":  "Goller",
+                                          "age":  24,
+                                          "nationality":  "Germany",
+                                          "position":  "RW",
+                                          "overallRating":  66,
+                                          "potential":  73,
+                                          "marketValue":  10000000,
+                                          "salary":  30000
+                                      },
+                                      {
+                                          "firstName":  "Taylan",
+                                          "lastName":  "Duman",
+                                          "age":  28,
+                                          "nationality":  "Turkey",
+                                          "position":  "LB",
+                                          "overallRating":  66,
+                                          "potential":  68,
+                                          "marketValue":  8000000,
+                                          "salary":  45000
+                                      }
+                                  ]
+                  },
+                  {
+                      "id":  112,
+                      "name":  "Eintracht Braunschweig",
+                      "shortName":  "Braunschweig",
+                      "city":  "Braunschweig",
+                      "stadium":  "Eintracht-Stadion",
+                      "foundedYear":  1895,
+                      "colors":  [
+                                     "Yellow",
+                                     "Blue"
+                                 ],
+                      "budgetMillions":  15,
+                      "players":  [
+                                      {
+                                          "firstName":  "Ron-Thorben",
+                                          "lastName":  "Hoffmann",
+                                          "age":  25,
+                                          "nationality":  "Germany",
+                                          "position":  "GK",
+                                          "overallRating":  68,
+                                          "potential":  74,
+                                          "marketValue":  10000000,
+                                          "salary":  35000
+                                      },
+                                      {
+                                          "firstName":  "Jasmin",
+                                          "lastName":  "Fejzić",
+                                          "age":  36,
+                                          "nationality":  "Bosnia",
+                                          "position":  "GK",
+                                          "overallRating":  68,
+                                          "potential":  68,
+                                          "marketValue":  3000000,
+                                          "salary":  50000
+                                      },
+                                      {
+                                          "firstName":  "Anton",
+                                          "lastName":  "Donkor",
+                                          "age":  28,
+                                          "nationality":  "Ghana",
+                                          "position":  "LB",
+                                          "overallRating":  67,
+                                          "potential":  69,
+                                          "marketValue":  10000000,
+                                          "salary":  45000
+                                      },
+                                      {
+                                          "firstName":  "Ermin",
+                                          "lastName":  "Bičakčić",
+                                          "age":  34,
+                                          "nationality":  "Bosnia",
+                                          "position":  "CB",
+                                          "overallRating":  68,
+                                          "potential":  68,
+                                          "marketValue":  6000000,
+                                          "salary":  60000
+                                      },
+                                      {
+                                          "firstName":  "Robert",
+                                          "lastName":  "Ivanov",
+                                          "age":  26,
+                                          "nationality":  "Bulgaria",
+                                          "position":  "CB",
+                                          "overallRating":  66,
+                                          "potential":  71,
+                                          "marketValue":  10000000,
+                                          "salary":  35000
+                                      },
+                                      {
+                                          "firstName":  "Anderson",
+                                          "lastName":  "Lucoqui",
+                                          "age":  29,
+                                          "nationality":  "Angola",
+                                          "position":  "LB",
+                                          "overallRating":  66,
+                                          "potential":  68,
+                                          "marketValue":  8000000,
+                                          "salary":  45000
+                                      },
+                                      {
+                                          "firstName":  "Fabio",
+                                          "lastName":  "Kaufmann",
+                                          "age":  29,
+                                          "nationality":  "Germany",
+                                          "position":  "RW",
+                                          "overallRating":  67,
+                                          "potential":  69,
+                                          "marketValue":  10000000,
+                                          "salary":  50000
+                                      },
+                                      {
+                                          "firstName":  "Anthony",
+                                          "lastName":  "Ujah",
+                                          "age":  34,
+                                          "nationality":  "Nigeria",
+                                          "position":  "ST",
+                                          "overallRating":  66,
+                                          "potential":  66,
+                                          "marketValue":  5000000,
+                                          "salary":  55000
+                                      },
+                                      {
+                                          "firstName":  "Rayan",
+                                          "lastName":  "Philippe",
+                                          "age":  26,
+                                          "nationality":  "France",
+                                          "position":  "ST",
+                                          "overallRating":  66,
+                                          "potential":  71,
+                                          "marketValue":  12000000,
+                                          "salary":  40000
+                                      },
+                                      {
+                                          "firstName":  "Robin",
+                                          "lastName":  "Krauße",
+                                          "age":  30,
+                                          "nationality":  "Germany",
+                                          "position":  "CDM",
+                                          "overallRating":  67,
+                                          "potential":  68,
+                                          "marketValue":  10000000,
+                                          "salary":  55000
+                                      },
+                                      {
+                                          "firstName":  "Jannis",
+                                          "lastName":  "Nikolaou",
+                                          "age":  26,
+                                          "nationality":  "Greece",
+                                          "position":  "CB",
+                                          "overallRating":  66,
+                                          "potential":  70,
+                                          "marketValue":  10000000,
+                                          "salary":  35000
+                                      }
+                                  ]
+                  },
+                  {
+                      "id":  113,
+                      "name":  "SpVgg Greuther Fürth",
+                      "shortName":  "Greuther F.",
+                      "city":  "Fürth",
+                      "stadium":  "Sportpark Ronhof",
+                      "foundedYear":  1903,
+                      "colors":  [
+                                     "Green",
+                                     "White"
+                                 ],
+                      "budgetMillions":  15,
+                      "players":  [
+                                      {
+                                          "firstName":  "Andreas",
+                                          "lastName":  "Linde",
+                                          "age":  31,
+                                          "nationality":  "Sweden",
+                                          "position":  "GK",
+                                          "overallRating":  68,
+                                          "potential":  69,
+                                          "marketValue":  8000000,
+                                          "salary":  50000
+                                      },
+                                      {
+                                          "firstName":  "Jonas",
+                                          "lastName":  "Urbig",
+                                          "age":  21,
+                                          "nationality":  "Germany",
+                                          "position":  "GK",
+                                          "overallRating":  66,
+                                          "potential":  76,
+                                          "marketValue":  12000000,
+                                          "salary":  25000
+                                      },
+                                      {
+                                          "firstName":  "Damian",
+                                          "lastName":  "Michalski",
+                                          "age":  28,
+                                          "nationality":  "Poland",
+                                          "position":  "CB",
+                                          "overallRating":  66,
+                                          "potential":  68,
+                                          "marketValue":  8000000,
+                                          "salary":  40000
+                                      },
+                                      {
+                                          "firstName":  "Gideon",
+                                          "lastName":  "Jung",
+                                          "age":  30,
+                                          "nationality":  "Germany",
+                                          "position":  "CB",
+                                          "overallRating":  66,
+                                          "potential":  67,
+                                          "marketValue":  8000000,
+                                          "salary":  50000
+                                      },
+                                      {
+                                          "firstName":  "Oussama",
+                                          "lastName":  "Haddadi",
+                                          "age":  33,
+                                          "nationality":  "Tunisia",
+                                          "position":  "LB",
+                                          "overallRating":  66,
+                                          "potential":  66,
+                                          "marketValue":  6000000,
+                                          "salary":  50000
+                                      },
+                                      {
+                                          "firstName":  "Branimir",
+                                          "lastName":  "Hrgota",
+                                          "age":  31,
+                                          "nationality":  "Sweden",
+                                          "position":  "ST",
+                                          "overallRating":  68,
+                                          "potential":  68,
+                                          "marketValue":  12000000,
+                                          "salary":  80000
+                                      },
+                                      {
+                                          "firstName":  "Armindo",
+                                          "lastName":  "Sieb",
+                                          "age":  21,
+                                          "nationality":  "Germany",
+                                          "position":  "ST",
+                                          "overallRating":  66,
+                                          "potential":  77,
+                                          "marketValue":  15000000,
+                                          "salary":  30000
+                                      },
+                                      {
+                                          "firstName":  "Julian",
+                                          "lastName":  "Green",
+                                          "age":  29,
+                                          "nationality":  "USA",
+                                          "position":  "CAM",
+                                          "overallRating":  67,
+                                          "potential":  68,
+                                          "marketValue":  10000000,
+                                          "salary":  60000
+                                      },
+                                      {
+                                          "firstName":  "Dickson",
+                                          "lastName":  "Abiama",
+                                          "age":  26,
+                                          "nationality":  "Norway",
+                                          "position":  "ST",
+                                          "overallRating":  65,
+                                          "potential":  70,
+                                          "marketValue":  8000000,
+                                          "salary":  35000
+                                      },
+                                      {
+                                          "firstName":  "Niko",
+                                          "lastName":  "Gießelmann",
+                                          "age":  33,
+                                          "nationality":  "Germany",
+                                          "position":  "LB",
+                                          "overallRating":  66,
+                                          "potential":  66,
+                                          "marketValue":  6000000,
+                                          "salary":  55000
+                                      },
+                                      {
+                                          "firstName":  "Marco",
+                                          "lastName":  "Meyerhöfer",
+                                          "age":  30,
+                                          "nationality":  "Germany",
+                                          "position":  "RB",
+                                          "overallRating":  65,
+                                          "potential":  66,
+                                          "marketValue":  6000000,
+                                          "salary":  45000
+                                      }
+                                  ]
+                  },
+                  {
+                      "id":  114,
+                      "name":  "1. FC Magdeburg",
+                      "shortName":  "Magdeburg",
+                      "city":  "Magdeburg",
+                      "stadium":  "MDCC-Arena",
+                      "foundedYear":  1965,
+                      "colors":  [
+                                     "Blue",
+                                     "White"
+                                 ],
+                      "budgetMillions":  14,
+                      "players":  [
+                                      {
+                                          "firstName":  "Dominik",
+                                          "lastName":  "Reimann",
+                                          "age":  25,
+                                          "nationality":  "Germany",
+                                          "position":  "GK",
+                                          "overallRating":  67,
+                                          "potential":  73,
+                                          "marketValue":  10000000,
+                                          "salary":  35000
+                                      },
+                                      {
+                                          "firstName":  "Alexander",
+                                          "lastName":  "Brunst",
+                                          "age":  27,
+                                          "nationality":  "Germany",
+                                          "position":  "GK",
+                                          "overallRating":  65,
+                                          "potential":  68,
+                                          "marketValue":  5000000,
+                                          "salary":  30000
+                                      },
+                                      {
+                                          "firstName":  "Daniel",
+                                          "lastName":  "Heber",
+                                          "age":  34,
+                                          "nationality":  "Germany",
+                                          "position":  "CB",
+                                          "overallRating":  66,
+                                          "potential":  66,
+                                          "marketValue":  5000000,
+                                          "salary":  50000
+                                      },
+                                      {
+                                          "firstName":  "Leon",
+                                          "lastName":  "Bell Bell",
+                                          "age":  26,
+                                          "nationality":  "Cameroon",
+                                          "position":  "CB",
+                                          "overallRating":  65,
+                                          "potential":  70,
+                                          "marketValue":  8000000,
+                                          "salary":  35000
+                                      },
+                                      {
+                                          "firstName":  "Baris",
+                                          "lastName":  "Atik",
+                                          "age":  29,
+                                          "nationality":  "Germany",
+                                          "position":  "CAM",
+                                          "overallRating":  67,
+                                          "potential":  68,
+                                          "marketValue":  10000000,
+                                          "salary":  55000
+                                      },
+                                      {
+                                          "firstName":  "Connor",
+                                          "lastName":  "Krempicki",
+                                          "age":  24,
+                                          "nationality":  "Germany",
+                                          "position":  "CM",
+                                          "overallRating":  65,
+                                          "potential":  72,
+                                          "marketValue":  10000000,
+                                          "salary":  30000
+                                      },
+                                      {
+                                          "firstName":  "Tatsuya",
+                                          "lastName":  "Ito",
+                                          "age":  26,
+                                          "nationality":  "Japan",
+                                          "position":  "ST",
+                                          "overallRating":  66,
+                                          "potential":  71,
+                                          "marketValue":  12000000,
+                                          "salary":  40000
+                                      },
+                                      {
+                                          "firstName":  "Mohamed",
+                                          "lastName":  "El Hankouri",
+                                          "age":  26,
+                                          "nationality":  "Morocco",
+                                          "position":  "RW",
+                                          "overallRating":  66,
+                                          "potential":  70,
+                                          "marketValue":  10000000,
+                                          "salary":  35000
+                                      },
+                                      {
+                                          "firstName":  "Luca",
+                                          "lastName":  "Schuler",
+                                          "age":  25,
+                                          "nationality":  "Germany",
+                                          "position":  "ST",
+                                          "overallRating":  65,
+                                          "potential":  72,
+                                          "marketValue":  12000000,
+                                          "salary":  35000
+                                      },
+                                      {
+                                          "firstName":  "Kai",
+                                          "lastName":  "Brünker",
+                                          "age":  32,
+                                          "nationality":  "Germany",
+                                          "position":  "ST",
+                                          "overallRating":  65,
+                                          "potential":  65,
+                                          "marketValue":  6000000,
+                                          "salary":  50000
+                                      },
+                                      {
+                                          "firstName":  "Amara",
+                                          "lastName":  "Condé",
+                                          "age":  22,
+                                          "nationality":  "Germany",
+                                          "position":  "CDM",
+                                          "overallRating":  64,
+                                          "potential":  72,
+                                          "marketValue":  10000000,
+                                          "salary":  25000
+                                      }
+                                  ]
+                  },
+                  {
+                      "id":  115,
+                      "name":  "SV Wehen Wiesbaden",
+                      "shortName":  "Wehen",
+                      "city":  "Wiesbaden",
+                      "stadium":  "BRITA-Arena",
+                      "foundedYear":  1926,
+                      "colors":  [
+                                     "Red",
+                                     "White"
+                                 ],
+                      "budgetMillions":  10,
+                      "players":  [
+                                      {
+                                          "firstName":  "Florian",
+                                          "lastName":  "Stritzel",
+                                          "age":  26,
+                                          "nationality":  "Germany",
+                                          "position":  "GK",
+                                          "overallRating":  65,
+                                          "potential":  71,
+                                          "marketValue":  8000000,
+                                          "salary":  30000
+                                      },
+                                      {
+                                          "firstName":  "Arthur",
+                                          "lastName":  "Lyska",
+                                          "age":  24,
+                                          "nationality":  "Germany",
+                                          "position":  "CB",
+                                          "overallRating":  64,
+                                          "potential":  70,
+                                          "marketValue":  8000000,
+                                          "salary":  25000
+                                      },
+                                      {
+                                          "firstName":  "Sascha",
+                                          "lastName":  "Mockenhaupt",
+                                          "age":  28,
+                                          "nationality":  "Germany",
+                                          "position":  "CB",
+                                          "overallRating":  64,
+                                          "potential":  66,
+                                          "marketValue":  6000000,
+                                          "salary":  35000
+                                      },
+                                      {
+                                          "firstName":  "Robin",
+                                          "lastName":  "Heußer",
+                                          "age":  22,
+                                          "nationality":  "Germany",
+                                          "position":  "CDM",
+                                          "overallRating":  64,
+                                          "potential":  72,
+                                          "marketValue":  10000000,
+                                          "salary":  25000
+                                      },
+                                      {
+                                          "firstName":  "Thijmen",
+                                          "lastName":  "Goppel",
+                                          "age":  22,
+                                          "nationality":  "Netherlands",
+                                          "position":  "RW",
+                                          "overallRating":  65,
+                                          "potential":  73,
+                                          "marketValue":  12000000,
+                                          "salary":  25000
+                                      },
+                                      {
+                                          "firstName":  "Ivan",
+                                          "lastName":  "Prtajin",
+                                          "age":  29,
+                                          "nationality":  "Croatia",
+                                          "position":  "ST",
+                                          "overallRating":  66,
+                                          "potential":  68,
+                                          "marketValue":  12000000,
+                                          "salary":  50000
+                                      },
+                                      {
+                                          "firstName":  "Franko",
+                                          "lastName":  "Kovačević",
+                                          "age":  22,
+                                          "nationality":  "Croatia",
+                                          "position":  "LW",
+                                          "overallRating":  64,
+                                          "potential":  72,
+                                          "marketValue":  10000000,
+                                          "salary":  25000
+                                      },
+                                      {
+                                          "firstName":  "Nick",
+                                          "lastName":  "Bätzner",
+                                          "age":  23,
+                                          "nationality":  "Germany",
+                                          "position":  "CAM",
+                                          "overallRating":  64,
+                                          "potential":  71,
+                                          "marketValue":  10000000,
+                                          "salary":  25000
+                                      },
+                                      {
+                                          "firstName":  "Lasse",
+                                          "lastName":  "Günther",
+                                          "age":  24,
+                                          "nationality":  "Germany",
+                                          "position":  "LB",
+                                          "overallRating":  63,
+                                          "potential":  70,
+                                          "marketValue":  8000000,
+                                          "salary":  25000
+                                      },
+                                      {
+                                          "firstName":  "Bjarke",
+                                          "lastName":  "Jacobsen",
+                                          "age":  22,
+                                          "nationality":  "Denmark",
+                                          "position":  "CM",
+                                          "overallRating":  63,
+                                          "potential":  71,
+                                          "marketValue":  10000000,
+                                          "salary":  20000
+                                      }
+                                  ]
+                  },
+                  {
+                      "id":  116,
+                      "name":  "SSV Ulm 1846",
+                      "shortName":  "Ulm",
+                      "city":  "Ulm",
+                      "stadium":  "Donaustadion",
+                      "foundedYear":  1846,
+                      "colors":  [
+                                     "Black",
+                                     "White"
+                                 ],
+                      "budgetMillions":  10,
+                      "players":  [
+                                      {
+                                          "firstName":  "Christian",
+                                          "lastName":  "Ortag",
+                                          "age":  29,
+                                          "nationality":  "Germany",
+                                          "position":  "GK",
+                                          "overallRating":  64,
+                                          "potential":  66,
+                                          "marketValue":  5000000,
+                                          "salary":  35000
+                                      },
+                                      {
+                                          "firstName":  "Niklas",
+                                          "lastName":  "Kolbe",
+                                          "age":  25,
+                                          "nationality":  "Germany",
+                                          "position":  "RB",
+                                          "overallRating":  63,
+                                          "potential":  70,
+                                          "marketValue":  8000000,
+                                          "salary":  25000
+                                      },
+                                      {
+                                          "firstName":  "Johannes",
+                                          "lastName":  "Reichert",
+                                          "age":  27,
+                                          "nationality":  "Germany",
+                                          "position":  "CB",
+                                          "overallRating":  63,
+                                          "potential":  66,
+                                          "marketValue":  6000000,
+                                          "salary":  30000
+                                      },
+                                      {
+                                          "firstName":  "Philipp",
+                                          "lastName":  "Strompf",
+                                          "age":  26,
+                                          "nationality":  "Germany",
+                                          "position":  "CDM",
+                                          "overallRating":  63,
+                                          "potential":  69,
+                                          "marketValue":  8000000,
+                                          "salary":  30000
+                                      },
+                                      {
+                                          "firstName":  "Dennis",
+                                          "lastName":  "Chessa",
+                                          "age":  22,
+                                          "nationality":  "Germany",
+                                          "position":  "CM",
+                                          "overallRating":  62,
+                                          "potential":  71,
+                                          "marketValue":  10000000,
+                                          "salary":  20000
+                                      },
+                                      {
+                                          "firstName":  "Felix",
+                                          "lastName":  "Higl",
+                                          "age":  24,
+                                          "nationality":  "Germany",
+                                          "position":  "CAM",
+                                          "overallRating":  63,
+                                          "potential":  70,
+                                          "marketValue":  10000000,
+                                          "salary":  25000
+                                      },
+                                      {
+                                          "firstName":  "Semir",
+                                          "lastName":  "Telalović",
+                                          "age":  22,
+                                          "nationality":  "Bosnia",
+                                          "position":  "ST",
+                                          "overallRating":  63,
+                                          "potential":  72,
+                                          "marketValue":  12000000,
+                                          "salary":  25000
+                                      },
+                                      {
+                                          "firstName":  "Maurice",
+                                          "lastName":  "Krattenmacher",
+                                          "age":  21,
+                                          "nationality":  "Germany",
+                                          "position":  "RW",
+                                          "overallRating":  62,
+                                          "potential":  71,
+                                          "marketValue":  10000000,
+                                          "salary":  20000
+                                      },
+                                      {
+                                          "firstName":  "Lennart",
+                                          "lastName":  "Stoll",
+                                          "age":  23,
+                                          "nationality":  "Germany",
+                                          "position":  "LB",
+                                          "overallRating":  62,
+                                          "potential":  69,
+                                          "marketValue":  8000000,
+                                          "salary":  20000
+                                      }
+                                  ]
+                  },
+                  {
+                      "id":  117,
+                      "name":  "Preußen Münster",
+                      "shortName":  "Münster",
+                      "city":  "Münster",
+                      "stadium":  "Preußenstadion",
+                      "foundedYear":  1906,
+                      "colors":  [
+                                     "Black",
+                                     "White",
+                                     "Green"
+                                 ],
+                      "budgetMillions":  10,
+                      "players":  [
+                                      {
+                                          "firstName":  "Johannes",
+                                          "lastName":  "Schenk",
+                                          "age":  27,
+                                          "nationality":  "Germany",
+                                          "position":  "GK",
+                                          "overallRating":  63,
+                                          "potential":  68,
+                                          "marketValue":  6000000,
+                                          "salary":  30000
+                                      },
+                                      {
+                                          "firstName":  "Maximilian",
+                                          "lastName":  "Schulze Niehues",
+                                          "age":  30,
+                                          "nationality":  "Germany",
+                                          "position":  "GK",
+                                          "overallRating":  63,
+                                          "potential":  63,
+                                          "marketValue":  3000000,
+                                          "salary":  35000
+                                      },
+                                      {
+                                          "firstName":  "Simon",
+                                          "lastName":  "Scherder",
+                                          "age":  27,
+                                          "nationality":  "Germany",
+                                          "position":  "CB",
+                                          "overallRating":  62,
+                                          "potential":  65,
+                                          "marketValue":  5000000,
+                                          "salary":  30000
+                                      },
+                                      {
+                                          "firstName":  "Niko",
+                                          "lastName":  "Koulis",
+                                          "age":  26,
+                                          "nationality":  "Germany",
+                                          "position":  "CB",
+                                          "overallRating":  62,
+                                          "potential":  67,
+                                          "marketValue":  6000000,
+                                          "salary":  25000
+                                      },
+                                      {
+                                          "firstName":  "Marc",
+                                          "lastName":  "Lorenz",
+                                          "age":  30,
+                                          "nationality":  "Germany",
+                                          "position":  "LB",
+                                          "overallRating":  63,
+                                          "potential":  64,
+                                          "marketValue":  6000000,
+                                          "salary":  35000
+                                      },
+                                      {
+                                          "firstName":  "Joel",
+                                          "lastName":  "Grodowski",
+                                          "age":  27,
+                                          "nationality":  "Germany",
+                                          "position":  "ST",
+                                          "overallRating":  63,
+                                          "potential":  67,
+                                          "marketValue":  10000000,
+                                          "salary":  35000
+                                      },
+                                      {
+                                          "firstName":  "Malik",
+                                          "lastName":  "Batmaz",
+                                          "age":  20,
+                                          "nationality":  "Germany",
+                                          "position":  "CAM",
+                                          "overallRating":  62,
+                                          "potential":  73,
+                                          "marketValue":  12000000,
+                                          "salary":  20000
+                                      },
+                                      {
+                                          "firstName":  "Joshua",
+                                          "lastName":  "Mees",
+                                          "age":  28,
+                                          "nationality":  "Germany",
+                                          "position":  "RW",
+                                          "overallRating":  63,
+                                          "potential":  65,
+                                          "marketValue":  8000000,
+                                          "salary":  35000
+                                      },
+                                      {
+                                          "firstName":  "Torge",
+                                          "lastName":  "Paetow",
+                                          "age":  22,
+                                          "nationality":  "Germany",
+                                          "position":  "CM",
+                                          "overallRating":  62,
+                                          "potential":  70,
+                                          "marketValue":  10000000,
+                                          "salary":  20000
+                                      },
+                                      {
+                                          "firstName":  "Darius",
+                                          "lastName":  "Ghindovean",
+                                          "age":  24,
+                                          "nationality":  "Romania",
+                                          "position":  "ST",
+                                          "overallRating":  62,
+                                          "potential":  69,
+                                          "marketValue":  8000000,
+                                          "salary":  25000
+                                      }
+                                  ]
+                  },
+                  {
+                      "id":  118,
+                      "name":  "Jahn Regensburg",
+                      "shortName":  "Regensburg",
+                      "city":  "Regensburg",
+                      "stadium":  "Jahnstadion Regensburg",
+                      "foundedYear":  1907,
+                      "colors":  [
+                                     "Red",
+                                     "White"
+                                 ],
+                      "budgetMillions":  12,
+                      "players":  [
+                                      {
+                                          "firstName":  "Felix",
+                                          "lastName":  "Gebhardt",
+                                          "age":  26,
+                                          "nationality":  "Germany",
+                                          "position":  "GK",
+                                          "overallRating":  63,
+                                          "potential":  69,
+                                          "marketValue":  6000000,
+                                          "salary":  25000
+                                      },
+                                      {
+                                          "firstName":  "Benedikt",
+                                          "lastName":  "Saller",
+                                          "age":  34,
+                                          "nationality":  "Germany",
+                                          "position":  "RB",
+                                          "overallRating":  64,
+                                          "potential":  64,
+                                          "marketValue":  5000000,
+                                          "salary":  50000
+                                      },
+                                      {
+                                          "firstName":  "Konrad",
+                                          "lastName":  "Faber",
+                                          "age":  28,
+                                          "nationality":  "Germany",
+                                          "position":  "CB",
+                                          "overallRating":  63,
+                                          "potential":  65,
+                                          "marketValue":  6000000,
+                                          "salary":  35000
+                                      },
+                                      {
+                                          "firstName":  "Steve",
+                                          "lastName":  "Breitkreuz",
+                                          "age":  31,
+                                          "nationality":  "Germany",
+                                          "position":  "CB",
+                                          "overallRating":  63,
+                                          "potential":  63,
+                                          "marketValue":  6000000,
+                                          "salary":  45000
+                                      },
+                                      {
+                                          "firstName":  "Andreas",
+                                          "lastName":  "Geipl",
+                                          "age":  33,
+                                          "nationality":  "Germany",
+                                          "position":  "CDM",
+                                          "overallRating":  64,
+                                          "potential":  64,
+                                          "marketValue":  6000000,
+                                          "salary":  50000
+                                      },
+                                      {
+                                          "firstName":  "Oscar",
+                                          "lastName":  "Schönfelder",
+                                          "age":  23,
+                                          "nationality":  "Germany",
+                                          "position":  "CAM",
+                                          "overallRating":  62,
+                                          "potential":  70,
+                                          "marketValue":  10000000,
+                                          "salary":  25000
+                                      },
+                                      {
+                                          "firstName":  "Christian",
+                                          "lastName":  "Viet",
+                                          "age":  25,
+                                          "nationality":  "Germany",
+                                          "position":  "ST",
+                                          "overallRating":  63,
+                                          "potential":  69,
+                                          "marketValue":  10000000,
+                                          "salary":  30000
+                                      },
+                                      {
+                                          "firstName":  "Dominik",
+                                          "lastName":  "Kother",
+                                          "age":  27,
+                                          "nationality":  "Germany",
+                                          "position":  "LW",
+                                          "overallRating":  63,
+                                          "potential":  66,
+                                          "marketValue":  8000000,
+                                          "salary":  35000
+                                      },
+                                      {
+                                          "firstName":  "Eric",
+                                          "lastName":  "Hottmann",
+                                          "age":  22,
+                                          "nationality":  "Germany",
+                                          "position":  "ST",
+                                          "overallRating":  62,
+                                          "potential":  71,
+                                          "marketValue":  12000000,
+                                          "salary":  20000
+                                      },
+                                      {
+                                          "firstName":  "Bryan",
+                                          "lastName":  "Hein",
+                                          "age":  24,
+                                          "nationality":  "Germany",
+                                          "position":  "CDM",
+                                          "overallRating":  62,
+                                          "potential":  68,
+                                          "marketValue":  8000000,
+                                          "salary":  25000
+                                      }
+                                  ]
+                  },
+                  {
+                      "id":  119,
+                      "name":  "SV Elversberg",
+                      "shortName":  "Elversberg",
+                      "city":  "Elversberg",
+                      "stadium":  "Ursapharm-Arena",
+                      "foundedYear":  1907,
+                      "colors":  [
+                                     "Blue",
+                                     "White"
+                                 ],
+                      "budgetMillions":  12,
+                      "players":  [
+                                      {
+                                          "firstName":  "Nicolas",
+                                          "lastName":  "Kristof",
+                                          "age":  24,
+                                          "nationality":  "Germany",
+                                          "position":  "GK",
+                                          "overallRating":  63,
+                                          "potential":  71,
+                                          "marketValue":  8000000,
+                                          "salary":  25000
+                                      },
+                                      {
+                                          "firstName":  "Robin",
+                                          "lastName":  "Fellhauer",
+                                          "age":  26,
+                                          "nationality":  "Germany",
+                                          "position":  "CB",
+                                          "overallRating":  62,
+                                          "potential":  67,
+                                          "marketValue":  6000000,
+                                          "salary":  30000
+                                      },
+                                      {
+                                          "firstName":  "Florian",
+                                          "lastName":  "Le Joncour",
+                                          "age":  24,
+                                          "nationality":  "France",
+                                          "position":  "CB",
+                                          "overallRating":  62,
+                                          "potential":  69,
+                                          "marketValue":  8000000,
+                                          "salary":  25000
+                                      },
+                                      {
+                                          "firstName":  "Paul",
+                                          "lastName":  "Stock",
+                                          "age":  26,
+                                          "nationality":  "Germany",
+                                          "position":  "RB",
+                                          "overallRating":  62,
+                                          "potential":  67,
+                                          "marketValue":  8000000,
+                                          "salary":  30000
+                                      },
+                                      {
+                                          "firstName":  "Semih",
+                                          "lastName":  "Sahin",
+                                          "age":  23,
+                                          "nationality":  "Turkey",
+                                          "position":  "CDM",
+                                          "overallRating":  62,
+                                          "potential":  70,
+                                          "marketValue":  10000000,
+                                          "salary":  25000
+                                      },
+                                      {
+                                          "firstName":  "Fisnik",
+                                          "lastName":  "Asllani",
+                                          "age":  22,
+                                          "nationality":  "Kosovo",
+                                          "position":  "ST",
+                                          "overallRating":  63,
+                                          "potential":  73,
+                                          "marketValue":  15000000,
+                                          "salary":  25000
+                                      },
+                                      {
+                                          "firstName":  "Luca",
+                                          "lastName":  "Schnellbacher",
+                                          "age":  28,
+                                          "nationality":  "Germany",
+                                          "position":  "ST",
+                                          "overallRating":  63,
+                                          "potential":  65,
+                                          "marketValue":  10000000,
+                                          "salary":  40000
+                                      },
+                                      {
+                                          "firstName":  "Tom",
+                                          "lastName":  "Zimmerschied",
+                                          "age":  21,
+                                          "nationality":  "Germany",
+                                          "position":  "CM",
+                                          "overallRating":  62,
+                                          "potential":  72,
+                                          "marketValue":  12000000,
+                                          "salary":  20000
+                                      },
+                                      {
+                                          "firstName":  "Lukas",
+                                          "lastName":  "Petkov",
+                                          "age":  24,
+                                          "nationality":  "Germany",
+                                          "position":  "CAM",
+                                          "overallRating":  62,
+                                          "potential":  69,
+                                          "marketValue":  10000000,
+                                          "salary":  25000
+                                      },
+                                      {
+                                          "firstName":  "Manuel",
+                                          "lastName":  "Feil",
+                                          "age":  27,
+                                          "nationality":  "Germany",
+                                          "position":  "CM",
+                                          "overallRating":  62,
+                                          "potential":  65,
+                                          "marketValue":  8000000,
+                                          "salary":  35000
+                                      }
+                                  ]
+                  },
+                  {
+                      "id":  120,
+                      "name":  "Darmstadt 98",
+                      "shortName":  "Darmstadt",
+                      "city":  "Darmstadt",
+                      "stadium":  "Merck-Stadion",
+                      "foundedYear":  1898,
+                      "colors":  [
+                                     "Blue",
+                                     "White"
+                                 ],
+                      "budgetMillions":  18,
+                      "players":  [
+                                      {
+                                          "firstName":  "Marcel",
+                                          "lastName":  "Schuhen",
+                                          "age":  31,
+                                          "nationality":  "Germany",
+                                          "position":  "GK",
+                                          "overallRating":  65,
+                                          "potential":  66,
+                                          "marketValue":  8000000,
+                                          "salary":  50000
+                                      },
+                                      {
+                                          "firstName":  "Clemens",
+                                          "lastName":  "Riedel",
+                                          "age":  26,
+                                          "nationality":  "Germany",
+                                          "position":  "CB",
+                                          "overallRating":  63,
+                                          "potential":  68,
+                                          "marketValue":  8000000,
+                                          "salary":  30000
+                                      },
+                                      {
+                                          "firstName":  "Christoph",
+                                          "lastName":  "Zimmermann",
+                                          "age":  32,
+                                          "nationality":  "Germany",
+                                          "position":  "CB",
+                                          "overallRating":  64,
+                                          "potential":  64,
+                                          "marketValue":  6000000,
+                                          "salary":  50000
+                                      },
+                                      {
+                                          "firstName":  "Bartol",
+                                          "lastName":  "Franjić",
+                                          "age":  27,
+                                          "nationality":  "Croatia",
+                                          "position":  "LB",
+                                          "overallRating":  63,
+                                          "potential":  66,
+                                          "marketValue":  8000000,
+                                          "salary":  35000
+                                      },
+                                      {
+                                          "firstName":  "Tobias",
+                                          "lastName":  "Kempe",
+                                          "age":  33,
+                                          "nationality":  "Germany",
+                                          "position":  "CM",
+                                          "overallRating":  65,
+                                          "potential":  65,
+                                          "marketValue":  10000000,
+                                          "salary":  70000
+                                      },
+                                      {
+                                          "firstName":  "Fabian",
+                                          "lastName":  "Schnellhardt",
+                                          "age":  30,
+                                          "nationality":  "Germany",
+                                          "position":  "CDM",
+                                          "overallRating":  63,
+                                          "potential":  64,
+                                          "marketValue":  8000000,
+                                          "salary":  50000
+                                      },
+                                      {
+                                          "firstName":  "Fraser",
+                                          "lastName":  "Hornby",
+                                          "age":  25,
+                                          "nationality":  "Scotland",
+                                          "position":  "ST",
+                                          "overallRating":  64,
+                                          "potential":  70,
+                                          "marketValue":  12000000,
+                                          "salary":  35000
+                                      },
+                                      {
+                                          "firstName":  "Oscar",
+                                          "lastName":  "Vilhelmsson",
+                                          "age":  21,
+                                          "nationality":  "Sweden",
+                                          "position":  "ST",
+                                          "overallRating":  63,
+                                          "potential":  74,
+                                          "marketValue":  15000000,
+                                          "salary":  25000
+                                      },
+                                      {
+                                          "firstName":  "Emir",
+                                          "lastName":  "Karić",
+                                          "age":  26,
+                                          "nationality":  "Bosnia",
+                                          "position":  "LB",
+                                          "overallRating":  63,
+                                          "potential":  67,
+                                          "marketValue":  10000000,
+                                          "salary":  35000
+                                      },
+                                      {
+                                          "firstName":  "Matthias",
+                                          "lastName":  "Bader",
+                                          "age":  30,
+                                          "nationality":  "Germany",
+                                          "position":  "RB",
+                                          "overallRating":  63,
+                                          "potential":  64,
+                                          "marketValue":  8000000,
+                                          "salary":  50000
+                                      }
+                                  ]
+                  }
+              ]
+}

@@ -1,0 +1,3304 @@
+{
+    "league":  {
+                   "name":  "Italian Serie A",
+                   "shortName":  "Serie A",
+                   "country":  "Italy",
+                   "level":  1,
+                   "season":  "2025-2026",
+                   "numberOfTeams":  20
+               },
+    "teams":  [
+                  {
+                      "id":  87,
+                      "name":  "Inter Milan",
+                      "shortName":  "Inter",
+                      "city":  "Milan",
+                      "stadium":  "San Siro",
+                      "foundedYear":  1908,
+                      "colors":  [
+                                     "Blue",
+                                     "Black"
+                                 ],
+                      "budgetMillions":  140,
+                      "players":  [
+                                      {
+                                          "firstName":  "Yann",
+                                          "lastName":  "Sommer",
+                                          "age":  35,
+                                          "nationality":  "Switzerland",
+                                          "position":  "GK",
+                                          "overallRating":  85,
+                                          "potential":  85,
+                                          "marketValue":  20000000,
+                                          "salary":  120000
+                                      },
+                                      {
+                                          "firstName":  "Emil",
+                                          "lastName":  "Audero",
+                                          "age":  27,
+                                          "nationality":  "Italy",
+                                          "position":  "GK",
+                                          "overallRating":  76,
+                                          "potential":  78,
+                                          "marketValue":  15000000,
+                                          "salary":  50000
+                                      },
+                                      {
+                                          "firstName":  "Benjamin",
+                                          "lastName":  "Pavard",
+                                          "age":  28,
+                                          "nationality":  "France",
+                                          "position":  "CB",
+                                          "overallRating":  84,
+                                          "potential":  85,
+                                          "marketValue":  50000000,
+                                          "salary":  140000
+                                      },
+                                      {
+                                          "firstName":  "Alessandro",
+                                          "lastName":  "Bastoni",
+                                          "age":  25,
+                                          "nationality":  "Italy",
+                                          "position":  "CB",
+                                          "overallRating":  85,
+                                          "potential":  89,
+                                          "marketValue":  70000000,
+                                          "salary":  130000
+                                      },
+                                      {
+                                          "firstName":  "Stefan",
+                                          "lastName":  "de Vrij",
+                                          "age":  32,
+                                          "nationality":  "Netherlands",
+                                          "position":  "CB",
+                                          "overallRating":  83,
+                                          "potential":  83,
+                                          "marketValue":  25000000,
+                                          "salary":  120000
+                                      },
+                                      {
+                                          "firstName":  "Francesco",
+                                          "lastName":  "Acerbi",
+                                          "age":  36,
+                                          "nationality":  "Italy",
+                                          "position":  "CB",
+                                          "overallRating":  82,
+                                          "potential":  82,
+                                          "marketValue":  8000000,
+                                          "salary":  130000
+                                      },
+                                      {
+                                          "firstName":  "Denzel",
+                                          "lastName":  "Dumfries",
+                                          "age":  28,
+                                          "nationality":  "Netherlands",
+                                          "position":  "RB",
+                                          "overallRating":  82,
+                                          "potential":  83,
+                                          "marketValue":  40000000,
+                                          "salary":  100000
+                                      },
+                                      {
+                                          "firstName":  "Federico",
+                                          "lastName":  "Dimarco",
+                                          "age":  27,
+                                          "nationality":  "Italy",
+                                          "position":  "LB",
+                                          "overallRating":  83,
+                                          "potential":  85,
+                                          "marketValue":  50000000,
+                                          "salary":  90000
+                                      },
+                                      {
+                                          "firstName":  "Nicolò",
+                                          "lastName":  "Barella",
+                                          "age":  27,
+                                          "nationality":  "Italy",
+                                          "position":  "CM",
+                                          "overallRating":  87,
+                                          "potential":  88,
+                                          "marketValue":  90000000,
+                                          "salary":  200000
+                                      },
+                                      {
+                                          "firstName":  "Hakan",
+                                          "lastName":  "Çalhanoğlu",
+                                          "age":  30,
+                                          "nationality":  "Turkey",
+                                          "position":  "CM",
+                                          "overallRating":  86,
+                                          "potential":  86,
+                                          "marketValue":  55000000,
+                                          "salary":  180000
+                                      },
+                                      {
+                                          "firstName":  "Henrikh",
+                                          "lastName":  "Mkhitaryan",
+                                          "age":  35,
+                                          "nationality":  "Armenia",
+                                          "position":  "CM",
+                                          "overallRating":  82,
+                                          "potential":  82,
+                                          "marketValue":  12000000,
+                                          "salary":  150000
+                                      },
+                                      {
+                                          "firstName":  "Davide",
+                                          "lastName":  "Frattesi",
+                                          "age":  25,
+                                          "nationality":  "Italy",
+                                          "position":  "CM",
+                                          "overallRating":  81,
+                                          "potential":  86,
+                                          "marketValue":  50000000,
+                                          "salary":  80000
+                                      },
+                                      {
+                                          "firstName":  "Kristjan",
+                                          "lastName":  "Asllani",
+                                          "age":  22,
+                                          "nationality":  "Albania",
+                                          "position":  "CDM",
+                                          "overallRating":  77,
+                                          "potential":  84,
+                                          "marketValue":  30000000,
+                                          "salary":  40000
+                                      },
+                                      {
+                                          "firstName":  "Marcus",
+                                          "lastName":  "Thuram",
+                                          "age":  27,
+                                          "nationality":  "France",
+                                          "position":  "ST",
+                                          "overallRating":  84,
+                                          "potential":  86,
+                                          "marketValue":  65000000,
+                                          "salary":  140000
+                                      },
+                                      {
+                                          "firstName":  "Lautaro",
+                                          "lastName":  "Martínez",
+                                          "age":  27,
+                                          "nationality":  "Argentina",
+                                          "position":  "ST",
+                                          "overallRating":  88,
+                                          "potential":  89,
+                                          "marketValue":  110000000,
+                                          "salary":  250000
+                                      },
+                                      {
+                                          "firstName":  "Alexis",
+                                          "lastName":  "Sánchez",
+                                          "age":  35,
+                                          "nationality":  "Chile",
+                                          "position":  "ST",
+                                          "overallRating":  80,
+                                          "potential":  80,
+                                          "marketValue":  8000000,
+                                          "salary":  150000
+                                      },
+                                      {
+                                          "firstName":  "Carlos",
+                                          "lastName":  "Augusto",
+                                          "age":  25,
+                                          "nationality":  "Brazil",
+                                          "position":  "LB",
+                                          "overallRating":  79,
+                                          "potential":  84,
+                                          "marketValue":  30000000,
+                                          "salary":  60000
+                                      },
+                                      {
+                                          "firstName":  "Tajon",
+                                          "lastName":  "Buchanan",
+                                          "age":  25,
+                                          "nationality":  "Canada",
+                                          "position":  "RW",
+                                          "overallRating":  78,
+                                          "potential":  83,
+                                          "marketValue":  25000000,
+                                          "salary":  50000
+                                      },
+                                      {
+                                          "firstName":  "Marko",
+                                          "lastName":  "Arnautović",
+                                          "age":  35,
+                                          "nationality":  "Austria",
+                                          "position":  "ST",
+                                          "overallRating":  78,
+                                          "potential":  78,
+                                          "marketValue":  8000000,
+                                          "salary":  140000
+                                      }
+                                  ]
+                  },
+                  {
+                      "id":  88,
+                      "name":  "AC Milan",
+                      "shortName":  "Milan",
+                      "city":  "Milan",
+                      "stadium":  "San Siro",
+                      "foundedYear":  1899,
+                      "colors":  [
+                                     "Red",
+                                     "Black"
+                                 ],
+                      "budgetMillions":  120,
+                      "players":  [
+                                      {
+                                          "firstName":  "Mike",
+                                          "lastName":  "Maignan",
+                                          "age":  29,
+                                          "nationality":  "France",
+                                          "position":  "GK",
+                                          "overallRating":  87,
+                                          "potential":  88,
+                                          "marketValue":  60000000,
+                                          "salary":  180000
+                                      },
+                                      {
+                                          "firstName":  "Marco",
+                                          "lastName":  "Sportiello",
+                                          "age":  32,
+                                          "nationality":  "Italy",
+                                          "position":  "GK",
+                                          "overallRating":  76,
+                                          "potential":  76,
+                                          "marketValue":  8000000,
+                                          "salary":  50000
+                                      },
+                                      {
+                                          "firstName":  "Theo",
+                                          "lastName":  "Hernández",
+                                          "age":  27,
+                                          "nationality":  "France",
+                                          "position":  "LB",
+                                          "overallRating":  87,
+                                          "potential":  88,
+                                          "marketValue":  75000000,
+                                          "salary":  200000
+                                      },
+                                      {
+                                          "firstName":  "Fikayo",
+                                          "lastName":  "Tomori",
+                                          "age":  26,
+                                          "nationality":  "England",
+                                          "position":  "CB",
+                                          "overallRating":  83,
+                                          "potential":  86,
+                                          "marketValue":  55000000,
+                                          "salary":  120000
+                                      },
+                                      {
+                                          "firstName":  "Malick",
+                                          "lastName":  "Thiaw",
+                                          "age":  23,
+                                          "nationality":  "Germany",
+                                          "position":  "CB",
+                                          "overallRating":  79,
+                                          "potential":  86,
+                                          "marketValue":  40000000,
+                                          "salary":  60000
+                                      },
+                                      {
+                                          "firstName":  "Pierre",
+                                          "lastName":  "Kalulu",
+                                          "age":  24,
+                                          "nationality":  "France",
+                                          "position":  "CB",
+                                          "overallRating":  79,
+                                          "potential":  84,
+                                          "marketValue":  35000000,
+                                          "salary":  60000
+                                      },
+                                      {
+                                          "firstName":  "Davide",
+                                          "lastName":  "Calabria",
+                                          "age":  28,
+                                          "nationality":  "Italy",
+                                          "position":  "RB",
+                                          "overallRating":  79,
+                                          "potential":  80,
+                                          "marketValue":  25000000,
+                                          "salary":  90000
+                                      },
+                                      {
+                                          "firstName":  "Alessandro",
+                                          "lastName":  "Florenzi",
+                                          "age":  33,
+                                          "nationality":  "Italy",
+                                          "position":  "RB",
+                                          "overallRating":  78,
+                                          "potential":  78,
+                                          "marketValue":  8000000,
+                                          "salary":  80000
+                                      },
+                                      {
+                                          "firstName":  "Tijjani",
+                                          "lastName":  "Reijnders",
+                                          "age":  26,
+                                          "nationality":  "Netherlands",
+                                          "position":  "CM",
+                                          "overallRating":  82,
+                                          "potential":  87,
+                                          "marketValue":  55000000,
+                                          "salary":  80000
+                                      },
+                                      {
+                                          "firstName":  "Yacine",
+                                          "lastName":  "Adli",
+                                          "age":  24,
+                                          "nationality":  "France",
+                                          "position":  "CM",
+                                          "overallRating":  78,
+                                          "potential":  84,
+                                          "marketValue":  30000000,
+                                          "salary":  50000
+                                      },
+                                      {
+                                          "firstName":  "Ruben",
+                                          "lastName":  "Loftus-Cheek",
+                                          "age":  28,
+                                          "nationality":  "England",
+                                          "position":  "CM",
+                                          "overallRating":  80,
+                                          "potential":  81,
+                                          "marketValue":  35000000,
+                                          "salary":  120000
+                                      },
+                                      {
+                                          "firstName":  "Yunus",
+                                          "lastName":  "Musah",
+                                          "age":  21,
+                                          "nationality":  "USA",
+                                          "position":  "CM",
+                                          "overallRating":  77,
+                                          "potential":  85,
+                                          "marketValue":  35000000,
+                                          "salary":  50000
+                                      },
+                                      {
+                                          "firstName":  "Rafael",
+                                          "lastName":  "Leão",
+                                          "age":  25,
+                                          "nationality":  "Portugal",
+                                          "position":  "LW",
+                                          "overallRating":  87,
+                                          "potential":  91,
+                                          "marketValue":  120000000,
+                                          "salary":  220000
+                                      },
+                                      {
+                                          "firstName":  "Christian",
+                                          "lastName":  "Pulisic",
+                                          "age":  26,
+                                          "nationality":  "USA",
+                                          "position":  "RW",
+                                          "overallRating":  82,
+                                          "potential":  85,
+                                          "marketValue":  50000000,
+                                          "salary":  120000
+                                      },
+                                      {
+                                          "firstName":  "Samuel",
+                                          "lastName":  "Chukwueze",
+                                          "age":  25,
+                                          "nationality":  "Nigeria",
+                                          "position":  "RW",
+                                          "overallRating":  80,
+                                          "potential":  85,
+                                          "marketValue":  40000000,
+                                          "salary":  80000
+                                      },
+                                      {
+                                          "firstName":  "Luka",
+                                          "lastName":  "Jović",
+                                          "age":  27,
+                                          "nationality":  "Serbia",
+                                          "position":  "ST",
+                                          "overallRating":  79,
+                                          "potential":  80,
+                                          "marketValue":  20000000,
+                                          "salary":  100000
+                                      },
+                                      {
+                                          "firstName":  "Noah",
+                                          "lastName":  "Okafor",
+                                          "age":  24,
+                                          "nationality":  "Switzerland",
+                                          "position":  "ST",
+                                          "overallRating":  79,
+                                          "potential":  85,
+                                          "marketValue":  35000000,
+                                          "salary":  70000
+                                      }
+                                  ]
+                  },
+                  {
+                      "id":  89,
+                      "name":  "Juventus FC",
+                      "shortName":  "Juventus",
+                      "city":  "Turin",
+                      "stadium":  "Allianz Stadium",
+                      "foundedYear":  1897,
+                      "colors":  [
+                                     "Black",
+                                     "White"
+                                 ],
+                      "budgetMillions":  150,
+                      "players":  [
+                                      {
+                                          "firstName":  "Wojciech",
+                                          "lastName":  "Szczęsny",
+                                          "age":  34,
+                                          "nationality":  "Poland",
+                                          "position":  "GK",
+                                          "overallRating":  85,
+                                          "potential":  85,
+                                          "marketValue":  20000000,
+                                          "salary":  220000
+                                      },
+                                      {
+                                          "firstName":  "Mattia",
+                                          "lastName":  "Perin",
+                                          "age":  32,
+                                          "nationality":  "Italy",
+                                          "position":  "GK",
+                                          "overallRating":  78,
+                                          "potential":  78,
+                                          "marketValue":  12000000,
+                                          "salary":  80000
+                                      },
+                                      {
+                                          "firstName":  "Gleison",
+                                          "lastName":  "Bremer",
+                                          "age":  27,
+                                          "nationality":  "Brazil",
+                                          "position":  "CB",
+                                          "overallRating":  86,
+                                          "potential":  88,
+                                          "marketValue":  70000000,
+                                          "salary":  150000
+                                      },
+                                      {
+                                          "firstName":  "Federico",
+                                          "lastName":  "Gatti",
+                                          "age":  26,
+                                          "nationality":  "Italy",
+                                          "position":  "CB",
+                                          "overallRating":  80,
+                                          "potential":  85,
+                                          "marketValue":  40000000,
+                                          "salary":  70000
+                                      },
+                                      {
+                                          "firstName":  "Danilo",
+                                          "lastName":  "Luiz",
+                                          "age":  33,
+                                          "nationality":  "Brazil",
+                                          "position":  "RB",
+                                          "overallRating":  81,
+                                          "potential":  81,
+                                          "marketValue":  12000000,
+                                          "salary":  140000
+                                      },
+                                      {
+                                          "firstName":  "Andrea",
+                                          "lastName":  "Cambiaso",
+                                          "age":  24,
+                                          "nationality":  "Italy",
+                                          "position":  "LB",
+                                          "overallRating":  78,
+                                          "potential":  84,
+                                          "marketValue":  30000000,
+                                          "salary":  50000
+                                      },
+                                      {
+                                          "firstName":  "Alex",
+                                          "lastName":  "Sandro",
+                                          "age":  33,
+                                          "nationality":  "Brazil",
+                                          "position":  "LB",
+                                          "overallRating":  79,
+                                          "potential":  79,
+                                          "marketValue":  10000000,
+                                          "salary":  180000
+                                      },
+                                      {
+                                          "firstName":  "Manuel",
+                                          "lastName":  "Locatelli",
+                                          "age":  26,
+                                          "nationality":  "Italy",
+                                          "position":  "CM",
+                                          "overallRating":  82,
+                                          "potential":  85,
+                                          "marketValue":  45000000,
+                                          "salary":  120000
+                                      },
+                                      {
+                                          "firstName":  "Adrien",
+                                          "lastName":  "Rabiot",
+                                          "age":  29,
+                                          "nationality":  "France",
+                                          "position":  "CM",
+                                          "overallRating":  83,
+                                          "potential":  83,
+                                          "marketValue":  35000000,
+                                          "salary":  180000
+                                      },
+                                      {
+                                          "firstName":  "Weston",
+                                          "lastName":  "McKennie",
+                                          "age":  26,
+                                          "nationality":  "USA",
+                                          "position":  "CM",
+                                          "overallRating":  80,
+                                          "potential":  82,
+                                          "marketValue":  35000000,
+                                          "salary":  100000
+                                      },
+                                      {
+                                          "firstName":  "Nicolò",
+                                          "lastName":  "Fagioli",
+                                          "age":  23,
+                                          "nationality":  "Italy",
+                                          "position":  "CM",
+                                          "overallRating":  78,
+                                          "potential":  85,
+                                          "marketValue":  35000000,
+                                          "salary":  50000
+                                      },
+                                      {
+                                          "firstName":  "Kenan",
+                                          "lastName":  "Yıldız",
+                                          "age":  19,
+                                          "nationality":  "Turkey",
+                                          "position":  "CAM",
+                                          "overallRating":  76,
+                                          "potential":  88,
+                                          "marketValue":  45000000,
+                                          "salary":  40000
+                                      },
+                                      {
+                                          "firstName":  "Federico",
+                                          "lastName":  "Chiesa",
+                                          "age":  27,
+                                          "nationality":  "Italy",
+                                          "position":  "RW",
+                                          "overallRating":  85,
+                                          "potential":  87,
+                                          "marketValue":  70000000,
+                                          "salary":  180000
+                                      },
+                                      {
+                                          "firstName":  "Filip",
+                                          "lastName":  "Kostić",
+                                          "age":  32,
+                                          "nationality":  "Serbia",
+                                          "position":  "LW",
+                                          "overallRating":  81,
+                                          "potential":  81,
+                                          "marketValue":  25000000,
+                                          "salary":  140000
+                                      },
+                                      {
+                                          "firstName":  "Dušan",
+                                          "lastName":  "Vlahović",
+                                          "age":  24,
+                                          "nationality":  "Serbia",
+                                          "position":  "ST",
+                                          "overallRating":  85,
+                                          "potential":  90,
+                                          "marketValue":  85000000,
+                                          "salary":  220000
+                                      },
+                                      {
+                                          "firstName":  "Arkadiusz",
+                                          "lastName":  "Milik",
+                                          "age":  30,
+                                          "nationality":  "Poland",
+                                          "position":  "ST",
+                                          "overallRating":  80,
+                                          "potential":  80,
+                                          "marketValue":  20000000,
+                                          "salary":  120000
+                                      }
+                                  ]
+                  },
+                  {
+                      "id":  90,
+                      "name":  "SSC Napoli",
+                      "shortName":  "Napoli",
+                      "city":  "Naples",
+                      "stadium":  "Diego Armando Maradona",
+                      "foundedYear":  1926,
+                      "colors":  [
+                                     "Blue",
+                                     "White"
+                                 ],
+                      "budgetMillions":  100,
+                      "players":  [
+                                      {
+                                          "firstName":  "Alex",
+                                          "lastName":  "Meret",
+                                          "age":  27,
+                                          "nationality":  "Italy",
+                                          "position":  "GK",
+                                          "overallRating":  82,
+                                          "potential":  85,
+                                          "marketValue":  35000000,
+                                          "salary":  100000
+                                      },
+                                      {
+                                          "firstName":  "Pierluigi",
+                                          "lastName":  "Gollini",
+                                          "age":  29,
+                                          "nationality":  "Italy",
+                                          "position":  "GK",
+                                          "overallRating":  75,
+                                          "potential":  76,
+                                          "marketValue":  12000000,
+                                          "salary":  50000
+                                      },
+                                      {
+                                          "firstName":  "Giovanni",
+                                          "lastName":  "Di Lorenzo",
+                                          "age":  31,
+                                          "nationality":  "Italy",
+                                          "position":  "RB",
+                                          "overallRating":  83,
+                                          "potential":  83,
+                                          "marketValue":  30000000,
+                                          "salary":  140000
+                                      },
+                                      {
+                                          "firstName":  "Amir",
+                                          "lastName":  "Rrahmani",
+                                          "age":  30,
+                                          "nationality":  "Kosovo",
+                                          "position":  "CB",
+                                          "overallRating":  81,
+                                          "potential":  82,
+                                          "marketValue":  30000000,
+                                          "salary":  90000
+                                      },
+                                      {
+                                          "firstName":  "Leo",
+                                          "lastName":  "Østigård",
+                                          "age":  25,
+                                          "nationality":  "Norway",
+                                          "position":  "CB",
+                                          "overallRating":  77,
+                                          "potential":  82,
+                                          "marketValue":  25000000,
+                                          "salary":  50000
+                                      },
+                                      {
+                                          "firstName":  "Juan",
+                                          "lastName":  "Jesus",
+                                          "age":  33,
+                                          "nationality":  "Brazil",
+                                          "position":  "CB",
+                                          "overallRating":  76,
+                                          "potential":  76,
+                                          "marketValue":  8000000,
+                                          "salary":  70000
+                                      },
+                                      {
+                                          "firstName":  "Mathías",
+                                          "lastName":  "Olivera",
+                                          "age":  27,
+                                          "nationality":  "Uruguay",
+                                          "position":  "LB",
+                                          "overallRating":  79,
+                                          "potential":  81,
+                                          "marketValue":  25000000,
+                                          "salary":  60000
+                                      },
+                                      {
+                                          "firstName":  "Stanislav",
+                                          "lastName":  "Lobotka",
+                                          "age":  29,
+                                          "nationality":  "Slovakia",
+                                          "position":  "CDM",
+                                          "overallRating":  84,
+                                          "potential":  85,
+                                          "marketValue":  45000000,
+                                          "salary":  120000
+                                      },
+                                      {
+                                          "firstName":  "André-Frank",
+                                          "lastName":  "Zambo Anguissa",
+                                          "age":  29,
+                                          "nationality":  "Cameroon",
+                                          "position":  "CM",
+                                          "overallRating":  84,
+                                          "potential":  84,
+                                          "marketValue":  50000000,
+                                          "salary":  120000
+                                      },
+                                      {
+                                          "firstName":  "Piotr",
+                                          "lastName":  "Zieliński",
+                                          "age":  30,
+                                          "nationality":  "Poland",
+                                          "position":  "CM",
+                                          "overallRating":  83,
+                                          "potential":  83,
+                                          "marketValue":  35000000,
+                                          "salary":  140000
+                                      },
+                                      {
+                                          "firstName":  "Jens",
+                                          "lastName":  "Cajuste",
+                                          "age":  25,
+                                          "nationality":  "Sweden",
+                                          "position":  "CM",
+                                          "overallRating":  76,
+                                          "potential":  81,
+                                          "marketValue":  25000000,
+                                          "salary":  40000
+                                      },
+                                      {
+                                          "firstName":  "Khvicha",
+                                          "lastName":  "Kvaratskhelia",
+                                          "age":  23,
+                                          "nationality":  "Georgia",
+                                          "position":  "LW",
+                                          "overallRating":  88,
+                                          "potential":  93,
+                                          "marketValue":  100000000,
+                                          "salary":  150000
+                                      },
+                                      {
+                                          "firstName":  "Matteo",
+                                          "lastName":  "Politano",
+                                          "age":  31,
+                                          "nationality":  "Italy",
+                                          "position":  "RW",
+                                          "overallRating":  81,
+                                          "potential":  81,
+                                          "marketValue":  25000000,
+                                          "salary":  120000
+                                      },
+                                      {
+                                          "firstName":  "Giacomo",
+                                          "lastName":  "Raspadori",
+                                          "age":  24,
+                                          "nationality":  "Italy",
+                                          "position":  "ST",
+                                          "overallRating":  80,
+                                          "potential":  86,
+                                          "marketValue":  40000000,
+                                          "salary":  80000
+                                      },
+                                      {
+                                          "firstName":  "Victor",
+                                          "lastName":  "Osimhen",
+                                          "age":  25,
+                                          "nationality":  "Nigeria",
+                                          "position":  "ST",
+                                          "overallRating":  89,
+                                          "potential":  91,
+                                          "marketValue":  130000000,
+                                          "salary":  280000
+                                      },
+                                      {
+                                          "firstName":  "Giovanni",
+                                          "lastName":  "Simeone",
+                                          "age":  29,
+                                          "nationality":  "Argentina",
+                                          "position":  "ST",
+                                          "overallRating":  78,
+                                          "potential":  78,
+                                          "marketValue":  20000000,
+                                          "salary":  90000
+                                      },
+                                      {
+                                          "firstName":  "Jesper",
+                                          "lastName":  "Lindstrøm",
+                                          "age":  24,
+                                          "nationality":  "Denmark",
+                                          "position":  "CAM",
+                                          "overallRating":  79,
+                                          "potential":  85,
+                                          "marketValue":  35000000,
+                                          "salary":  60000
+                                      }
+                                  ]
+                  },
+                  {
+                      "id":  91,
+                      "name":  "AS Roma",
+                      "shortName":  "Roma",
+                      "city":  "Rome",
+                      "stadium":  "Stadio Olimpico",
+                      "foundedYear":  1927,
+                      "colors":  [
+                                     "Red",
+                                     "Orange"
+                                 ],
+                      "budgetMillions":  90,
+                      "players":  [
+                                      {
+                                          "firstName":  "Rui",
+                                          "lastName":  "Patrício",
+                                          "age":  36,
+                                          "nationality":  "Portugal",
+                                          "position":  "GK",
+                                          "overallRating":  82,
+                                          "potential":  82,
+                                          "marketValue":  10000000,
+                                          "salary":  150000
+                                      },
+                                      {
+                                          "firstName":  "Mile",
+                                          "lastName":  "Svilar",
+                                          "age":  25,
+                                          "nationality":  "Belgium",
+                                          "position":  "GK",
+                                          "overallRating":  77,
+                                          "potential":  83,
+                                          "marketValue":  20000000,
+                                          "salary":  40000
+                                      },
+                                      {
+                                          "firstName":  "Gianluca",
+                                          "lastName":  "Mancini",
+                                          "age":  28,
+                                          "nationality":  "Italy",
+                                          "position":  "CB",
+                                          "overallRating":  80,
+                                          "potential":  81,
+                                          "marketValue":  30000000,
+                                          "salary":  90000
+                                      },
+                                      {
+                                          "firstName":  "Evan",
+                                          "lastName":  "Ndicka",
+                                          "age":  25,
+                                          "nationality":  "France",
+                                          "position":  "CB",
+                                          "overallRating":  81,
+                                          "potential":  86,
+                                          "marketValue":  40000000,
+                                          "salary":  80000
+                                      },
+                                      {
+                                          "firstName":  "Mats",
+                                          "lastName":  "Hummels",
+                                          "age":  37,
+                                          "nationality":  "Germany",
+                                          "position":  "CB",
+                                          "overallRating":  83,
+                                          "potential":  83,
+                                          "marketValue":  5000000,
+                                          "salary":  120000
+                                      },
+                                      {
+                                          "firstName":  "Rick",
+                                          "lastName":  "Karsdorp",
+                                          "age":  29,
+                                          "nationality":  "Netherlands",
+                                          "position":  "RB",
+                                          "overallRating":  78,
+                                          "potential":  78,
+                                          "marketValue":  18000000,
+                                          "salary":  90000
+                                      },
+                                      {
+                                          "firstName":  "Leonardo",
+                                          "lastName":  "Spinazzola",
+                                          "age":  31,
+                                          "nationality":  "Italy",
+                                          "position":  "LB",
+                                          "overallRating":  79,
+                                          "potential":  79,
+                                          "marketValue":  15000000,
+                                          "salary":  120000
+                                      },
+                                      {
+                                          "firstName":  "Nicola",
+                                          "lastName":  "Zalewski",
+                                          "age":  22,
+                                          "nationality":  "Poland",
+                                          "position":  "LB",
+                                          "overallRating":  77,
+                                          "potential":  84,
+                                          "marketValue":  30000000,
+                                          "salary":  40000
+                                      },
+                                      {
+                                          "firstName":  "Bryan",
+                                          "lastName":  "Cristante",
+                                          "age":  29,
+                                          "nationality":  "Italy",
+                                          "position":  "CDM",
+                                          "overallRating":  80,
+                                          "potential":  80,
+                                          "marketValue":  25000000,
+                                          "salary":  100000
+                                      },
+                                      {
+                                          "firstName":  "Leandro",
+                                          "lastName":  "Paredes",
+                                          "age":  30,
+                                          "nationality":  "Argentina",
+                                          "position":  "CM",
+                                          "overallRating":  82,
+                                          "potential":  82,
+                                          "marketValue":  25000000,
+                                          "salary":  140000
+                                      },
+                                      {
+                                          "firstName":  "Lorenzo",
+                                          "lastName":  "Pellegrini",
+                                          "age":  28,
+                                          "nationality":  "Italy",
+                                          "position":  "CAM",
+                                          "overallRating":  83,
+                                          "potential":  84,
+                                          "marketValue":  40000000,
+                                          "salary":  180000
+                                      },
+                                      {
+                                          "firstName":  "Houssem",
+                                          "lastName":  "Aouar",
+                                          "age":  26,
+                                          "nationality":  "France",
+                                          "position":  "CM",
+                                          "overallRating":  81,
+                                          "potential":  84,
+                                          "marketValue":  35000000,
+                                          "salary":  100000
+                                      },
+                                      {
+                                          "firstName":  "Edoardo",
+                                          "lastName":  "Bove",
+                                          "age":  22,
+                                          "nationality":  "Italy",
+                                          "position":  "CM",
+                                          "overallRating":  75,
+                                          "potential":  83,
+                                          "marketValue":  25000000,
+                                          "salary":  30000
+                                      },
+                                      {
+                                          "firstName":  "Paulo",
+                                          "lastName":  "Dybala",
+                                          "age":  31,
+                                          "nationality":  "Argentina",
+                                          "position":  "CAM",
+                                          "overallRating":  86,
+                                          "potential":  86,
+                                          "marketValue":  50000000,
+                                          "salary":  280000
+                                      },
+                                      {
+                                          "firstName":  "Stephan",
+                                          "lastName":  "El Shaarawy",
+                                          "age":  31,
+                                          "nationality":  "Italy",
+                                          "position":  "LW",
+                                          "overallRating":  78,
+                                          "potential":  78,
+                                          "marketValue":  12000000,
+                                          "salary":  120000
+                                      },
+                                      {
+                                          "firstName":  "Romelu",
+                                          "lastName":  "Lukaku",
+                                          "age":  31,
+                                          "nationality":  "Belgium",
+                                          "position":  "ST",
+                                          "overallRating":  85,
+                                          "potential":  85,
+                                          "marketValue":  40000000,
+                                          "salary":  300000
+                                      },
+                                      {
+                                          "firstName":  "Tammy",
+                                          "lastName":  "Abraham",
+                                          "age":  27,
+                                          "nationality":  "England",
+                                          "position":  "ST",
+                                          "overallRating":  81,
+                                          "potential":  84,
+                                          "marketValue":  40000000,
+                                          "salary":  150000
+                                      },
+                                      {
+                                          "firstName":  "Sardar",
+                                          "lastName":  "Azmoun",
+                                          "age":  29,
+                                          "nationality":  "Iran",
+                                          "position":  "ST",
+                                          "overallRating":  78,
+                                          "potential":  79,
+                                          "marketValue":  20000000,
+                                          "salary":  80000
+                                      }
+                                  ]
+                  },
+                  {
+                      "id":  92,
+                      "name":  "SS Lazio",
+                      "shortName":  "Lazio",
+                      "city":  "Rome",
+                      "stadium":  "Stadio Olimpico",
+                      "foundedYear":  1900,
+                      "colors":  [
+                                     "Sky Blue",
+                                     "White"
+                                 ],
+                      "budgetMillions":  85,
+                      "players":  [
+                                      {
+                                          "firstName":  "Ivan",
+                                          "lastName":  "Provedel",
+                                          "age":  30,
+                                          "nationality":  "Italy",
+                                          "position":  "GK",
+                                          "overallRating":  79,
+                                          "potential":  80,
+                                          "marketValue":  18000000,
+                                          "salary":  60000
+                                      },
+                                      {
+                                          "firstName":  "Luis",
+                                          "lastName":  "Maximiano",
+                                          "age":  25,
+                                          "nationality":  "Portugal",
+                                          "position":  "GK",
+                                          "overallRating":  74,
+                                          "potential":  79,
+                                          "marketValue":  15000000,
+                                          "salary":  30000
+                                      },
+                                      {
+                                          "firstName":  "Alessio",
+                                          "lastName":  "Romagnoli",
+                                          "age":  29,
+                                          "nationality":  "Italy",
+                                          "position":  "CB",
+                                          "overallRating":  80,
+                                          "potential":  80,
+                                          "marketValue":  25000000,
+                                          "salary":  120000
+                                      },
+                                      {
+                                          "firstName":  "Patric",
+                                          "lastName":  "Gabarrón",
+                                          "age":  31,
+                                          "nationality":  "Spain",
+                                          "position":  "CB",
+                                          "overallRating":  76,
+                                          "potential":  76,
+                                          "marketValue":  12000000,
+                                          "salary":  70000
+                                      },
+                                      {
+                                          "firstName":  "Adam",
+                                          "lastName":  "Marušić",
+                                          "age":  32,
+                                          "nationality":  "Montenegro",
+                                          "position":  "RB",
+                                          "overallRating":  76,
+                                          "potential":  76,
+                                          "marketValue":  10000000,
+                                          "salary":  70000
+                                      },
+                                      {
+                                          "firstName":  "Manuel",
+                                          "lastName":  "Lazzari",
+                                          "age":  30,
+                                          "nationality":  "Italy",
+                                          "position":  "RB",
+                                          "overallRating":  77,
+                                          "potential":  77,
+                                          "marketValue":  15000000,
+                                          "salary":  70000
+                                      },
+                                      {
+                                          "firstName":  "Elseid",
+                                          "lastName":  "Hysaj",
+                                          "age":  30,
+                                          "nationality":  "Albania",
+                                          "position":  "LB",
+                                          "overallRating":  76,
+                                          "potential":  76,
+                                          "marketValue":  12000000,
+                                          "salary":  80000
+                                      },
+                                      {
+                                          "firstName":  "Danilo",
+                                          "lastName":  "Cataldi",
+                                          "age":  29,
+                                          "nationality":  "Italy",
+                                          "position":  "CDM",
+                                          "overallRating":  78,
+                                          "potential":  78,
+                                          "marketValue":  20000000,
+                                          "salary":  80000
+                                      },
+                                      {
+                                          "firstName":  "Nicolò",
+                                          "lastName":  "Rovella",
+                                          "age":  22,
+                                          "nationality":  "Italy",
+                                          "position":  "CM",
+                                          "overallRating":  77,
+                                          "potential":  84,
+                                          "marketValue":  30000000,
+                                          "salary":  40000
+                                      },
+                                      {
+                                          "firstName":  "Matías",
+                                          "lastName":  "Vecino",
+                                          "age":  33,
+                                          "nationality":  "Uruguay",
+                                          "position":  "CM",
+                                          "overallRating":  77,
+                                          "potential":  77,
+                                          "marketValue":  10000000,
+                                          "salary":  90000
+                                      },
+                                      {
+                                          "firstName":  "Luis",
+                                          "lastName":  "Alberto",
+                                          "age":  32,
+                                          "nationality":  "Spain",
+                                          "position":  "CAM",
+                                          "overallRating":  82,
+                                          "potential":  82,
+                                          "marketValue":  25000000,
+                                          "salary":  180000
+                                      },
+                                      {
+                                          "firstName":  "Mattéo",
+                                          "lastName":  "Guendouzi",
+                                          "age":  25,
+                                          "nationality":  "France",
+                                          "position":  "CM",
+                                          "overallRating":  81,
+                                          "potential":  85,
+                                          "marketValue":  45000000,
+                                          "salary":  90000
+                                      },
+                                      {
+                                          "firstName":  "Felipe",
+                                          "lastName":  "Anderson",
+                                          "age":  31,
+                                          "nationality":  "Brazil",
+                                          "position":  "RW",
+                                          "overallRating":  80,
+                                          "potential":  80,
+                                          "marketValue":  20000000,
+                                          "salary":  120000
+                                      },
+                                      {
+                                          "firstName":  "Mattia",
+                                          "lastName":  "Zaccagni",
+                                          "age":  29,
+                                          "nationality":  "Italy",
+                                          "position":  "LW",
+                                          "overallRating":  81,
+                                          "potential":  82,
+                                          "marketValue":  30000000,
+                                          "salary":  100000
+                                      },
+                                      {
+                                          "firstName":  "Ciro",
+                                          "lastName":  "Immobile",
+                                          "age":  34,
+                                          "nationality":  "Italy",
+                                          "position":  "ST",
+                                          "overallRating":  83,
+                                          "potential":  83,
+                                          "marketValue":  15000000,
+                                          "salary":  220000
+                                      },
+                                      {
+                                          "firstName":  "Valentín",
+                                          "lastName":  "Castellanos",
+                                          "age":  26,
+                                          "nationality":  "Argentina",
+                                          "position":  "ST",
+                                          "overallRating":  78,
+                                          "potential":  83,
+                                          "marketValue":  30000000,
+                                          "salary":  70000
+                                      },
+                                      {
+                                          "firstName":  "Pedro",
+                                          "lastName":  "Rodríguez",
+                                          "age":  37,
+                                          "nationality":  "Spain",
+                                          "position":  "RW",
+                                          "overallRating":  78,
+                                          "potential":  78,
+                                          "marketValue":  5000000,
+                                          "salary":  140000
+                                      }
+                                  ]
+                  },
+                  {
+                      "id":  93,
+                      "name":  "Atalanta BC",
+                      "shortName":  "Atalanta",
+                      "city":  "Bergamo",
+                      "stadium":  "Gewiss Stadium",
+                      "foundedYear":  1907,
+                      "colors":  [
+                                     "Blue",
+                                     "Black"
+                                 ],
+                      "budgetMillions":  80,
+                      "players":  [
+                                      {
+                                          "firstName":  "Juan",
+                                          "lastName":  "Musso",
+                                          "age":  30,
+                                          "nationality":  "Argentina",
+                                          "position":  "GK",
+                                          "overallRating":  81,
+                                          "potential":  82,
+                                          "marketValue":  25000000,
+                                          "salary":  90000
+                                      },
+                                      {
+                                          "firstName":  "Marco",
+                                          "lastName":  "Carnesecchi",
+                                          "age":  24,
+                                          "nationality":  "Italy",
+                                          "position":  "GK",
+                                          "overallRating":  75,
+                                          "potential":  82,
+                                          "marketValue":  18000000,
+                                          "salary":  30000
+                                      },
+                                      {
+                                          "firstName":  "Berat",
+                                          "lastName":  "Djimsiti",
+                                          "age":  32,
+                                          "nationality":  "Albania",
+                                          "position":  "CB",
+                                          "overallRating":  79,
+                                          "potential":  79,
+                                          "marketValue":  20000000,
+                                          "salary":  80000
+                                      },
+                                      {
+                                          "firstName":  "Giorgio",
+                                          "lastName":  "Scalvini",
+                                          "age":  20,
+                                          "nationality":  "Italy",
+                                          "position":  "CB",
+                                          "overallRating":  78,
+                                          "potential":  88,
+                                          "marketValue":  50000000,
+                                          "salary":  40000
+                                      },
+                                      {
+                                          "firstName":  "Sead",
+                                          "lastName":  "Kolašinac",
+                                          "age":  31,
+                                          "nationality":  "Bosnia and Herzegovina",
+                                          "position":  "CB",
+                                          "overallRating":  77,
+                                          "potential":  77,
+                                          "marketValue":  10000000,
+                                          "salary":  70000
+                                      },
+                                      {
+                                          "firstName":  "Davide",
+                                          "lastName":  "Zappacosta",
+                                          "age":  32,
+                                          "nationality":  "Italy",
+                                          "position":  "RB",
+                                          "overallRating":  76,
+                                          "potential":  76,
+                                          "marketValue":  12000000,
+                                          "salary":  60000
+                                      },
+                                      {
+                                          "firstName":  "Matteo",
+                                          "lastName":  "Ruggeri",
+                                          "age":  22,
+                                          "nationality":  "Italy",
+                                          "position":  "LB",
+                                          "overallRating":  75,
+                                          "potential":  82,
+                                          "marketValue":  25000000,
+                                          "salary":  30000
+                                      },
+                                      {
+                                          "firstName":  "Marten",
+                                          "lastName":  "de Roon",
+                                          "age":  33,
+                                          "nationality":  "Netherlands",
+                                          "position":  "CDM",
+                                          "overallRating":  79,
+                                          "potential":  79,
+                                          "marketValue":  15000000,
+                                          "salary":  90000
+                                      },
+                                      {
+                                          "firstName":  "Éderson",
+                                          "lastName":  "Santana",
+                                          "age":  25,
+                                          "nationality":  "Brazil",
+                                          "position":  "CM",
+                                          "overallRating":  80,
+                                          "potential":  85,
+                                          "marketValue":  40000000,
+                                          "salary":  70000
+                                      },
+                                      {
+                                          "firstName":  "Teun",
+                                          "lastName":  "Koopmeiners",
+                                          "age":  26,
+                                          "nationality":  "Netherlands",
+                                          "position":  "CM",
+                                          "overallRating":  82,
+                                          "potential":  86,
+                                          "marketValue":  50000000,
+                                          "salary":  90000
+                                      },
+                                      {
+                                          "firstName":  "Mario",
+                                          "lastName":  "Pašalić",
+                                          "age":  29,
+                                          "nationality":  "Croatia",
+                                          "position":  "CM",
+                                          "overallRating":  79,
+                                          "potential":  79,
+                                          "marketValue":  25000000,
+                                          "salary":  90000
+                                      },
+                                      {
+                                          "firstName":  "Charles",
+                                          "lastName":  "De Ketelaere",
+                                          "age":  23,
+                                          "nationality":  "Belgium",
+                                          "position":  "CAM",
+                                          "overallRating":  80,
+                                          "potential":  88,
+                                          "marketValue":  50000000,
+                                          "salary":  70000
+                                      },
+                                      {
+                                          "firstName":  "Aleksey",
+                                          "lastName":  "Miranchuk",
+                                          "age":  29,
+                                          "nationality":  "Russia",
+                                          "position":  "CAM",
+                                          "overallRating":  78,
+                                          "potential":  78,
+                                          "marketValue":  20000000,
+                                          "salary":  70000
+                                      },
+                                      {
+                                          "firstName":  "Ademola",
+                                          "lastName":  "Lookman",
+                                          "age":  27,
+                                          "nationality":  "Nigeria",
+                                          "position":  "LW",
+                                          "overallRating":  81,
+                                          "potential":  84,
+                                          "marketValue":  40000000,
+                                          "salary":  70000
+                                      },
+                                      {
+                                          "firstName":  "Gianluca",
+                                          "lastName":  "Scamacca",
+                                          "age":  25,
+                                          "nationality":  "Italy",
+                                          "position":  "ST",
+                                          "overallRating":  80,
+                                          "potential":  86,
+                                          "marketValue":  45000000,
+                                          "salary":  80000
+                                      },
+                                      {
+                                          "firstName":  "Luis",
+                                          "lastName":  "Muriel",
+                                          "age":  33,
+                                          "nationality":  "Colombia",
+                                          "position":  "ST",
+                                          "overallRating":  80,
+                                          "potential":  80,
+                                          "marketValue":  15000000,
+                                          "salary":  120000
+                                      }
+                                  ]
+                  },
+                  {
+                      "id":  94,
+                      "name":  "ACF Fiorentina",
+                      "shortName":  "Fiorentina",
+                      "city":  "Florence",
+                      "stadium":  "Artemio Franchi",
+                      "foundedYear":  1926,
+                      "colors":  [
+                                     "Purple",
+                                     "White"
+                                 ],
+                      "budgetMillions":  70,
+                      "players":  [
+                                      {
+                                          "firstName":  "Pietro",
+                                          "lastName":  "Terracciano",
+                                          "age":  34,
+                                          "nationality":  "Italy",
+                                          "position":  "GK",
+                                          "overallRating":  77,
+                                          "potential":  77,
+                                          "marketValue":  10000000,
+                                          "salary":  60000
+                                      },
+                                      {
+                                          "firstName":  "Nikola",
+                                          "lastName":  "Milenković",
+                                          "age":  27,
+                                          "nationality":  "Serbia",
+                                          "position":  "CB",
+                                          "overallRating":  80,
+                                          "potential":  82,
+                                          "marketValue":  35000000,
+                                          "salary":  90000
+                                      },
+                                      {
+                                          "firstName":  "Lucas",
+                                          "lastName":  "Martínez Quarta",
+                                          "age":  28,
+                                          "nationality":  "Argentina",
+                                          "position":  "CB",
+                                          "overallRating":  78,
+                                          "potential":  79,
+                                          "marketValue":  25000000,
+                                          "salary":  70000
+                                      },
+                                      {
+                                          "firstName":  "Cristiano",
+                                          "lastName":  "Biraghi",
+                                          "age":  32,
+                                          "nationality":  "Italy",
+                                          "position":  "LB",
+                                          "overallRating":  77,
+                                          "potential":  77,
+                                          "marketValue":  12000000,
+                                          "salary":  80000
+                                      },
+                                      {
+                                          "firstName":  "Dodô",
+                                          "lastName":  "Santos",
+                                          "age":  26,
+                                          "nationality":  "Brazil",
+                                          "position":  "RB",
+                                          "overallRating":  79,
+                                          "potential":  82,
+                                          "marketValue":  30000000,
+                                          "salary":  60000
+                                      },
+                                      {
+                                          "firstName":  "Rolando",
+                                          "lastName":  "Mandragora",
+                                          "age":  27,
+                                          "nationality":  "Italy",
+                                          "position":  "CDM",
+                                          "overallRating":  77,
+                                          "potential":  78,
+                                          "marketValue":  25000000,
+                                          "salary":  70000
+                                      },
+                                      {
+                                          "firstName":  "Arthur",
+                                          "lastName":  "Melo",
+                                          "age":  28,
+                                          "nationality":  "Brazil",
+                                          "position":  "CM",
+                                          "overallRating":  79,
+                                          "potential":  79,
+                                          "marketValue":  20000000,
+                                          "salary":  120000
+                                      },
+                                      {
+                                          "firstName":  "Giacomo",
+                                          "lastName":  "Bonaventura",
+                                          "age":  35,
+                                          "nationality":  "Italy",
+                                          "position":  "CM",
+                                          "overallRating":  78,
+                                          "potential":  78,
+                                          "marketValue":  8000000,
+                                          "salary":  100000
+                                      },
+                                      {
+                                          "firstName":  "Gaetano",
+                                          "lastName":  "Castrovilli",
+                                          "age":  27,
+                                          "nationality":  "Italy",
+                                          "position":  "CAM",
+                                          "overallRating":  77,
+                                          "potential":  79,
+                                          "marketValue":  22000000,
+                                          "salary":  70000
+                                      },
+                                      {
+                                          "firstName":  "Antonín",
+                                          "lastName":  "Barák",
+                                          "age":  29,
+                                          "nationality":  "Czech Republic",
+                                          "position":  "CAM",
+                                          "overallRating":  79,
+                                          "potential":  79,
+                                          "marketValue":  25000000,
+                                          "salary":  90000
+                                      },
+                                      {
+                                          "firstName":  "Nico",
+                                          "lastName":  "González",
+                                          "age":  26,
+                                          "nationality":  "Argentina",
+                                          "position":  "RW",
+                                          "overallRating":  82,
+                                          "potential":  86,
+                                          "marketValue":  50000000,
+                                          "salary":  100000
+                                      },
+                                      {
+                                          "firstName":  "Riccardo",
+                                          "lastName":  "Sottil",
+                                          "age":  25,
+                                          "nationality":  "Italy",
+                                          "position":  "LW",
+                                          "overallRating":  77,
+                                          "potential":  82,
+                                          "marketValue":  25000000,
+                                          "salary":  50000
+                                      },
+                                      {
+                                          "firstName":  "Jonathan",
+                                          "lastName":  "Ikoné",
+                                          "age":  26,
+                                          "nationality":  "France",
+                                          "position":  "RW",
+                                          "overallRating":  76,
+                                          "potential":  80,
+                                          "marketValue":  20000000,
+                                          "salary":  60000
+                                      },
+                                      {
+                                          "firstName":  "Moise",
+                                          "lastName":  "Kean",
+                                          "age":  24,
+                                          "nationality":  "Italy",
+                                          "position":  "ST",
+                                          "overallRating":  78,
+                                          "potential":  84,
+                                          "marketValue":  30000000,
+                                          "salary":  80000
+                                      },
+                                      {
+                                          "firstName":  "M\u0027Bala",
+                                          "lastName":  "Nzola",
+                                          "age":  28,
+                                          "nationality":  "Angola",
+                                          "position":  "ST",
+                                          "overallRating":  77,
+                                          "potential":  78,
+                                          "marketValue":  22000000,
+                                          "salary":  60000
+                                      }
+                                  ]
+                  },
+                  {
+                      "id":  95,
+                      "name":  "Bologna FC",
+                      "shortName":  "Bologna",
+                      "city":  "Bologna",
+                      "stadium":  "Renato Dall\u0027Ara",
+                      "foundedYear":  1909,
+                      "colors":  [
+                                     "Red",
+                                     "Blue"
+                                 ],
+                      "budgetMillions":  55,
+                      "players":  [
+                                      {
+                                          "firstName":  "Łukasz",
+                                          "lastName":  "Skorupski",
+                                          "age":  33,
+                                          "nationality":  "Poland",
+                                          "position":  "GK",
+                                          "overallRating":  79,
+                                          "potential":  79,
+                                          "marketValue":  15000000,
+                                          "salary":  80000
+                                      },
+                                      {
+                                          "firstName":  "Federico",
+                                          "lastName":  "Ravaglia",
+                                          "age":  25,
+                                          "nationality":  "Italy",
+                                          "position":  "GK",
+                                          "overallRating":  70,
+                                          "potential":  76,
+                                          "marketValue":  8000000,
+                                          "salary":  20000
+                                      },
+                                      {
+                                          "firstName":  "Riccardo",
+                                          "lastName":  "Calafiori",
+                                          "age":  22,
+                                          "nationality":  "Italy",
+                                          "position":  "CB",
+                                          "overallRating":  78,
+                                          "potential":  86,
+                                          "marketValue":  40000000,
+                                          "salary":  45000
+                                      },
+                                      {
+                                          "firstName":  "Sam",
+                                          "lastName":  "Beukema",
+                                          "age":  25,
+                                          "nationality":  "Netherlands",
+                                          "position":  "CB",
+                                          "overallRating":  76,
+                                          "potential":  82,
+                                          "marketValue":  30000000,
+                                          "salary":  40000
+                                      },
+                                      {
+                                          "firstName":  "Stefan",
+                                          "lastName":  "Posch",
+                                          "age":  27,
+                                          "nationality":  "Austria",
+                                          "position":  "RB",
+                                          "overallRating":  76,
+                                          "potential":  78,
+                                          "marketValue":  20000000,
+                                          "salary":  50000
+                                      },
+                                      {
+                                          "firstName":  "Remo",
+                                          "lastName":  "Freuler",
+                                          "age":  32,
+                                          "nationality":  "Switzerland",
+                                          "position":  "CM",
+                                          "overallRating":  80,
+                                          "potential":  80,
+                                          "marketValue":  20000000,
+                                          "salary":  90000
+                                      },
+                                      {
+                                          "firstName":  "Lewis",
+                                          "lastName":  "Ferguson",
+                                          "age":  25,
+                                          "nationality":  "Scotland",
+                                          "position":  "CM",
+                                          "overallRating":  78,
+                                          "potential":  84,
+                                          "marketValue":  35000000,
+                                          "salary":  60000
+                                      },
+                                      {
+                                          "firstName":  "Nikola",
+                                          "lastName":  "Moro",
+                                          "age":  24,
+                                          "nationality":  "Croatia",
+                                          "position":  "CM",
+                                          "overallRating":  74,
+                                          "potential":  80,
+                                          "marketValue":  25000000,
+                                          "salary":  35000
+                                      },
+                                      {
+                                          "firstName":  "Alexis",
+                                          "lastName":  "Saelemaekers",
+                                          "age":  25,
+                                          "nationality":  "Belgium",
+                                          "position":  "RW",
+                                          "overallRating":  77,
+                                          "potential":  82,
+                                          "marketValue":  28000000,
+                                          "salary":  50000
+                                      },
+                                      {
+                                          "firstName":  "Riccardo",
+                                          "lastName":  "Orsolini",
+                                          "age":  27,
+                                          "nationality":  "Italy",
+                                          "position":  "RW",
+                                          "overallRating":  78,
+                                          "potential":  80,
+                                          "marketValue":  30000000,
+                                          "salary":  70000
+                                      },
+                                      {
+                                          "firstName":  "Joshua",
+                                          "lastName":  "Zirkzee",
+                                          "age":  23,
+                                          "nationality":  "Netherlands",
+                                          "position":  "ST",
+                                          "overallRating":  79,
+                                          "potential":  87,
+                                          "marketValue":  50000000,
+                                          "salary":  60000
+                                      },
+                                      {
+                                          "firstName":  "Jens",
+                                          "lastName":  "Odgaard",
+                                          "age":  25,
+                                          "nationality":  "Denmark",
+                                          "position":  "ST",
+                                          "overallRating":  74,
+                                          "potential":  79,
+                                          "marketValue":  20000000,
+                                          "salary":  35000
+                                      }
+                                  ]
+                  },
+                  {
+                      "id":  96,
+                      "name":  "Torino FC",
+                      "shortName":  "Torino",
+                      "city":  "Turin",
+                      "stadium":  "Stadio Olimpico Grande Torino",
+                      "foundedYear":  1906,
+                      "colors":  [
+                                     "Maroon",
+                                     "White"
+                                 ],
+                      "budgetMillions":  50,
+                      "players":  [
+                                      {
+                                          "firstName":  "Vanja",
+                                          "lastName":  "Milinković-Savić",
+                                          "age":  27,
+                                          "nationality":  "Serbia",
+                                          "position":  "GK",
+                                          "overallRating":  79,
+                                          "potential":  82,
+                                          "marketValue":  25000000,
+                                          "salary":  70000
+                                      },
+                                      {
+                                          "firstName":  "Luca",
+                                          "lastName":  "Gemello",
+                                          "age":  24,
+                                          "nationality":  "Italy",
+                                          "position":  "GK",
+                                          "overallRating":  68,
+                                          "potential":  75,
+                                          "marketValue":  6000000,
+                                          "salary":  15000
+                                      },
+                                      {
+                                          "firstName":  "Perr",
+                                          "lastName":  "Schuurs",
+                                          "age":  24,
+                                          "nationality":  "Netherlands",
+                                          "position":  "CB",
+                                          "overallRating":  78,
+                                          "potential":  85,
+                                          "marketValue":  35000000,
+                                          "salary":  60000
+                                      },
+                                      {
+                                          "firstName":  "Alessandro",
+                                          "lastName":  "Buongiorno",
+                                          "age":  25,
+                                          "nationality":  "Italy",
+                                          "position":  "CB",
+                                          "overallRating":  77,
+                                          "potential":  84,
+                                          "marketValue":  35000000,
+                                          "salary":  45000
+                                      },
+                                      {
+                                          "firstName":  "Ricardo",
+                                          "lastName":  "Rodríguez",
+                                          "age":  32,
+                                          "nationality":  "Switzerland",
+                                          "position":  "LB",
+                                          "overallRating":  77,
+                                          "potential":  77,
+                                          "marketValue":  10000000,
+                                          "salary":  80000
+                                      },
+                                      {
+                                          "firstName":  "Raoul",
+                                          "lastName":  "Bellanova",
+                                          "age":  24,
+                                          "nationality":  "Italy",
+                                          "position":  "RB",
+                                          "overallRating":  76,
+                                          "potential":  82,
+                                          "marketValue":  28000000,
+                                          "salary":  40000
+                                      },
+                                      {
+                                          "firstName":  "Samuele",
+                                          "lastName":  "Ricci",
+                                          "age":  23,
+                                          "nationality":  "Italy",
+                                          "position":  "CDM",
+                                          "overallRating":  78,
+                                          "potential":  86,
+                                          "marketValue":  40000000,
+                                          "salary":  50000
+                                      },
+                                      {
+                                          "firstName":  "Ivan",
+                                          "lastName":  "Ilić",
+                                          "age":  23,
+                                          "nationality":  "Serbia",
+                                          "position":  "CM",
+                                          "overallRating":  77,
+                                          "potential":  84,
+                                          "marketValue":  35000000,
+                                          "salary":  45000
+                                      },
+                                      {
+                                          "firstName":  "Nikola",
+                                          "lastName":  "Vlašić",
+                                          "age":  27,
+                                          "nationality":  "Croatia",
+                                          "position":  "CAM",
+                                          "overallRating":  79,
+                                          "potential":  81,
+                                          "marketValue":  30000000,
+                                          "salary":  80000
+                                      },
+                                      {
+                                          "firstName":  "Antonio",
+                                          "lastName":  "Sanabria",
+                                          "age":  28,
+                                          "nationality":  "Paraguay",
+                                          "position":  "ST",
+                                          "overallRating":  76,
+                                          "potential":  77,
+                                          "marketValue":  20000000,
+                                          "salary":  70000
+                                      },
+                                      {
+                                          "firstName":  "Duván",
+                                          "lastName":  "Zapata",
+                                          "age":  33,
+                                          "nationality":  "Colombia",
+                                          "position":  "ST",
+                                          "overallRating":  78,
+                                          "potential":  78,
+                                          "marketValue":  15000000,
+                                          "salary":  120000
+                                      },
+                                      {
+                                          "firstName":  "Yann",
+                                          "lastName":  "Karamoh",
+                                          "age":  26,
+                                          "nationality":  "France",
+                                          "position":  "RW",
+                                          "overallRating":  73,
+                                          "potential":  77,
+                                          "marketValue":  18000000,
+                                          "salary":  40000
+                                      }
+                                  ]
+                  },
+                  {
+                      "id":  97,
+                      "name":  "Hellas Verona",
+                      "shortName":  "Verona",
+                      "city":  "Verona",
+                      "stadium":  "Marcantonio Bentegodi",
+                      "foundedYear":  1903,
+                      "colors":  [
+                                     "Yellow",
+                                     "Blue"
+                                 ],
+                      "budgetMillions":  35,
+                      "players":  [
+                                      {
+                                          "firstName":  "Lorenzo",
+                                          "lastName":  "Montipò",
+                                          "age":  29,
+                                          "nationality":  "Italy",
+                                          "position":  "GK",
+                                          "overallRating":  75,
+                                          "potential":  76,
+                                          "marketValue":  15000000,
+                                          "salary":  50000
+                                      },
+                                      {
+                                          "firstName":  "Simone",
+                                          "lastName":  "Perilli",
+                                          "age":  25,
+                                          "nationality":  "Italy",
+                                          "position":  "GK",
+                                          "overallRating":  68,
+                                          "potential":  73,
+                                          "marketValue":  6000000,
+                                          "salary":  15000
+                                      },
+                                      {
+                                          "firstName":  "Giangiacomo",
+                                          "lastName":  "Magnani",
+                                          "age":  29,
+                                          "nationality":  "Italy",
+                                          "position":  "CB",
+                                          "overallRating":  73,
+                                          "potential":  73,
+                                          "marketValue":  15000000,
+                                          "salary":  50000
+                                      },
+                                      {
+                                          "firstName":  "Paweł",
+                                          "lastName":  "Dawidowicz",
+                                          "age":  29,
+                                          "nationality":  "Poland",
+                                          "position":  "CB",
+                                          "overallRating":  72,
+                                          "potential":  72,
+                                          "marketValue":  12000000,
+                                          "salary":  45000
+                                      },
+                                      {
+                                          "firstName":  "Jackson",
+                                          "lastName":  "Tchatchoua",
+                                          "age":  23,
+                                          "nationality":  "Cameroon",
+                                          "position":  "RB",
+                                          "overallRating":  71,
+                                          "potential":  77,
+                                          "marketValue":  20000000,
+                                          "salary":  25000
+                                      },
+                                      {
+                                          "firstName":  "Darko",
+                                          "lastName":  "Lazović",
+                                          "age":  34,
+                                          "nationality":  "Serbia",
+                                          "position":  "LW",
+                                          "overallRating":  74,
+                                          "potential":  74,
+                                          "marketValue":  10000000,
+                                          "salary":  70000
+                                      },
+                                      {
+                                          "firstName":  "Ondřej",
+                                          "lastName":  "Duda",
+                                          "age":  30,
+                                          "nationality":  "Slovakia",
+                                          "position":  "CM",
+                                          "overallRating":  75,
+                                          "potential":  75,
+                                          "marketValue":  18000000,
+                                          "salary":  70000
+                                      },
+                                      {
+                                          "firstName":  "Michael",
+                                          "lastName":  "Folorunsho",
+                                          "age":  26,
+                                          "nationality":  "Italy",
+                                          "position":  "CM",
+                                          "overallRating":  74,
+                                          "potential":  79,
+                                          "marketValue":  25000000,
+                                          "salary":  40000
+                                      },
+                                      {
+                                          "firstName":  "Tomáš",
+                                          "lastName":  "Suslov",
+                                          "age":  22,
+                                          "nationality":  "Netherlands",
+                                          "position":  "RW",
+                                          "overallRating":  73,
+                                          "potential":  80,
+                                          "marketValue":  25000000,
+                                          "salary":  30000
+                                      },
+                                      {
+                                          "firstName":  "Cyril",
+                                          "lastName":  "Ngonge",
+                                          "age":  24,
+                                          "nationality":  "Belgium",
+                                          "position":  "RW",
+                                          "overallRating":  73,
+                                          "potential":  80,
+                                          "marketValue":  25000000,
+                                          "salary":  35000
+                                      },
+                                      {
+                                          "firstName":  "Milan",
+                                          "lastName":  "Djurić",
+                                          "age":  34,
+                                          "nationality":  "Bosnia and Herzegovina",
+                                          "position":  "ST",
+                                          "overallRating":  73,
+                                          "potential":  73,
+                                          "marketValue":  8000000,
+                                          "salary":  60000
+                                      }
+                                  ]
+                  },
+                  {
+                      "id":  98,
+                      "name":  "AC Monza",
+                      "shortName":  "Monza",
+                      "city":  "Monza",
+                      "stadium":  "U-Power Stadium",
+                      "foundedYear":  1912,
+                      "colors":  [
+                                     "Red",
+                                     "White"
+                                 ],
+                      "budgetMillions":  50,
+                      "players":  [
+                                      {
+                                          "firstName":  "Michele",
+                                          "lastName":  "Di Gregorio",
+                                          "age":  27,
+                                          "nationality":  "Italy",
+                                          "position":  "GK",
+                                          "overallRating":  78,
+                                          "potential":  83,
+                                          "marketValue":  25000000,
+                                          "salary":  50000
+                                      },
+                                      {
+                                          "firstName":  "Alessio",
+                                          "lastName":  "Cragno",
+                                          "age":  30,
+                                          "nationality":  "Italy",
+                                          "position":  "GK",
+                                          "overallRating":  74,
+                                          "potential":  74,
+                                          "marketValue":  10000000,
+                                          "salary":  40000
+                                      },
+                                      {
+                                          "firstName":  "Pablo",
+                                          "lastName":  "Marí",
+                                          "age":  31,
+                                          "nationality":  "Spain",
+                                          "position":  "CB",
+                                          "overallRating":  74,
+                                          "potential":  74,
+                                          "marketValue":  12000000,
+                                          "salary":  60000
+                                      },
+                                      {
+                                          "firstName":  "Luca",
+                                          "lastName":  "Caldirola",
+                                          "age":  33,
+                                          "nationality":  "Italy",
+                                          "position":  "CB",
+                                          "overallRating":  72,
+                                          "potential":  72,
+                                          "marketValue":  8000000,
+                                          "salary":  50000
+                                      },
+                                      {
+                                          "firstName":  "Samuele",
+                                          "lastName":  "Birindelli",
+                                          "age":  23,
+                                          "nationality":  "Italy",
+                                          "position":  "RB",
+                                          "overallRating":  70,
+                                          "potential":  76,
+                                          "marketValue":  18000000,
+                                          "salary":  25000
+                                      },
+                                      {
+                                          "firstName":  "Patrick",
+                                          "lastName":  "Ciurria",
+                                          "age":  29,
+                                          "nationality":  "Italy",
+                                          "position":  "RW",
+                                          "overallRating":  73,
+                                          "potential":  74,
+                                          "marketValue":  18000000,
+                                          "salary":  45000
+                                      },
+                                      {
+                                          "firstName":  "Matteo",
+                                          "lastName":  "Pessina",
+                                          "age":  27,
+                                          "nationality":  "Italy",
+                                          "position":  "CM",
+                                          "overallRating":  77,
+                                          "potential":  79,
+                                          "marketValue":  30000000,
+                                          "salary":  80000
+                                      },
+                                      {
+                                          "firstName":  "Warren",
+                                          "lastName":  "Bondo",
+                                          "age":  21,
+                                          "nationality":  "France",
+                                          "position":  "CDM",
+                                          "overallRating":  72,
+                                          "potential":  81,
+                                          "marketValue":  25000000,
+                                          "salary":  25000
+                                      },
+                                      {
+                                          "firstName":  "Andrea",
+                                          "lastName":  "Colpani",
+                                          "age":  25,
+                                          "nationality":  "Italy",
+                                          "position":  "CAM",
+                                          "overallRating":  75,
+                                          "potential":  82,
+                                          "marketValue":  30000000,
+                                          "salary":  40000
+                                      },
+                                      {
+                                          "firstName":  "Dany",
+                                          "lastName":  "Mota",
+                                          "age":  26,
+                                          "nationality":  "Portugal",
+                                          "position":  "ST",
+                                          "overallRating":  72,
+                                          "potential":  77,
+                                          "marketValue":  20000000,
+                                          "salary":  40000
+                                      },
+                                      {
+                                          "firstName":  "Lorenzo",
+                                          "lastName":  "Colombo",
+                                          "age":  22,
+                                          "nationality":  "Italy",
+                                          "position":  "ST",
+                                          "overallRating":  70,
+                                          "potential":  78,
+                                          "marketValue":  18000000,
+                                          "salary":  25000
+                                      }
+                                  ]
+                  },
+                  {
+                      "id":  99,
+                      "name":  "Udinese Calcio",
+                      "shortName":  "Udinese",
+                      "city":  "Udine",
+                      "stadium":  "Dacia Arena",
+                      "foundedYear":  1896,
+                      "colors":  [
+                                     "Black",
+                                     "White"
+                                 ],
+                      "budgetMillions":  40,
+                      "players":  [
+                                      {
+                                          "firstName":  "Marco",
+                                          "lastName":  "Silvestri",
+                                          "age":  33,
+                                          "nationality":  "Italy",
+                                          "position":  "GK",
+                                          "overallRating":  75,
+                                          "potential":  75,
+                                          "marketValue":  10000000,
+                                          "salary":  50000
+                                      },
+                                      {
+                                          "firstName":  "Maduka",
+                                          "lastName":  "Okoye",
+                                          "age":  25,
+                                          "nationality":  "Nigeria",
+                                          "position":  "GK",
+                                          "overallRating":  73,
+                                          "potential":  79,
+                                          "marketValue":  15000000,
+                                          "salary":  30000
+                                      },
+                                      {
+                                          "firstName":  "Jaka",
+                                          "lastName":  "Bijol",
+                                          "age":  25,
+                                          "nationality":  "Slovenia",
+                                          "position":  "CB",
+                                          "overallRating":  76,
+                                          "potential":  81,
+                                          "marketValue":  30000000,
+                                          "salary":  45000
+                                      },
+                                      {
+                                          "firstName":  "Nehuen",
+                                          "lastName":  "Pérez",
+                                          "age":  24,
+                                          "nationality":  "Argentina",
+                                          "position":  "CB",
+                                          "overallRating":  74,
+                                          "potential":  80,
+                                          "marketValue":  25000000,
+                                          "salary":  35000
+                                      },
+                                      {
+                                          "firstName":  "João",
+                                          "lastName":  "Ferreira",
+                                          "age":  25,
+                                          "nationality":  "Portugal",
+                                          "position":  "RB",
+                                          "overallRating":  72,
+                                          "potential":  77,
+                                          "marketValue":  20000000,
+                                          "salary":  30000
+                                      },
+                                      {
+                                          "firstName":  "Hassane",
+                                          "lastName":  "Kamara",
+                                          "age":  30,
+                                          "nationality":  "Ivory Coast",
+                                          "position":  "LB",
+                                          "overallRating":  73,
+                                          "potential":  73,
+                                          "marketValue":  15000000,
+                                          "salary":  45000
+                                      },
+                                      {
+                                          "firstName":  "Walace",
+                                          "lastName":  "Souza",
+                                          "age":  29,
+                                          "nationality":  "Brazil",
+                                          "position":  "CDM",
+                                          "overallRating":  75,
+                                          "potential":  75,
+                                          "marketValue":  20000000,
+                                          "salary":  60000
+                                      },
+                                      {
+                                          "firstName":  "Lazar",
+                                          "lastName":  "Samardžić",
+                                          "age":  22,
+                                          "nationality":  "Germany",
+                                          "position":  "CAM",
+                                          "overallRating":  77,
+                                          "potential":  85,
+                                          "marketValue":  40000000,
+                                          "salary":  45000
+                                      },
+                                      {
+                                          "firstName":  "Sandi",
+                                          "lastName":  "Lovrić",
+                                          "age":  26,
+                                          "nationality":  "Slovenia",
+                                          "position":  "CM",
+                                          "overallRating":  75,
+                                          "potential":  79,
+                                          "marketValue":  28000000,
+                                          "salary":  45000
+                                      },
+                                      {
+                                          "firstName":  "Florian",
+                                          "lastName":  "Thauvin",
+                                          "age":  31,
+                                          "nationality":  "France",
+                                          "position":  "RW",
+                                          "overallRating":  78,
+                                          "potential":  78,
+                                          "marketValue":  18000000,
+                                          "salary":  120000
+                                      },
+                                      {
+                                          "firstName":  "Lorenzo",
+                                          "lastName":  "Lucca",
+                                          "age":  24,
+                                          "nationality":  "Italy",
+                                          "position":  "ST",
+                                          "overallRating":  73,
+                                          "potential":  81,
+                                          "marketValue":  25000000,
+                                          "salary":  35000
+                                      },
+                                      {
+                                          "firstName":  "Isaac",
+                                          "lastName":  "Success",
+                                          "age":  28,
+                                          "nationality":  "Nigeria",
+                                          "position":  "ST",
+                                          "overallRating":  72,
+                                          "potential":  73,
+                                          "marketValue":  15000000,
+                                          "salary":  50000
+                                      }
+                                  ]
+                  },
+                  {
+                      "id":  100,
+                      "name":  "US Sassuolo",
+                      "shortName":  "Sassuolo",
+                      "city":  "Sassuolo",
+                      "stadium":  "Mapei Stadium",
+                      "foundedYear":  1920,
+                      "colors":  [
+                                     "Green",
+                                     "Black"
+                                 ],
+                      "budgetMillions":  45,
+                      "players":  [
+                                      {
+                                          "firstName":  "Andrea",
+                                          "lastName":  "Consigli",
+                                          "age":  37,
+                                          "nationality":  "Italy",
+                                          "position":  "GK",
+                                          "overallRating":  77,
+                                          "potential":  77,
+                                          "marketValue":  5000000,
+                                          "salary":  80000
+                                      },
+                                      {
+                                          "firstName":  "Gianluca",
+                                          "lastName":  "Pegolo",
+                                          "age":  42,
+                                          "nationality":  "Italy",
+                                          "position":  "GK",
+                                          "overallRating":  70,
+                                          "potential":  70,
+                                          "marketValue":  1000000,
+                                          "salary":  40000
+                                      },
+                                      {
+                                          "firstName":  "Gian Marco",
+                                          "lastName":  "Ferrari",
+                                          "age":  32,
+                                          "nationality":  "Italy",
+                                          "position":  "CB",
+                                          "overallRating":  75,
+                                          "potential":  75,
+                                          "marketValue":  12000000,
+                                          "salary":  70000
+                                      },
+                                      {
+                                          "firstName":  "Martin",
+                                          "lastName":  "Erlić",
+                                          "age":  27,
+                                          "nationality":  "Croatia",
+                                          "position":  "CB",
+                                          "overallRating":  74,
+                                          "potential":  77,
+                                          "marketValue":  22000000,
+                                          "salary":  45000
+                                      },
+                                      {
+                                          "firstName":  "Jeremy",
+                                          "lastName":  "Toljan",
+                                          "age":  30,
+                                          "nationality":  "Germany",
+                                          "position":  "RB",
+                                          "overallRating":  73,
+                                          "potential":  73,
+                                          "marketValue":  12000000,
+                                          "salary":  50000
+                                      },
+                                      {
+                                          "firstName":  "Filippo",
+                                          "lastName":  "Missori",
+                                          "age":  21,
+                                          "nationality":  "Italy",
+                                          "position":  "RB",
+                                          "overallRating":  69,
+                                          "potential":  77,
+                                          "marketValue":  15000000,
+                                          "salary":  18000
+                                      },
+                                      {
+                                          "firstName":  "Matheus",
+                                          "lastName":  "Henrique",
+                                          "age":  26,
+                                          "nationality":  "Brazil",
+                                          "position":  "CM",
+                                          "overallRating":  76,
+                                          "potential":  80,
+                                          "marketValue":  30000000,
+                                          "salary":  60000
+                                      },
+                                      {
+                                          "firstName":  "Maxime",
+                                          "lastName":  "Lopez",
+                                          "age":  26,
+                                          "nationality":  "France",
+                                          "position":  "CM",
+                                          "overallRating":  77,
+                                          "potential":  79,
+                                          "marketValue":  30000000,
+                                          "salary":  70000
+                                      },
+                                      {
+                                          "firstName":  "Armand",
+                                          "lastName":  "Laurienté",
+                                          "age":  26,
+                                          "nationality":  "France",
+                                          "position":  "LW",
+                                          "overallRating":  77,
+                                          "potential":  82,
+                                          "marketValue":  35000000,
+                                          "salary":  60000
+                                      },
+                                      {
+                                          "firstName":  "Domenico",
+                                          "lastName":  "Berardi",
+                                          "age":  30,
+                                          "nationality":  "Italy",
+                                          "position":  "RW",
+                                          "overallRating":  82,
+                                          "potential":  82,
+                                          "marketValue":  35000000,
+                                          "salary":  150000
+                                      },
+                                      {
+                                          "firstName":  "Andrea",
+                                          "lastName":  "Pinamonti",
+                                          "age":  25,
+                                          "nationality":  "Italy",
+                                          "position":  "ST",
+                                          "overallRating":  76,
+                                          "potential":  82,
+                                          "marketValue":  30000000,
+                                          "salary":  70000
+                                      },
+                                      {
+                                          "firstName":  "Grégoire",
+                                          "lastName":  "Defrel",
+                                          "age":  33,
+                                          "nationality":  "France",
+                                          "position":  "ST",
+                                          "overallRating":  74,
+                                          "potential":  74,
+                                          "marketValue":  8000000,
+                                          "salary":  80000
+                                      }
+                                  ]
+                  },
+                  {
+                      "id":  101,
+                      "name":  "Empoli FC",
+                      "shortName":  "Empoli",
+                      "city":  "Empoli",
+                      "stadium":  "Stadio Carlo Castellani",
+                      "foundedYear":  1920,
+                      "colors":  [
+                                     "Blue",
+                                     "White"
+                                 ],
+                      "budgetMillions":  30,
+                      "players":  [
+                                      {
+                                          "firstName":  "Elia",
+                                          "lastName":  "Caprile",
+                                          "age":  23,
+                                          "nationality":  "Italy",
+                                          "position":  "GK",
+                                          "overallRating":  72,
+                                          "potential":  79,
+                                          "marketValue":  15000000,
+                                          "salary":  25000
+                                      },
+                                      {
+                                          "firstName":  "Etrit",
+                                          "lastName":  "Berisha",
+                                          "age":  35,
+                                          "nationality":  "Albania",
+                                          "position":  "GK",
+                                          "overallRating":  72,
+                                          "potential":  72,
+                                          "marketValue":  4000000,
+                                          "salary":  40000
+                                      },
+                                      {
+                                          "firstName":  "Sebastiano",
+                                          "lastName":  "Luperto",
+                                          "age":  28,
+                                          "nationality":  "Italy",
+                                          "position":  "CB",
+                                          "overallRating":  73,
+                                          "potential":  74,
+                                          "marketValue":  18000000,
+                                          "salary":  45000
+                                      },
+                                      {
+                                          "firstName":  "Ardian",
+                                          "lastName":  "Ismajli",
+                                          "age":  28,
+                                          "nationality":  "Albania",
+                                          "position":  "CB",
+                                          "overallRating":  72,
+                                          "potential":  73,
+                                          "marketValue":  15000000,
+                                          "salary":  40000
+                                      },
+                                      {
+                                          "firstName":  "Tyronne",
+                                          "lastName":  "Ebuehi",
+                                          "age":  29,
+                                          "nationality":  "Nigeria",
+                                          "position":  "RB",
+                                          "overallRating":  70,
+                                          "potential":  71,
+                                          "marketValue":  10000000,
+                                          "salary":  30000
+                                      },
+                                      {
+                                          "firstName":  "Liberato",
+                                          "lastName":  "Cacace",
+                                          "age":  23,
+                                          "nationality":  "New Zealand",
+                                          "position":  "LB",
+                                          "overallRating":  69,
+                                          "potential":  76,
+                                          "marketValue":  15000000,
+                                          "salary":  20000
+                                      },
+                                      {
+                                          "firstName":  "Alberto",
+                                          "lastName":  "Grassi",
+                                          "age":  29,
+                                          "nationality":  "Italy",
+                                          "position":  "CDM",
+                                          "overallRating":  72,
+                                          "potential":  72,
+                                          "marketValue":  15000000,
+                                          "salary":  50000
+                                      },
+                                      {
+                                          "firstName":  "Razvan",
+                                          "lastName":  "Marin",
+                                          "age":  28,
+                                          "nationality":  "Romania",
+                                          "position":  "CM",
+                                          "overallRating":  75,
+                                          "potential":  76,
+                                          "marketValue":  22000000,
+                                          "salary":  60000
+                                      },
+                                      {
+                                          "firstName":  "Jacopo",
+                                          "lastName":  "Fazzini",
+                                          "age":  21,
+                                          "nationality":  "Italy",
+                                          "position":  "CAM",
+                                          "overallRating":  70,
+                                          "potential":  79,
+                                          "marketValue":  22000000,
+                                          "salary":  20000
+                                      },
+                                      {
+                                          "firstName":  "Nicolò",
+                                          "lastName":  "Cambiaghi",
+                                          "age":  24,
+                                          "nationality":  "Italy",
+                                          "position":  "LW",
+                                          "overallRating":  72,
+                                          "potential":  79,
+                                          "marketValue":  25000000,
+                                          "salary":  30000
+                                      },
+                                      {
+                                          "firstName":  "Francesco",
+                                          "lastName":  "Caputo",
+                                          "age":  37,
+                                          "nationality":  "Italy",
+                                          "position":  "ST",
+                                          "overallRating":  74,
+                                          "potential":  74,
+                                          "marketValue":  5000000,
+                                          "salary":  80000
+                                      }
+                                  ]
+                  },
+                  {
+                      "id":  102,
+                      "name":  "Frosinone Calcio",
+                      "shortName":  "Frosinone",
+                      "city":  "Frosinone",
+                      "stadium":  "Benito Stirpe",
+                      "foundedYear":  1928,
+                      "colors":  [
+                                     "Yellow",
+                                     "Blue"
+                                 ],
+                      "budgetMillions":  28,
+                      "players":  [
+                                      {
+                                          "firstName":  "Stefano",
+                                          "lastName":  "Turati",
+                                          "age":  23,
+                                          "nationality":  "Italy",
+                                          "position":  "GK",
+                                          "overallRating":  70,
+                                          "potential":  77,
+                                          "marketValue":  12000000,
+                                          "salary":  20000
+                                      },
+                                      {
+                                          "firstName":  "Michele",
+                                          "lastName":  "Cerofolini",
+                                          "age":  27,
+                                          "nationality":  "Italy",
+                                          "position":  "GK",
+                                          "overallRating":  68,
+                                          "potential":  71,
+                                          "marketValue":  6000000,
+                                          "salary":  18000
+                                      },
+                                      {
+                                          "firstName":  "Caleb",
+                                          "lastName":  "Okoli",
+                                          "age":  23,
+                                          "nationality":  "Italy",
+                                          "position":  "CB",
+                                          "overallRating":  73,
+                                          "potential":  82,
+                                          "marketValue":  30000000,
+                                          "salary":  30000
+                                      },
+                                      {
+                                          "firstName":  "Simone",
+                                          "lastName":  "Romagnoli",
+                                          "age":  33,
+                                          "nationality":  "Italy",
+                                          "position":  "CB",
+                                          "overallRating":  71,
+                                          "potential":  71,
+                                          "marketValue":  8000000,
+                                          "salary":  45000
+                                      },
+                                      {
+                                          "firstName":  "Pol",
+                                          "lastName":  "Lirola",
+                                          "age":  27,
+                                          "nationality":  "Spain",
+                                          "position":  "RB",
+                                          "overallRating":  73,
+                                          "potential":  75,
+                                          "marketValue":  18000000,
+                                          "salary":  50000
+                                      },
+                                      {
+                                          "firstName":  "Emanuele",
+                                          "lastName":  "Valeri",
+                                          "age":  25,
+                                          "nationality":  "Italy",
+                                          "position":  "LB",
+                                          "overallRating":  70,
+                                          "potential":  75,
+                                          "marketValue":  15000000,
+                                          "salary":  25000
+                                      },
+                                      {
+                                          "firstName":  "Luca",
+                                          "lastName":  "Mazzitelli",
+                                          "age":  28,
+                                          "nationality":  "Italy",
+                                          "position":  "CM",
+                                          "overallRating":  72,
+                                          "potential":  73,
+                                          "marketValue":  18000000,
+                                          "salary":  45000
+                                      },
+                                      {
+                                          "firstName":  "Marco",
+                                          "lastName":  "Brescianini",
+                                          "age":  24,
+                                          "nationality":  "Italy",
+                                          "position":  "CM",
+                                          "overallRating":  70,
+                                          "potential":  77,
+                                          "marketValue":  20000000,
+                                          "salary":  25000
+                                      },
+                                      {
+                                          "firstName":  "Matías",
+                                          "lastName":  "Soulé",
+                                          "age":  21,
+                                          "nationality":  "Argentina",
+                                          "position":  "RW",
+                                          "overallRating":  76,
+                                          "potential":  87,
+                                          "marketValue":  45000000,
+                                          "salary":  40000
+                                      },
+                                      {
+                                          "firstName":  "Walid",
+                                          "lastName":  "Cheddira",
+                                          "age":  26,
+                                          "nationality":  "Morocco",
+                                          "position":  "ST",
+                                          "overallRating":  71,
+                                          "potential":  77,
+                                          "marketValue":  20000000,
+                                          "salary":  30000
+                                      }
+                                  ]
+                  },
+                  {
+                      "id":  103,
+                      "name":  "US Lecce",
+                      "shortName":  "Lecce",
+                      "city":  "Lecce",
+                      "stadium":  "Stadio Via del Mare",
+                      "foundedYear":  1908,
+                      "colors":  [
+                                     "Yellow",
+                                     "Red"
+                                 ],
+                      "budgetMillions":  30,
+                      "players":  [
+                                      {
+                                          "firstName":  "Wladimiro",
+                                          "lastName":  "Falcone",
+                                          "age":  29,
+                                          "nationality":  "Italy",
+                                          "position":  "GK",
+                                          "overallRating":  72,
+                                          "potential":  73,
+                                          "marketValue":  12000000,
+                                          "salary":  40000
+                                      },
+                                      {
+                                          "firstName":  "Federico",
+                                          "lastName":  "Brancolini",
+                                          "age":  22,
+                                          "nationality":  "Italy",
+                                          "position":  "GK",
+                                          "overallRating":  66,
+                                          "potential":  74,
+                                          "marketValue":  8000000,
+                                          "salary":  15000
+                                      },
+                                      {
+                                          "firstName":  "Federico",
+                                          "lastName":  "Baschirotto",
+                                          "age":  28,
+                                          "nationality":  "Italy",
+                                          "position":  "CB",
+                                          "overallRating":  73,
+                                          "potential":  75,
+                                          "marketValue":  22000000,
+                                          "salary":  45000
+                                      },
+                                      {
+                                          "firstName":  "Marin",
+                                          "lastName":  "Pongračić",
+                                          "age":  27,
+                                          "nationality":  "Croatia",
+                                          "position":  "CB",
+                                          "overallRating":  73,
+                                          "potential":  75,
+                                          "marketValue":  20000000,
+                                          "salary":  50000
+                                      },
+                                      {
+                                          "firstName":  "Valentin",
+                                          "lastName":  "Gendrey",
+                                          "age":  24,
+                                          "nationality":  "France",
+                                          "position":  "RB",
+                                          "overallRating":  71,
+                                          "potential":  77,
+                                          "marketValue":  20000000,
+                                          "salary":  30000
+                                      },
+                                      {
+                                          "firstName":  "Antonino",
+                                          "lastName":  "Gallo",
+                                          "age":  25,
+                                          "nationality":  "Italy",
+                                          "position":  "LB",
+                                          "overallRating":  71,
+                                          "potential":  76,
+                                          "marketValue":  18000000,
+                                          "salary":  30000
+                                      },
+                                      {
+                                          "firstName":  "Ylber",
+                                          "lastName":  "Ramadani",
+                                          "age":  28,
+                                          "nationality":  "Albania",
+                                          "position":  "CDM",
+                                          "overallRating":  73,
+                                          "potential":  75,
+                                          "marketValue":  22000000,
+                                          "salary":  45000
+                                      },
+                                      {
+                                          "firstName":  "Alexis",
+                                          "lastName":  "Blin",
+                                          "age":  28,
+                                          "nationality":  "France",
+                                          "position":  "CM",
+                                          "overallRating":  71,
+                                          "potential":  72,
+                                          "marketValue":  18000000,
+                                          "salary":  40000
+                                      },
+                                      {
+                                          "firstName":  "Pontus",
+                                          "lastName":  "Almqvist",
+                                          "age":  25,
+                                          "nationality":  "Sweden",
+                                          "position":  "RW",
+                                          "overallRating":  72,
+                                          "potential":  78,
+                                          "marketValue":  25000000,
+                                          "salary":  35000
+                                      },
+                                      {
+                                          "firstName":  "Lameck",
+                                          "lastName":  "Banda",
+                                          "age":  24,
+                                          "nationality":  "Zambia",
+                                          "position":  "LW",
+                                          "overallRating":  70,
+                                          "potential":  77,
+                                          "marketValue":  20000000,
+                                          "salary":  30000
+                                      },
+                                      {
+                                          "firstName":  "Nikola",
+                                          "lastName":  "Krstović",
+                                          "age":  24,
+                                          "nationality":  "Montenegro",
+                                          "position":  "ST",
+                                          "overallRating":  72,
+                                          "potential":  80,
+                                          "marketValue":  28000000,
+                                          "salary":  35000
+                                      },
+                                      {
+                                          "firstName":  "Roberto",
+                                          "lastName":  "Piccoli",
+                                          "age":  23,
+                                          "nationality":  "Italy",
+                                          "position":  "ST",
+                                          "overallRating":  70,
+                                          "potential":  78,
+                                          "marketValue":  20000000,
+                                          "salary":  25000
+                                      }
+                                  ]
+                  },
+                  {
+                      "id":  104,
+                      "name":  "Cagliari Calcio",
+                      "shortName":  "Cagliari",
+                      "city":  "Cagliari",
+                      "stadium":  "Unipol Domus",
+                      "foundedYear":  1920,
+                      "colors":  [
+                                     "Red",
+                                     "Blue"
+                                 ],
+                      "budgetMillions":  35,
+                      "players":  [
+                                      {
+                                          "firstName":  "Simone",
+                                          "lastName":  "Scuffet",
+                                          "age":  28,
+                                          "nationality":  "Italy",
+                                          "position":  "GK",
+                                          "overallRating":  72,
+                                          "potential":  74,
+                                          "marketValue":  12000000,
+                                          "salary":  40000
+                                      },
+                                      {
+                                          "firstName":  "Boris",
+                                          "lastName":  "Radunović",
+                                          "age":  29,
+                                          "nationality":  "Montenegro",
+                                          "position":  "GK",
+                                          "overallRating":  69,
+                                          "potential":  70,
+                                          "marketValue":  6000000,
+                                          "salary":  25000
+                                      },
+                                      {
+                                          "firstName":  "Yerry",
+                                          "lastName":  "Mina",
+                                          "age":  30,
+                                          "nationality":  "Colombia",
+                                          "position":  "CB",
+                                          "overallRating":  77,
+                                          "potential":  77,
+                                          "marketValue":  15000000,
+                                          "salary":  100000
+                                      },
+                                      {
+                                          "firstName":  "Alberto",
+                                          "lastName":  "Dossena",
+                                          "age":  26,
+                                          "nationality":  "Italy",
+                                          "position":  "CB",
+                                          "overallRating":  71,
+                                          "potential":  76,
+                                          "marketValue":  20000000,
+                                          "salary":  35000
+                                      },
+                                      {
+                                          "firstName":  "Paulo",
+                                          "lastName":  "Azzi",
+                                          "age":  23,
+                                          "nationality":  "Brazil",
+                                          "position":  "RB",
+                                          "overallRating":  69,
+                                          "potential":  75,
+                                          "marketValue":  15000000,
+                                          "salary":  25000
+                                      },
+                                      {
+                                          "firstName":  "Tommaso",
+                                          "lastName":  "Augello",
+                                          "age":  30,
+                                          "nationality":  "Italy",
+                                          "position":  "LB",
+                                          "overallRating":  71,
+                                          "potential":  71,
+                                          "marketValue":  12000000,
+                                          "salary":  40000
+                                      },
+                                      {
+                                          "firstName":  "Antoine",
+                                          "lastName":  "Makoumbou",
+                                          "age":  26,
+                                          "nationality":  "Central African Republic",
+                                          "position":  "CDM",
+                                          "overallRating":  71,
+                                          "potential":  76,
+                                          "marketValue":  20000000,
+                                          "salary":  35000
+                                      },
+                                      {
+                                          "firstName":  "Ibrahim",
+                                          "lastName":  "Sulemana",
+                                          "age":  21,
+                                          "nationality":  "Ghana",
+                                          "position":  "CM",
+                                          "overallRating":  69,
+                                          "potential":  78,
+                                          "marketValue":  25000000,
+                                          "salary":  25000
+                                      },
+                                      {
+                                          "firstName":  "Zito",
+                                          "lastName":  "Luvumbo",
+                                          "age":  22,
+                                          "nationality":  "Angola",
+                                          "position":  "RW",
+                                          "overallRating":  71,
+                                          "potential":  80,
+                                          "marketValue":  28000000,
+                                          "salary":  30000
+                                      },
+                                      {
+                                          "firstName":  "Eldor",
+                                          "lastName":  "Shomurodov",
+                                          "age":  29,
+                                          "nationality":  "Uzbekistan",
+                                          "position":  "ST",
+                                          "overallRating":  73,
+                                          "potential":  74,
+                                          "marketValue":  20000000,
+                                          "salary":  60000
+                                      },
+                                      {
+                                          "firstName":  "Leonardo",
+                                          "lastName":  "Pavoletti",
+                                          "age":  35,
+                                          "nationality":  "Italy",
+                                          "position":  "ST",
+                                          "overallRating":  72,
+                                          "potential":  72,
+                                          "marketValue":  5000000,
+                                          "salary":  80000
+                                      }
+                                  ]
+                  },
+                  {
+                      "id":  105,
+                      "name":  "Genoa CFC",
+                      "shortName":  "Genoa",
+                      "city":  "Genoa",
+                      "stadium":  "Luigi Ferraris",
+                      "foundedYear":  1893,
+                      "colors":  [
+                                     "Red",
+                                     "Blue"
+                                 ],
+                      "budgetMillions":  40,
+                      "players":  [
+                                      {
+                                          "firstName":  "Josep",
+                                          "lastName":  "Martínez",
+                                          "age":  25,
+                                          "nationality":  "Venezuela",
+                                          "position":  "GK",
+                                          "overallRating":  74,
+                                          "potential":  80,
+                                          "marketValue":  22000000,
+                                          "salary":  35000
+                                      },
+                                      {
+                                          "firstName":  "Nicola",
+                                          "lastName":  "Leali",
+                                          "age":  31,
+                                          "nationality":  "Italy",
+                                          "position":  "GK",
+                                          "overallRating":  71,
+                                          "potential":  71,
+                                          "marketValue":  8000000,
+                                          "salary":  40000
+                                      },
+                                      {
+                                          "firstName":  "Johan",
+                                          "lastName":  "Vásquez",
+                                          "age":  26,
+                                          "nationality":  "Mexico",
+                                          "position":  "CB",
+                                          "overallRating":  74,
+                                          "potential":  79,
+                                          "marketValue":  28000000,
+                                          "salary":  45000
+                                      },
+                                      {
+                                          "firstName":  "Mattia",
+                                          "lastName":  "Bani",
+                                          "age":  30,
+                                          "nationality":  "Italy",
+                                          "position":  "CB",
+                                          "overallRating":  72,
+                                          "potential":  72,
+                                          "marketValue":  15000000,
+                                          "salary":  45000
+                                      },
+                                      {
+                                          "firstName":  "Stefano",
+                                          "lastName":  "Sabelli",
+                                          "age":  31,
+                                          "nationality":  "Italy",
+                                          "position":  "RB",
+                                          "overallRating":  71,
+                                          "potential":  71,
+                                          "marketValue":  12000000,
+                                          "salary":  40000
+                                      },
+                                      {
+                                          "firstName":  "Aarón",
+                                          "lastName":  "Martín",
+                                          "age":  27,
+                                          "nationality":  "Spain",
+                                          "position":  "LB",
+                                          "overallRating":  73,
+                                          "potential":  76,
+                                          "marketValue":  20000000,
+                                          "salary":  45000
+                                      },
+                                      {
+                                          "firstName":  "Morten",
+                                          "lastName":  "Frendrup",
+                                          "age":  23,
+                                          "nationality":  "Denmark",
+                                          "position":  "CDM",
+                                          "overallRating":  75,
+                                          "potential":  83,
+                                          "marketValue":  35000000,
+                                          "salary":  40000
+                                      },
+                                      {
+                                          "firstName":  "Milan",
+                                          "lastName":  "Badelj",
+                                          "age":  35,
+                                          "nationality":  "Croatia",
+                                          "position":  "CM",
+                                          "overallRating":  74,
+                                          "potential":  74,
+                                          "marketValue":  8000000,
+                                          "salary":  80000
+                                      },
+                                      {
+                                          "firstName":  "Kevin",
+                                          "lastName":  "Strootman",
+                                          "age":  34,
+                                          "nationality":  "Netherlands",
+                                          "position":  "CM",
+                                          "overallRating":  73,
+                                          "potential":  73,
+                                          "marketValue":  6000000,
+                                          "salary":  90000
+                                      },
+                                      {
+                                          "firstName":  "Albert",
+                                          "lastName":  "Guðmundsson",
+                                          "age":  27,
+                                          "nationality":  "Iceland",
+                                          "position":  "CAM",
+                                          "overallRating":  79,
+                                          "potential":  83,
+                                          "marketValue":  45000000,
+                                          "salary":  70000
+                                      },
+                                      {
+                                          "firstName":  "Mateo",
+                                          "lastName":  "Retegui",
+                                          "age":  25,
+                                          "nationality":  "Italy",
+                                          "position":  "ST",
+                                          "overallRating":  75,
+                                          "potential":  82,
+                                          "marketValue":  35000000,
+                                          "salary":  60000
+                                      },
+                                      {
+                                          "firstName":  "Vitinha",
+                                          "lastName":  "Oliveira",
+                                          "age":  24,
+                                          "nationality":  "Portugal",
+                                          "position":  "ST",
+                                          "overallRating":  72,
+                                          "potential":  79,
+                                          "marketValue":  25000000,
+                                          "salary":  40000
+                                      }
+                                  ]
+                  },
+                  {
+                      "id":  106,
+                      "name":  "US Salernitana",
+                      "shortName":  "Salernitana",
+                      "city":  "Salerno",
+                      "stadium":  "Arechi",
+                      "foundedYear":  1919,
+                      "colors":  [
+                                     "Maroon",
+                                     "White"
+                                 ],
+                      "budgetMillions":  32,
+                      "players":  [
+                                      {
+                                          "firstName":  "Guillermo",
+                                          "lastName":  "Ochoa",
+                                          "age":  39,
+                                          "nationality":  "Mexico",
+                                          "position":  "GK",
+                                          "overallRating":  76,
+                                          "potential":  76,
+                                          "marketValue":  3000000,
+                                          "salary":  100000
+                                      },
+                                      {
+                                          "firstName":  "Benoit",
+                                          "lastName":  "Costil",
+                                          "age":  37,
+                                          "nationality":  "France",
+                                          "position":  "GK",
+                                          "overallRating":  72,
+                                          "potential":  72,
+                                          "marketValue":  3000000,
+                                          "salary":  60000
+                                      },
+                                      {
+                                          "firstName":  "Norbert",
+                                          "lastName":  "Gyömbér",
+                                          "age":  32,
+                                          "nationality":  "Slovakia",
+                                          "position":  "CB",
+                                          "overallRating":  72,
+                                          "potential":  72,
+                                          "marketValue":  12000000,
+                                          "salary":  50000
+                                      },
+                                      {
+                                          "firstName":  "Lorenzo",
+                                          "lastName":  "Pirola",
+                                          "age":  22,
+                                          "nationality":  "Italy",
+                                          "position":  "CB",
+                                          "overallRating":  71,
+                                          "potential":  79,
+                                          "marketValue":  25000000,
+                                          "salary":  30000
+                                      },
+                                      {
+                                          "firstName":  "Junior",
+                                          "lastName":  "Sambia",
+                                          "age":  28,
+                                          "nationality":  "France",
+                                          "position":  "RB",
+                                          "overallRating":  70,
+                                          "potential":  71,
+                                          "marketValue":  12000000,
+                                          "salary":  40000
+                                      },
+                                      {
+                                          "firstName":  "Domagoj",
+                                          "lastName":  "Bradarić",
+                                          "age":  25,
+                                          "nationality":  "Croatia",
+                                          "position":  "LB",
+                                          "overallRating":  72,
+                                          "potential":  77,
+                                          "marketValue":  20000000,
+                                          "salary":  40000
+                                      },
+                                      {
+                                          "firstName":  "Giulio",
+                                          "lastName":  "Maggiore",
+                                          "age":  26,
+                                          "nationality":  "Italy",
+                                          "position":  "CM",
+                                          "overallRating":  73,
+                                          "potential":  77,
+                                          "marketValue":  25000000,
+                                          "salary":  50000
+                                      },
+                                      {
+                                          "firstName":  "Lassana",
+                                          "lastName":  "Coulibaly",
+                                          "age":  28,
+                                          "nationality":  "Mali",
+                                          "position":  "CM",
+                                          "overallRating":  72,
+                                          "potential":  73,
+                                          "marketValue":  20000000,
+                                          "salary":  50000
+                                      },
+                                      {
+                                          "firstName":  "Loum",
+                                          "lastName":  "Tchaouna",
+                                          "age":  21,
+                                          "nationality":  "Chad",
+                                          "position":  "RW",
+                                          "overallRating":  69,
+                                          "potential":  78,
+                                          "marketValue":  22000000,
+                                          "salary":  25000
+                                      },
+                                      {
+                                          "firstName":  "Grigoris",
+                                          "lastName":  "Kastanos",
+                                          "age":  26,
+                                          "nationality":  "Cyprus",
+                                          "position":  "CAM",
+                                          "overallRating":  72,
+                                          "potential":  76,
+                                          "marketValue":  22000000,
+                                          "salary":  45000
+                                      },
+                                      {
+                                          "firstName":  "Chukwubuikem",
+                                          "lastName":  "Ikwuemesi",
+                                          "age":  25,
+                                          "nationality":  "Nigeria",
+                                          "position":  "ST",
+                                          "overallRating":  70,
+                                          "potential":  76,
+                                          "marketValue":  20000000,
+                                          "salary":  35000
+                                      }
+                                  ]
+                  }
+              ]
+}

@@ -1,0 +1,70 @@
+{
+	"version": "2.0.0",
+	"tasks": [
+		{
+			"label": "Flutter Run Chrome",
+			"type": "shell",
+			"command": "flutter run -d chrome",
+			"isBackground": true,
+			"problemMatcher": [
+				"$dart-test"
+			]
+		},
+		{
+			"label": "� Run Comprehensive Tests",
+			"type": "shell",
+			"command": ".\\scripts\\run_comprehensive_test.ps1",
+			"isBackground": false,
+			"problemMatcher": [
+				"$dart-test"
+			],
+			"presentation": {
+				"reveal": "always",
+				"panel": "dedicated"
+			},
+			"group": {
+				"kind": "test",
+				"isDefault": true
+			}
+		},
+		{
+			"label": "🧪 Run All Tests with Report",
+			"type": "shell",
+			"command": ".\\scripts\\run_all_tests_with_report.ps1",
+			"isBackground": false,
+			"problemMatcher": [
+				"$dart-test"
+			],
+			"presentation": {
+				"reveal": "always",
+				"panel": "dedicated"
+			}
+		},
+		{
+			"label": "🎮 Run Integration Tests",
+			"type": "shell",
+			"command": ".\\scripts\\run_comprehensive_game_test.ps1",
+			"isBackground": false,
+			"problemMatcher": [
+				"$dart-test"
+			],
+			"presentation": {
+				"reveal": "always",
+				"panel": "dedicated"
+			}
+		},
+		{
+			"label": "👤 Run Player Simulation Test",
+			"type": "shell",
+			"command": ".\\scripts\\run_player_simulation.ps1",
+			"isBackground": false,
+			"problemMatcher": [
+				"$dart-test"
+			],
+			"presentation": {
+				"reveal": "always",
+				"panel": "dedicated"
+			}
+		}
+	]
+}

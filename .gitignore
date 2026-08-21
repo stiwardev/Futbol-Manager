@@ -1,0 +1,85 @@
+# Miscellaneous
+*.class
+*.log
+*.pyc
+*.swp
+.DS_Store
+.atom/
+.build/
+.buildlog/
+.history
+.svn/
+.swiftpm/
+migrate_working_dir/
+
+# IntelliJ related
+*.iml
+*.ipr
+*.iws
+.idea/
+
+# The .vscode folder contains launch configuration and tasks you configure in
+# VS Code which you may wish to be included in version control, so this line
+# is commented out by default.
+#.vscode/
+
+# Flutter/Dart/Pub related
+**/doc/api/
+**/ios/Flutter/.last_build_id
+.dart_tool/
+.flutter-plugins-dependencies
+.pub-cache/
+.pub/
+/build/
+/coverage/
+
+# Local environments
+.venv/
+.env
+.env.*
+
+# Symbolication related
+app.*.symbols
+
+# Obfuscation related
+app.*.map.json
+
+# Android Studio will place build artifacts here
+/android/app/debug
+/android/app/profile
+/android/app/release
+
+# Archivos de salida generados por scripts de desarrollo
+analysis.txt
+analyze_output.txt
+build_errors.txt
+build_log.txt
+dart_analyze.txt
+final_analyze.txt
+run_output.txt
+test_results.json
+test_results.txt
+test_out*.txt
+test_all_out.txt
+test_output.txt
+
+# Archivos temporales de tests
+test_seq_output.txt
+test_run_latest.txt
+test_integration_results.txt
+test/test.db
+test/test.db-*
+
+# Archivos de salida temporales de scripts en raíz
+res*.txt
+results*.txt
+
+# Reportes generados automáticamente
+test/reports/
+test/reports/**
+
+# FIX: artefactos de toolchain Flutter por plataforma (ephemeral = regenerable)
+**/flutter/ephemeral/
+**/Flutter/ephemeral/
+**/.plugin_symlinks/
+*.log

@@ -1,0 +1,2354 @@
+{
+    "league":  {
+                   "name":  "Spanish Segunda División",
+                   "shortName":  "Segunda",
+                   "country":  "Spain",
+                   "level":  2,
+                   "season":  "2025-2026",
+                   "numberOfTeams":  22
+               },
+    "teams":  [
+                  {
+                      "id":  65,
+                      "name":  "RCD Espanyol",
+                      "shortName":  "Espanyol",
+                      "city":  "Barcelona",
+                      "stadium":  "RCDE Stadium",
+                      "foundedYear":  1900,
+                      "colors":  [
+                                     "Blue",
+                                     "White"
+                                 ],
+                      "players":  [
+                                      {
+                                          "firstName":  "Joan",
+                                          "lastName":  "García",
+                                          "age":  23,
+                                          "nationality":  "Spain",
+                                          "position":  "GK",
+                                          "overallRating":  74,
+                                          "potential":  81,
+                                          "marketValue":  20000000,
+                                          "salary":  25000
+                                      },
+                                      {
+                                          "firstName":  "Fernando",
+                                          "lastName":  "Pacheco",
+                                          "age":  32,
+                                          "nationality":  "Spain",
+                                          "position":  "GK",
+                                          "overallRating":  72,
+                                          "potential":  72,
+                                          "marketValue":  6000000,
+                                          "salary":  40000
+                                      },
+                                      {
+                                          "firstName":  "Óscar",
+                                          "lastName":  "Gil",
+                                          "age":  26,
+                                          "nationality":  "Spain",
+                                          "position":  "RB",
+                                          "overallRating":  70,
+                                          "potential":  73,
+                                          "marketValue":  12000000,
+                                          "salary":  25000
+                                      },
+                                      {
+                                          "firstName":  "Leandro",
+                                          "lastName":  "Cabrera",
+                                          "age":  32,
+                                          "nationality":  "Uruguay",
+                                          "position":  "CB",
+                                          "overallRating":  72,
+                                          "potential":  72,
+                                          "marketValue":  8000000,
+                                          "salary":  40000
+                                      },
+                                      {
+                                          "firstName":  "Sergi",
+                                          "lastName":  "Gómez",
+                                          "age":  32,
+                                          "nationality":  "Spain",
+                                          "position":  "CB",
+                                          "overallRating":  73,
+                                          "potential":  73,
+                                          "marketValue":  10000000,
+                                          "salary":  50000
+                                      },
+                                      {
+                                          "firstName":  "Fernando",
+                                          "lastName":  "Calero",
+                                          "age":  31,
+                                          "nationality":  "Spain",
+                                          "position":  "CB",
+                                          "overallRating":  70,
+                                          "potential":  70,
+                                          "marketValue":  8000000,
+                                          "salary":  35000
+                                      },
+                                      {
+                                          "firstName":  "Brian",
+                                          "lastName":  "Oliván",
+                                          "age":  30,
+                                          "nationality":  "Spain",
+                                          "position":  "LB",
+                                          "overallRating":  71,
+                                          "potential":  71,
+                                          "marketValue":  10000000,
+                                          "salary":  40000
+                                      },
+                                      {
+                                          "firstName":  "Keidi",
+                                          "lastName":  "Bare",
+                                          "age":  28,
+                                          "nationality":  "Albania",
+                                          "position":  "CDM",
+                                          "overallRating":  70,
+                                          "potential":  71,
+                                          "marketValue":  12000000,
+                                          "salary":  30000
+                                      },
+                                      {
+                                          "firstName":  "Edu",
+                                          "lastName":  "Expósito",
+                                          "age":  27,
+                                          "nationality":  "Spain",
+                                          "position":  "CM",
+                                          "overallRating":  71,
+                                          "potential":  73,
+                                          "marketValue":  15000000,
+                                          "salary":  35000
+                                      },
+                                      {
+                                          "firstName":  "Javi",
+                                          "lastName":  "Puado",
+                                          "age":  26,
+                                          "nationality":  "Spain",
+                                          "position":  "ST",
+                                          "overallRating":  73,
+                                          "potential":  76,
+                                          "marketValue":  20000000,
+                                          "salary":  45000
+                                      },
+                                      {
+                                          "firstName":  "Martin",
+                                          "lastName":  "Braithwaite",
+                                          "age":  33,
+                                          "nationality":  "Denmark",
+                                          "position":  "ST",
+                                          "overallRating":  74,
+                                          "potential":  74,
+                                          "marketValue":  10000000,
+                                          "salary":  80000
+                                      },
+                                      {
+                                          "firstName":  "Jofre",
+                                          "lastName":  "Carreras",
+                                          "age":  21,
+                                          "nationality":  "Spain",
+                                          "position":  "RW",
+                                          "overallRating":  68,
+                                          "potential":  77,
+                                          "marketValue":  15000000,
+                                          "salary":  15000
+                                      },
+                                      {
+                                          "firstName":  "Pere",
+                                          "lastName":  "Milla",
+                                          "age":  32,
+                                          "nationality":  "Spain",
+                                          "position":  "RW",
+                                          "overallRating":  71,
+                                          "potential":  71,
+                                          "marketValue":  10000000,
+                                          "salary":  45000
+                                      },
+                                      {
+                                          "firstName":  "Álvaro",
+                                          "lastName":  "Aguado",
+                                          "age":  25,
+                                          "nationality":  "Spain",
+                                          "position":  "CM",
+                                          "overallRating":  69,
+                                          "potential":  74,
+                                          "marketValue":  15000000,
+                                          "salary":  20000
+                                      },
+                                      {
+                                          "firstName":  "Nico",
+                                          "lastName":  "Melamed",
+                                          "age":  24,
+                                          "nationality":  "Spain",
+                                          "position":  "CAM",
+                                          "overallRating":  70,
+                                          "potential":  75,
+                                          "marketValue":  18000000,
+                                          "salary":  25000
+                                      }
+                                  ]
+                  },
+                  {
+                      "id":  66,
+                      "name":  "SD Eibar",
+                      "shortName":  "Eibar",
+                      "city":  "Eibar",
+                      "stadium":  "Ipurua",
+                      "foundedYear":  1940,
+                      "colors":  [
+                                     "Blue",
+                                     "Red"
+                                 ],
+                      "budgetMillions":  18,
+                      "players":  [
+                                      {
+                                          "firstName":  "Luca",
+                                          "lastName":  "Zidane",
+                                          "age":  26,
+                                          "nationality":  "France",
+                                          "position":  "GK",
+                                          "overallRating":  70,
+                                          "potential":  74,
+                                          "marketValue":  10000000,
+                                          "salary":  25000
+                                      },
+                                      {
+                                          "firstName":  "Yoel",
+                                          "lastName":  "Rodríguez",
+                                          "age":  31,
+                                          "nationality":  "Spain",
+                                          "position":  "GK",
+                                          "overallRating":  68,
+                                          "potential":  68,
+                                          "marketValue":  3000000,
+                                          "salary":  20000
+                                      },
+                                      {
+                                          "firstName":  "Álvaro",
+                                          "lastName":  "Tejero",
+                                          "age":  31,
+                                          "nationality":  "Spain",
+                                          "position":  "RB",
+                                          "overallRating":  69,
+                                          "potential":  69,
+                                          "marketValue":  8000000,
+                                          "salary":  30000
+                                      },
+                                      {
+                                          "firstName":  "Anaitz",
+                                          "lastName":  "Arbilla",
+                                          "age":  35,
+                                          "nationality":  "Spain",
+                                          "position":  "CB",
+                                          "overallRating":  69,
+                                          "potential":  69,
+                                          "marketValue":  4000000,
+                                          "salary":  35000
+                                      },
+                                      {
+                                          "firstName":  "Juan",
+                                          "lastName":  "Berrocal",
+                                          "age":  26,
+                                          "nationality":  "Spain",
+                                          "position":  "CB",
+                                          "overallRating":  68,
+                                          "potential":  72,
+                                          "marketValue":  12000000,
+                                          "salary":  20000
+                                      },
+                                      {
+                                          "firstName":  "Matheus",
+                                          "lastName":  "Pereira",
+                                          "age":  26,
+                                          "nationality":  "Brazil",
+                                          "position":  "LB",
+                                          "overallRating":  67,
+                                          "potential":  71,
+                                          "marketValue":  10000000,
+                                          "salary":  18000
+                                      },
+                                      {
+                                          "firstName":  "Jon",
+                                          "lastName":  "Bautista",
+                                          "age":  28,
+                                          "nationality":  "Spain",
+                                          "position":  "ST",
+                                          "overallRating":  70,
+                                          "potential":  71,
+                                          "marketValue":  12000000,
+                                          "salary":  35000
+                                      },
+                                      {
+                                          "firstName":  "Stoichkov",
+                                          "lastName":  "Stoichkov",
+                                          "age":  24,
+                                          "nationality":  "Spain",
+                                          "position":  "LW",
+                                          "overallRating":  68,
+                                          "potential":  74,
+                                          "marketValue":  15000000,
+                                          "salary":  20000
+                                      },
+                                      {
+                                          "firstName":  "Peru",
+                                          "lastName":  "Nolaskoain",
+                                          "age":  31,
+                                          "nationality":  "Spain",
+                                          "position":  "CDM",
+                                          "overallRating":  67,
+                                          "potential":  67,
+                                          "marketValue":  8000000,
+                                          "salary":  25000
+                                      },
+                                      {
+                                          "firstName":  "Sergio",
+                                          "lastName":  "Álvarez",
+                                          "age":  33,
+                                          "nationality":  "Spain",
+                                          "position":  "CM",
+                                          "overallRating":  68,
+                                          "potential":  68,
+                                          "marketValue":  6000000,
+                                          "salary":  30000
+                                      },
+                                      {
+                                          "firstName":  "Ager",
+                                          "lastName":  "Aketxe",
+                                          "age":  30,
+                                          "nationality":  "Spain",
+                                          "position":  "CAM",
+                                          "overallRating":  69,
+                                          "potential":  69,
+                                          "marketValue":  10000000,
+                                          "salary":  35000
+                                      },
+                                      {
+                                          "firstName":  "José",
+                                          "lastName":  "Corpas",
+                                          "age":  30,
+                                          "nationality":  "Spain",
+                                          "position":  "RW",
+                                          "overallRating":  68,
+                                          "potential":  68,
+                                          "marketValue":  10000000,
+                                          "salary":  30000
+                                      }
+                                  ]
+                  },
+                  {
+                      "id":  67,
+                      "name":  "Sporting de Gijón",
+                      "shortName":  "Sporting",
+                      "city":  "Gijón",
+                      "stadium":  "El Molinón",
+                      "foundedYear":  1905,
+                      "colors":  [
+                                     "Red",
+                                     "White"
+                                 ],
+                      "budgetMillions":  18,
+                      "players":  [
+                                      {
+                                          "firstName":  "Iván",
+                                          "lastName":  "Cuéllar",
+                                          "age":  40,
+                                          "nationality":  "Spain",
+                                          "position":  "GK",
+                                          "overallRating":  68,
+                                          "potential":  68,
+                                          "marketValue":  1000000,
+                                          "salary":  35000
+                                      },
+                                      {
+                                          "firstName":  "Diego",
+                                          "lastName":  "Mariño",
+                                          "age":  33,
+                                          "nationality":  "Spain",
+                                          "position":  "GK",
+                                          "overallRating":  67,
+                                          "potential":  67,
+                                          "marketValue":  3000000,
+                                          "salary":  20000
+                                      },
+                                      {
+                                          "firstName":  "Cote",
+                                          "lastName":  "de la Rosa",
+                                          "age":  35,
+                                          "nationality":  "Spain",
+                                          "position":  "LB",
+                                          "overallRating":  68,
+                                          "potential":  68,
+                                          "marketValue":  4000000,
+                                          "salary":  35000
+                                      },
+                                      {
+                                          "firstName":  "Pablo",
+                                          "lastName":  "Insua",
+                                          "age":  30,
+                                          "nationality":  "Spain",
+                                          "position":  "CB",
+                                          "overallRating":  69,
+                                          "potential":  69,
+                                          "marketValue":  8000000,
+                                          "salary":  30000
+                                      },
+                                      {
+                                          "firstName":  "Carlos",
+                                          "lastName":  "Izquierdoz",
+                                          "age":  35,
+                                          "nationality":  "Argentina",
+                                          "position":  "CB",
+                                          "overallRating":  70,
+                                          "potential":  70,
+                                          "marketValue":  5000000,
+                                          "salary":  40000
+                                      },
+                                      {
+                                          "firstName":  "Guille",
+                                          "lastName":  "Rosas",
+                                          "age":  24,
+                                          "nationality":  "Spain",
+                                          "position":  "RB",
+                                          "overallRating":  67,
+                                          "potential":  73,
+                                          "marketValue":  12000000,
+                                          "salary":  15000
+                                      },
+                                      {
+                                          "firstName":  "Nacho",
+                                          "lastName":  "Méndez",
+                                          "age":  31,
+                                          "nationality":  "Spain",
+                                          "position":  "CM",
+                                          "overallRating":  68,
+                                          "potential":  68,
+                                          "marketValue":  8000000,
+                                          "salary":  30000
+                                      },
+                                      {
+                                          "firstName":  "Pedro",
+                                          "lastName":  "Díaz",
+                                          "age":  30,
+                                          "nationality":  "Spain",
+                                          "position":  "CDM",
+                                          "overallRating":  69,
+                                          "potential":  69,
+                                          "marketValue":  10000000,
+                                          "salary":  35000
+                                      },
+                                      {
+                                          "firstName":  "Gaspar",
+                                          "lastName":  "Campos",
+                                          "age":  23,
+                                          "nationality":  "Spain",
+                                          "position":  "LW",
+                                          "overallRating":  68,
+                                          "potential":  75,
+                                          "marketValue":  18000000,
+                                          "salary":  20000
+                                      },
+                                      {
+                                          "firstName":  "Juan",
+                                          "lastName":  "Otero",
+                                          "age":  30,
+                                          "nationality":  "Colombia",
+                                          "position":  "ST",
+                                          "overallRating":  70,
+                                          "potential":  70,
+                                          "marketValue":  12000000,
+                                          "salary":  40000
+                                      },
+                                      {
+                                          "firstName":  "Jonathan",
+                                          "lastName":  "Dubasin",
+                                          "age":  22,
+                                          "nationality":  "Spain",
+                                          "position":  "ST",
+                                          "overallRating":  67,
+                                          "potential":  74,
+                                          "marketValue":  15000000,
+                                          "salary":  15000
+                                      }
+                                  ]
+                  },
+                  {
+                      "id":  68,
+                      "name":  "Real Zaragoza",
+                      "shortName":  "Zaragoza",
+                      "city":  "Zaragoza",
+                      "stadium":  "La Romareda",
+                      "foundedYear":  1932,
+                      "colors":  [
+                                     "Blue",
+                                     "White"
+                                 ],
+                      "budgetMillions":  20,
+                      "players":  [
+                                      {
+                                          "firstName":  "Cristian",
+                                          "lastName":  "Álvarez",
+                                          "age":  38,
+                                          "nationality":  "Argentina",
+                                          "position":  "GK",
+                                          "overallRating":  68,
+                                          "potential":  68,
+                                          "marketValue":  2000000,
+                                          "salary":  35000
+                                      },
+                                      {
+                                          "firstName":  "Edgar",
+                                          "lastName":  "Badia",
+                                          "age":  32,
+                                          "nationality":  "Spain",
+                                          "position":  "GK",
+                                          "overallRating":  69,
+                                          "potential":  69,
+                                          "marketValue":  5000000,
+                                          "salary":  25000
+                                      },
+                                      {
+                                          "firstName":  "Alejandro",
+                                          "lastName":  "Francés",
+                                          "age":  27,
+                                          "nationality":  "Spain",
+                                          "position":  "RB",
+                                          "overallRating":  68,
+                                          "potential":  70,
+                                          "marketValue":  10000000,
+                                          "salary":  20000
+                                      },
+                                      {
+                                          "firstName":  "Jair",
+                                          "lastName":  "Amador",
+                                          "age":  35,
+                                          "nationality":  "Spain",
+                                          "position":  "CB",
+                                          "overallRating":  68,
+                                          "potential":  68,
+                                          "marketValue":  4000000,
+                                          "salary":  30000
+                                      },
+                                      {
+                                          "firstName":  "Lluís",
+                                          "lastName":  "López",
+                                          "age":  33,
+                                          "nationality":  "Spain",
+                                          "position":  "CB",
+                                          "overallRating":  69,
+                                          "potential":  69,
+                                          "marketValue":  6000000,
+                                          "salary":  35000
+                                      },
+                                      {
+                                          "firstName":  "Quentin",
+                                          "lastName":  "Lecoeuche",
+                                          "age":  26,
+                                          "nationality":  "France",
+                                          "position":  "LB",
+                                          "overallRating":  67,
+                                          "potential":  71,
+                                          "marketValue":  10000000,
+                                          "salary":  18000
+                                      },
+                                      {
+                                          "firstName":  "Francho",
+                                          "lastName":  "Serrano",
+                                          "age":  23,
+                                          "nationality":  "Spain",
+                                          "position":  "CM",
+                                          "overallRating":  68,
+                                          "potential":  74,
+                                          "marketValue":  18000000,
+                                          "salary":  20000
+                                      },
+                                      {
+                                          "firstName":  "Marc",
+                                          "lastName":  "Aguado",
+                                          "age":  24,
+                                          "nationality":  "Spain",
+                                          "position":  "CDM",
+                                          "overallRating":  67,
+                                          "potential":  72,
+                                          "marketValue":  15000000,
+                                          "salary":  18000
+                                      },
+                                      {
+                                          "firstName":  "Maikel",
+                                          "lastName":  "Mesa",
+                                          "age":  35,
+                                          "nationality":  "Spain",
+                                          "position":  "CAM",
+                                          "overallRating":  69,
+                                          "potential":  69,
+                                          "marketValue":  6000000,
+                                          "salary":  40000
+                                      },
+                                      {
+                                          "firstName":  "Iván",
+                                          "lastName":  "Azón",
+                                          "age":  22,
+                                          "nationality":  "Spain",
+                                          "position":  "ST",
+                                          "overallRating":  69,
+                                          "potential":  76,
+                                          "marketValue":  20000000,
+                                          "salary":  25000
+                                      },
+                                      {
+                                          "firstName":  "Sergio",
+                                          "lastName":  "Bermejo",
+                                          "age":  25,
+                                          "nationality":  "Spain",
+                                          "position":  "RW",
+                                          "overallRating":  68,
+                                          "potential":  73,
+                                          "marketValue":  15000000,
+                                          "salary":  20000
+                                      }
+                                  ]
+                  },
+                  {
+                      "id":  69,
+                      "name":  "Levante UD",
+                      "shortName":  "Levante",
+                      "city":  "Valencia",
+                      "stadium":  "Ciutat de València",
+                      "foundedYear":  1909,
+                      "colors":  [
+                                     "Blue",
+                                     "Red"
+                                 ],
+                      "budgetMillions":  22,
+                      "players":  [
+                                      {
+                                          "firstName":  "Andrés",
+                                          "lastName":  "Fernández",
+                                          "age":  37,
+                                          "nationality":  "Spain",
+                                          "position":  "GK",
+                                          "overallRating":  69,
+                                          "potential":  69,
+                                          "marketValue":  3000000,
+                                          "salary":  40000
+                                      },
+                                      {
+                                          "firstName":  "Joan",
+                                          "lastName":  "Femenías",
+                                          "age":  29,
+                                          "nationality":  "Spain",
+                                          "position":  "GK",
+                                          "overallRating":  66,
+                                          "potential":  67,
+                                          "marketValue":  4000000,
+                                          "salary":  15000
+                                      },
+                                      {
+                                          "firstName":  "Adrián",
+                                          "lastName":  "de la Fuente",
+                                          "age":  29,
+                                          "nationality":  "Spain",
+                                          "position":  "RB",
+                                          "overallRating":  67,
+                                          "potential":  68,
+                                          "marketValue":  8000000,
+                                          "salary":  25000
+                                      },
+                                      {
+                                          "firstName":  "Sergio",
+                                          "lastName":  "Postigo",
+                                          "age":  34,
+                                          "nationality":  "Spain",
+                                          "position":  "CB",
+                                          "overallRating":  69,
+                                          "potential":  69,
+                                          "marketValue":  6000000,
+                                          "salary":  40000
+                                      },
+                                      {
+                                          "firstName":  "Róber",
+                                          "lastName":  "Pier",
+                                          "age":  34,
+                                          "nationality":  "Spain",
+                                          "position":  "CB",
+                                          "overallRating":  68,
+                                          "potential":  68,
+                                          "marketValue":  5000000,
+                                          "salary":  35000
+                                      },
+                                      {
+                                          "firstName":  "Carlos",
+                                          "lastName":  "Álvarez",
+                                          "age":  26,
+                                          "nationality":  "Spain",
+                                          "position":  "LB",
+                                          "overallRating":  66,
+                                          "potential":  70,
+                                          "marketValue":  10000000,
+                                          "salary":  18000
+                                      },
+                                      {
+                                          "firstName":  "Vicente",
+                                          "lastName":  "Iborra",
+                                          "age":  36,
+                                          "nationality":  "Spain",
+                                          "position":  "CDM",
+                                          "overallRating":  69,
+                                          "potential":  69,
+                                          "marketValue":  4000000,
+                                          "salary":  60000
+                                      },
+                                      {
+                                          "firstName":  "Oriol",
+                                          "lastName":  "Rey",
+                                          "age":  25,
+                                          "nationality":  "Spain",
+                                          "position":  "CM",
+                                          "overallRating":  67,
+                                          "potential":  72,
+                                          "marketValue":  15000000,
+                                          "salary":  20000
+                                      },
+                                      {
+                                          "firstName":  "Pablo",
+                                          "lastName":  "Martínez",
+                                          "age":  28,
+                                          "nationality":  "Spain",
+                                          "position":  "CM",
+                                          "overallRating":  68,
+                                          "potential":  69,
+                                          "marketValue":  12000000,
+                                          "salary":  25000
+                                      },
+                                      {
+                                          "firstName":  "Roger",
+                                          "lastName":  "Brugué",
+                                          "age":  26,
+                                          "nationality":  "Spain",
+                                          "position":  "ST",
+                                          "overallRating":  68,
+                                          "potential":  72,
+                                          "marketValue":  15000000,
+                                          "salary":  25000
+                                      },
+                                      {
+                                          "firstName":  "Mohamed",
+                                          "lastName":  "Bouldini",
+                                          "age":  24,
+                                          "nationality":  "Morocco",
+                                          "position":  "ST",
+                                          "overallRating":  67,
+                                          "potential":  74,
+                                          "marketValue":  18000000,
+                                          "salary":  20000
+                                      }
+                                  ]
+                  },
+                  {
+                      "id":  70,
+                      "name":  "Real Oviedo",
+                      "shortName":  "Oviedo",
+                      "city":  "Oviedo",
+                      "stadium":  "Carlos Tartiere",
+                      "foundedYear":  1926,
+                      "colors":  [
+                                     "Blue",
+                                     "White"
+                                 ],
+                      "budgetMillions":  16,
+                      "players":  [
+                                      {
+                                          "firstName":  "Leo",
+                                          "lastName":  "Román",
+                                          "age":  33,
+                                          "nationality":  "Spain",
+                                          "position":  "GK",
+                                          "overallRating":  68,
+                                          "potential":  68,
+                                          "marketValue":  5000000,
+                                          "salary":  30000
+                                      },
+                                      {
+                                          "firstName":  "Lucas",
+                                          "lastName":  "Ahijado",
+                                          "age":  26,
+                                          "nationality":  "Spain",
+                                          "position":  "RB",
+                                          "overallRating":  66,
+                                          "potential":  70,
+                                          "marketValue":  10000000,
+                                          "salary":  18000
+                                      },
+                                      {
+                                          "firstName":  "Dani",
+                                          "lastName":  "Calvo",
+                                          "age":  32,
+                                          "nationality":  "Spain",
+                                          "position":  "CB",
+                                          "overallRating":  68,
+                                          "potential":  68,
+                                          "marketValue":  8000000,
+                                          "salary":  35000
+                                      },
+                                      {
+                                          "firstName":  "David",
+                                          "lastName":  "Costas",
+                                          "age":  31,
+                                          "nationality":  "Spain",
+                                          "position":  "CB",
+                                          "overallRating":  67,
+                                          "potential":  67,
+                                          "marketValue":  8000000,
+                                          "salary":  30000
+                                      },
+                                      {
+                                          "firstName":  "Abel",
+                                          "lastName":  "Bretones",
+                                          "age":  23,
+                                          "nationality":  "Spain",
+                                          "position":  "LB",
+                                          "overallRating":  66,
+                                          "potential":  73,
+                                          "marketValue":  15000000,
+                                          "salary":  15000
+                                      },
+                                      {
+                                          "firstName":  "Luismi",
+                                          "lastName":  "Sánchez",
+                                          "age":  33,
+                                          "nationality":  "Spain",
+                                          "position":  "CDM",
+                                          "overallRating":  67,
+                                          "potential":  67,
+                                          "marketValue":  8000000,
+                                          "salary":  35000
+                                      },
+                                      {
+                                          "firstName":  "Sebas",
+                                          "lastName":  "Moyano",
+                                          "age":  28,
+                                          "nationality":  "Spain",
+                                          "position":  "CM",
+                                          "overallRating":  67,
+                                          "potential":  68,
+                                          "marketValue":  10000000,
+                                          "salary":  25000
+                                      },
+                                      {
+                                          "firstName":  "Jaime",
+                                          "lastName":  "Seoane",
+                                          "age":  27,
+                                          "nationality":  "Spain",
+                                          "position":  "CAM",
+                                          "overallRating":  68,
+                                          "potential":  70,
+                                          "marketValue":  15000000,
+                                          "salary":  30000
+                                      },
+                                      {
+                                          "firstName":  "Borja",
+                                          "lastName":  "Bastón",
+                                          "age":  32,
+                                          "nationality":  "Spain",
+                                          "position":  "ST",
+                                          "overallRating":  69,
+                                          "potential":  69,
+                                          "marketValue":  10000000,
+                                          "salary":  50000
+                                      },
+                                      {
+                                          "firstName":  "Alemão",
+                                          "lastName":  "Santos",
+                                          "age":  28,
+                                          "nationality":  "Portugal",
+                                          "position":  "ST",
+                                          "overallRating":  68,
+                                          "potential":  68,
+                                          "marketValue":  12000000,
+                                          "salary":  30000
+                                      }
+                                  ]
+                  },
+                  {
+                      "id":  71,
+                      "name":  "Racing de Santander",
+                      "shortName":  "Racing",
+                      "city":  "Santander",
+                      "stadium":  "El Sardinero",
+                      "foundedYear":  1913,
+                      "colors":  [
+                                     "Green",
+                                     "White"
+                                 ],
+                      "budgetMillions":  15,
+                      "players":  [
+                                      {
+                                          "firstName":  "Jokin",
+                                          "lastName":  "Ezkieta",
+                                          "age":  24,
+                                          "nationality":  "Spain",
+                                          "position":  "GK",
+                                          "overallRating":  66,
+                                          "potential":  72,
+                                          "marketValue":  10000000,
+                                          "salary":  15000
+                                      },
+                                      {
+                                          "firstName":  "Miquel",
+                                          "lastName":  "Parera",
+                                          "age":  30,
+                                          "nationality":  "Spain",
+                                          "position":  "GK",
+                                          "overallRating":  66,
+                                          "potential":  66,
+                                          "marketValue":  4000000,
+                                          "salary":  20000
+                                      },
+                                      {
+                                          "firstName":  "Manu",
+                                          "lastName":  "Hernando",
+                                          "age":  22,
+                                          "nationality":  "Spain",
+                                          "position":  "CB",
+                                          "overallRating":  67,
+                                          "potential":  74,
+                                          "marketValue":  18000000,
+                                          "salary":  18000
+                                      },
+                                      {
+                                          "firstName":  "Germán",
+                                          "lastName":  "Sánchez",
+                                          "age":  37,
+                                          "nationality":  "Spain",
+                                          "position":  "CB",
+                                          "overallRating":  68,
+                                          "potential":  68,
+                                          "marketValue":  3000000,
+                                          "salary":  40000
+                                      },
+                                      {
+                                          "firstName":  "Saul",
+                                          "lastName":  "García",
+                                          "age":  35,
+                                          "nationality":  "Spain",
+                                          "position":  "LB",
+                                          "overallRating":  67,
+                                          "potential":  67,
+                                          "marketValue":  4000000,
+                                          "salary":  35000
+                                      },
+                                      {
+                                          "firstName":  "Mario",
+                                          "lastName":  "García",
+                                          "age":  24,
+                                          "nationality":  "Spain",
+                                          "position":  "RB",
+                                          "overallRating":  65,
+                                          "potential":  71,
+                                          "marketValue":  12000000,
+                                          "salary":  15000
+                                      },
+                                      {
+                                          "firstName":  "Iñigo",
+                                          "lastName":  "Vicente",
+                                          "age":  29,
+                                          "nationality":  "Spain",
+                                          "position":  "LW",
+                                          "overallRating":  68,
+                                          "potential":  68,
+                                          "marketValue":  15000000,
+                                          "salary":  30000
+                                      },
+                                      {
+                                          "firstName":  "Arvin",
+                                          "lastName":  "Appiah",
+                                          "age":  22,
+                                          "nationality":  "England",
+                                          "position":  "RW",
+                                          "overallRating":  66,
+                                          "potential":  73,
+                                          "marketValue":  15000000,
+                                          "salary":  18000
+                                      },
+                                      {
+                                          "firstName":  "Ekain",
+                                          "lastName":  "Zubimendi",
+                                          "age":  25,
+                                          "nationality":  "Spain",
+                                          "position":  "ST",
+                                          "overallRating":  68,
+                                          "potential":  72,
+                                          "marketValue":  18000000,
+                                          "salary":  25000
+                                      },
+                                      {
+                                          "firstName":  "Juan Carlos",
+                                          "lastName":  "Arana",
+                                          "age":  24,
+                                          "nationality":  "Spain",
+                                          "position":  "LW",
+                                          "overallRating":  66,
+                                          "potential":  72,
+                                          "marketValue":  15000000,
+                                          "salary":  18000
+                                      }
+                                  ]
+                  },
+                  {
+                      "id":  72,
+                      "name":  "CD Tenerife",
+                      "shortName":  "Tenerife",
+                      "city":  "Santa Cruz de Tenerife",
+                      "stadium":  "Heliodoro Rodríguez López",
+                      "foundedYear":  1922,
+                      "colors":  [
+                                     "Blue",
+                                     "White"
+                                 ],
+                      "budgetMillions":  15,
+                      "players":  [
+                                      {
+                                          "firstName":  "Juan",
+                                          "lastName":  "Soriano",
+                                          "age":  32,
+                                          "nationality":  "Spain",
+                                          "position":  "GK",
+                                          "overallRating":  68,
+                                          "potential":  68,
+                                          "marketValue":  6000000,
+                                          "salary":  30000
+                                      },
+                                      {
+                                          "firstName":  "Salvi",
+                                          "lastName":  "Carrillo",
+                                          "age":  29,
+                                          "nationality":  "Spain",
+                                          "position":  "GK",
+                                          "overallRating":  64,
+                                          "potential":  64,
+                                          "marketValue":  2000000,
+                                          "salary":  15000
+                                      },
+                                      {
+                                          "firstName":  "José",
+                                          "lastName":  "León",
+                                          "age":  31,
+                                          "nationality":  "Spain",
+                                          "position":  "CB",
+                                          "overallRating":  68,
+                                          "potential":  68,
+                                          "marketValue":  10000000,
+                                          "salary":  30000
+                                      },
+                                      {
+                                          "firstName":  "Loïc",
+                                          "lastName":  "Williams",
+                                          "age":  29,
+                                          "nationality":  "Belgium",
+                                          "position":  "CB",
+                                          "overallRating":  67,
+                                          "potential":  67,
+                                          "marketValue":  10000000,
+                                          "salary":  25000
+                                      },
+                                      {
+                                          "firstName":  "Sergio",
+                                          "lastName":  "González",
+                                          "age":  38,
+                                          "nationality":  "Spain",
+                                          "position":  "CB",
+                                          "overallRating":  67,
+                                          "potential":  67,
+                                          "marketValue":  3000000,
+                                          "salary":  40000
+                                      },
+                                      {
+                                          "firstName":  "Álex",
+                                          "lastName":  "Muñoz",
+                                          "age":  30,
+                                          "nationality":  "Spain",
+                                          "position":  "LB",
+                                          "overallRating":  67,
+                                          "potential":  67,
+                                          "marketValue":  10000000,
+                                          "salary":  25000
+                                      },
+                                      {
+                                          "firstName":  "Aitor",
+                                          "lastName":  "Sanz",
+                                          "age":  38,
+                                          "nationality":  "Spain",
+                                          "position":  "CDM",
+                                          "overallRating":  67,
+                                          "potential":  67,
+                                          "marketValue":  3000000,
+                                          "salary":  40000
+                                      },
+                                      {
+                                          "firstName":  "Álex",
+                                          "lastName":  "Corredera",
+                                          "age":  29,
+                                          "nationality":  "Spain",
+                                          "position":  "CM",
+                                          "overallRating":  67,
+                                          "potential":  67,
+                                          "marketValue":  12000000,
+                                          "salary":  30000
+                                      },
+                                      {
+                                          "firstName":  "Elady",
+                                          "lastName":  "Zorrilla",
+                                          "age":  31,
+                                          "nationality":  "Spain",
+                                          "position":  "ST",
+                                          "overallRating":  68,
+                                          "potential":  68,
+                                          "marketValue":  15000000,
+                                          "salary":  35000
+                                      },
+                                      {
+                                          "firstName":  "Enric",
+                                          "lastName":  "Gallego",
+                                          "age":  37,
+                                          "nationality":  "Spain",
+                                          "position":  "ST",
+                                          "overallRating":  67,
+                                          "potential":  67,
+                                          "marketValue":  5000000,
+                                          "salary":  45000
+                                      }
+                                  ]
+                  },
+                  {
+                      "id":  73,
+                      "name":  "Elche CF",
+                      "shortName":  "Elche",
+                      "city":  "Elche",
+                      "stadium":  "Martínez Valero",
+                      "foundedYear":  1923,
+                      "colors":  [
+                                     "Green",
+                                     "White"
+                                 ],
+                      "budgetMillions":  20,
+                      "players":  [
+                                      {
+                                          "firstName":  "Edgar",
+                                          "lastName":  "Badía",
+                                          "age":  32,
+                                          "nationality":  "Spain",
+                                          "position":  "GK",
+                                          "overallRating":  69,
+                                          "potential":  69,
+                                          "marketValue":  8000000,
+                                          "salary":  30000
+                                      },
+                                      {
+                                          "firstName":  "Axel",
+                                          "lastName":  "Werner",
+                                          "age":  28,
+                                          "nationality":  "Argentina",
+                                          "position":  "GK",
+                                          "overallRating":  66,
+                                          "potential":  67,
+                                          "marketValue":  5000000,
+                                          "salary":  18000
+                                      },
+                                      {
+                                          "firstName":  "Carlos",
+                                          "lastName":  "Clerc",
+                                          "age":  32,
+                                          "nationality":  "Spain",
+                                          "position":  "LB",
+                                          "overallRating":  68,
+                                          "potential":  68,
+                                          "marketValue":  10000000,
+                                          "salary":  35000
+                                      },
+                                      {
+                                          "firstName":  "Diego",
+                                          "lastName":  "González",
+                                          "age":  30,
+                                          "nationality":  "Spain",
+                                          "position":  "CB",
+                                          "overallRating":  68,
+                                          "potential":  68,
+                                          "marketValue":  12000000,
+                                          "salary":  40000
+                                      },
+                                      {
+                                          "firstName":  "John",
+                                          "lastName":  "Donald",
+                                          "age":  27,
+                                          "nationality":  "Colombia",
+                                          "position":  "CB",
+                                          "overallRating":  67,
+                                          "potential":  69,
+                                          "marketValue":  12000000,
+                                          "salary":  25000
+                                      },
+                                      {
+                                          "firstName":  "Aleix",
+                                          "lastName":  "Febas",
+                                          "age":  28,
+                                          "nationality":  "Spain",
+                                          "position":  "CM",
+                                          "overallRating":  67,
+                                          "potential":  68,
+                                          "marketValue":  12000000,
+                                          "salary":  30000
+                                      },
+                                      {
+                                          "firstName":  "Tete",
+                                          "lastName":  "Morente",
+                                          "age":  27,
+                                          "nationality":  "Spain",
+                                          "position":  "RW",
+                                          "overallRating":  68,
+                                          "potential":  69,
+                                          "marketValue":  15000000,
+                                          "salary":  30000
+                                      },
+                                      {
+                                          "firstName":  "Fidel",
+                                          "lastName":  "Chaves",
+                                          "age":  35,
+                                          "nationality":  "Spain",
+                                          "position":  "LW",
+                                          "overallRating":  68,
+                                          "potential":  68,
+                                          "marketValue":  8000000,
+                                          "salary":  50000
+                                      },
+                                      {
+                                          "firstName":  "Nicolás",
+                                          "lastName":  "Fernández",
+                                          "age":  26,
+                                          "nationality":  "Argentina",
+                                          "position":  "CAM",
+                                          "overallRating":  67,
+                                          "potential":  71,
+                                          "marketValue":  18000000,
+                                          "salary":  25000
+                                      },
+                                      {
+                                          "firstName":  "Mourad",
+                                          "lastName":  "El Ghezouani",
+                                          "age":  23,
+                                          "nationality":  "Morocco",
+                                          "position":  "ST",
+                                          "overallRating":  66,
+                                          "potential":  73,
+                                          "marketValue":  18000000,
+                                          "salary":  20000
+                                      }
+                                  ]
+                  },
+                  {
+                      "id":  74,
+                      "name":  "Burgos CF",
+                      "shortName":  "Burgos",
+                      "city":  "Burgos",
+                      "stadium":  "El Plantío",
+                      "foundedYear":  1994,
+                      "colors":  [
+                                     "White",
+                                     "Black"
+                                 ],
+                      "budgetMillions":  10,
+                      "players":  [
+                                      {
+                                          "firstName":  "Caro",
+                                          "lastName":  "Martínez",
+                                          "age":  27,
+                                          "nationality":  "Spain",
+                                          "position":  "GK",
+                                          "overallRating":  65,
+                                          "potential":  68,
+                                          "marketValue":  6000000,
+                                          "salary":  15000
+                                      },
+                                      {
+                                          "firstName":  "Loïc",
+                                          "lastName":  "García",
+                                          "age":  26,
+                                          "nationality":  "France",
+                                          "position":  "GK",
+                                          "overallRating":  63,
+                                          "potential":  66,
+                                          "marketValue":  3000000,
+                                          "salary":  10000
+                                      },
+                                      {
+                                          "firstName":  "Aitor",
+                                          "lastName":  "Córdoba",
+                                          "age":  31,
+                                          "nationality":  "Spain",
+                                          "position":  "CB",
+                                          "overallRating":  67,
+                                          "potential":  67,
+                                          "marketValue":  10000000,
+                                          "salary":  30000
+                                      },
+                                      {
+                                          "firstName":  "Miguel",
+                                          "lastName":  "Atienza",
+                                          "age":  33,
+                                          "nationality":  "Spain",
+                                          "position":  "CDM",
+                                          "overallRating":  66,
+                                          "potential":  66,
+                                          "marketValue":  8000000,
+                                          "salary":  35000
+                                      },
+                                      {
+                                          "firstName":  "Álex",
+                                          "lastName":  "Sanchetí",
+                                          "age":  30,
+                                          "nationality":  "Spain",
+                                          "position":  "LB",
+                                          "overallRating":  65,
+                                          "potential":  65,
+                                          "marketValue":  8000000,
+                                          "salary":  25000
+                                      },
+                                      {
+                                          "firstName":  "Curro",
+                                          "lastName":  "Sánchez",
+                                          "age":  25,
+                                          "nationality":  "Spain",
+                                          "position":  "CAM",
+                                          "overallRating":  67,
+                                          "potential":  72,
+                                          "marketValue":  20000000,
+                                          "salary":  25000
+                                      },
+                                      {
+                                          "firstName":  "Borja",
+                                          "lastName":  "González",
+                                          "age":  25,
+                                          "nationality":  "Spain",
+                                          "position":  "LW",
+                                          "overallRating":  66,
+                                          "potential":  71,
+                                          "marketValue":  18000000,
+                                          "salary":  20000
+                                      },
+                                      {
+                                          "firstName":  "Fer",
+                                          "lastName":  "Niño",
+                                          "age":  25,
+                                          "nationality":  "Spain",
+                                          "position":  "ST",
+                                          "overallRating":  67,
+                                          "potential":  71,
+                                          "marketValue":  18000000,
+                                          "salary":  25000
+                                      }
+                                  ]
+                  },
+                  {
+                      "id":  75,
+                      "name":  "Albacete Balompié",
+                      "shortName":  "Albacete",
+                      "city":  "Albacete",
+                      "stadium":  "Carlos Belmonte",
+                      "foundedYear":  1940,
+                      "colors":  [
+                                     "White",
+                                     "Green"
+                                 ],
+                      "budgetMillions":  12,
+                      "players":  [
+                                      {
+                                          "firstName":  "Tomeu",
+                                          "lastName":  "Nadal",
+                                          "age":  33,
+                                          "nationality":  "Spain",
+                                          "position":  "GK",
+                                          "overallRating":  66,
+                                          "potential":  66,
+                                          "marketValue":  5000000,
+                                          "salary":  25000
+                                      },
+                                      {
+                                          "firstName":  "Bernabé",
+                                          "lastName":  "Barragán",
+                                          "age":  28,
+                                          "nationality":  "Spain",
+                                          "position":  "GK",
+                                          "overallRating":  64,
+                                          "potential":  65,
+                                          "marketValue":  3000000,
+                                          "salary":  12000
+                                      },
+                                      {
+                                          "firstName":  "Cristian",
+                                          "lastName":  "Glauder",
+                                          "age":  29,
+                                          "nationality":  "Spain",
+                                          "position":  "CB",
+                                          "overallRating":  66,
+                                          "potential":  66,
+                                          "marketValue":  10000000,
+                                          "salary":  25000
+                                      },
+                                      {
+                                          "firstName":  "Riki",
+                                          "lastName":  "Rodríguez",
+                                          "age":  31,
+                                          "nationality":  "Spain",
+                                          "position":  "CDM",
+                                          "overallRating":  66,
+                                          "potential":  66,
+                                          "marketValue":  10000000,
+                                          "salary":  30000
+                                      },
+                                      {
+                                          "firstName":  "Álvaro",
+                                          "lastName":  "Rodríguez",
+                                          "age":  28,
+                                          "nationality":  "Spain",
+                                          "position":  "CM",
+                                          "overallRating":  65,
+                                          "potential":  66,
+                                          "marketValue":  10000000,
+                                          "salary":  25000
+                                      },
+                                      {
+                                          "firstName":  "Manu",
+                                          "lastName":  "Fuster",
+                                          "age":  27,
+                                          "nationality":  "Spain",
+                                          "position":  "CAM",
+                                          "overallRating":  66,
+                                          "potential":  68,
+                                          "marketValue":  15000000,
+                                          "salary":  25000
+                                      },
+                                      {
+                                          "firstName":  "Juanma",
+                                          "lastName":  "García",
+                                          "age":  26,
+                                          "nationality":  "Spain",
+                                          "position":  "ST",
+                                          "overallRating":  65,
+                                          "potential":  69,
+                                          "marketValue":  15000000,
+                                          "salary":  20000
+                                      }
+                                  ]
+                  },
+                  {
+                      "id":  76,
+                      "name":  "Villarreal CF B",
+                      "shortName":  "Villarreal B",
+                      "city":  "Villarreal",
+                      "stadium":  "Ciudad Deportiva",
+                      "foundedYear":  1999,
+                      "colors":  [
+                                     "Yellow",
+                                     "Blue"
+                                 ],
+                      "budgetMillions":  12,
+                      "players":  [
+                                      {
+                                          "firstName":  "Iker",
+                                          "lastName":  "Álvarez",
+                                          "age":  23,
+                                          "nationality":  "Spain",
+                                          "position":  "GK",
+                                          "overallRating":  68,
+                                          "potential":  75,
+                                          "marketValue":  15000000,
+                                          "salary":  15000
+                                      },
+                                      {
+                                          "firstName":  "Pau",
+                                          "lastName":  "Navarro",
+                                          "age":  21,
+                                          "nationality":  "Spain",
+                                          "position":  "RB",
+                                          "overallRating":  66,
+                                          "potential":  74,
+                                          "marketValue":  18000000,
+                                          "salary":  15000
+                                      },
+                                      {
+                                          "firstName":  "Carlo",
+                                          "lastName":  "García",
+                                          "age":  22,
+                                          "nationality":  "Spain",
+                                          "position":  "CM",
+                                          "overallRating":  66,
+                                          "potential":  74,
+                                          "marketValue":  18000000,
+                                          "salary":  15000
+                                      },
+                                      {
+                                          "firstName":  "Diego",
+                                          "lastName":  "Collado",
+                                          "age":  25,
+                                          "nationality":  "Spain",
+                                          "position":  "RW",
+                                          "overallRating":  68,
+                                          "potential":  73,
+                                          "marketValue":  20000000,
+                                          "salary":  25000
+                                      },
+                                      {
+                                          "firstName":  "Javi",
+                                          "lastName":  "Ontiveros",
+                                          "age":  27,
+                                          "nationality":  "Spain",
+                                          "position":  "LW",
+                                          "overallRating":  67,
+                                          "potential":  68,
+                                          "marketValue":  15000000,
+                                          "salary":  30000
+                                      },
+                                      {
+                                          "firstName":  "Álex",
+                                          "lastName":  "Forés",
+                                          "age":  26,
+                                          "nationality":  "Spain",
+                                          "position":  "ST",
+                                          "overallRating":  66,
+                                          "potential":  69,
+                                          "marketValue":  12000000,
+                                          "salary":  20000
+                                      }
+                                  ]
+                  },
+                  {
+                      "id":  77,
+                      "name":  "FC Cartagena",
+                      "shortName":  "Cartagena",
+                      "city":  "Cartagena",
+                      "stadium":  "Municipal Cartagonova",
+                      "foundedYear":  1995,
+                      "colors":  [
+                                     "White",
+                                     "Black"
+                                 ],
+                      "budgetMillions":  12,
+                      "players":  [
+                                      {
+                                          "firstName":  "Marc",
+                                          "lastName":  "Martínez",
+                                          "age":  28,
+                                          "nationality":  "Spain",
+                                          "position":  "GK",
+                                          "overallRating":  65,
+                                          "potential":  67,
+                                          "marketValue":  6000000,
+                                          "salary":  18000
+                                      },
+                                      {
+                                          "firstName":  "Raúl",
+                                          "lastName":  "Lizoain",
+                                          "age":  33,
+                                          "nationality":  "Spain",
+                                          "position":  "GK",
+                                          "overallRating":  64,
+                                          "potential":  64,
+                                          "marketValue":  3000000,
+                                          "salary":  20000
+                                      },
+                                      {
+                                          "firstName":  "Pedro",
+                                          "lastName":  "Alcalá",
+                                          "age":  35,
+                                          "nationality":  "Spain",
+                                          "position":  "CB",
+                                          "overallRating":  66,
+                                          "potential":  66,
+                                          "marketValue":  6000000,
+                                          "salary":  30000
+                                      },
+                                      {
+                                          "firstName":  "Kiko",
+                                          "lastName":  "Olivas",
+                                          "age":  35,
+                                          "nationality":  "Spain",
+                                          "position":  "CB",
+                                          "overallRating":  65,
+                                          "potential":  65,
+                                          "marketValue":  5000000,
+                                          "salary":  25000
+                                      },
+                                      {
+                                          "firstName":  "Luis",
+                                          "lastName":  "Muñoz",
+                                          "age":  30,
+                                          "nationality":  "Spain",
+                                          "position":  "CM",
+                                          "overallRating":  65,
+                                          "potential":  65,
+                                          "marketValue":  10000000,
+                                          "salary":  25000
+                                      },
+                                      {
+                                          "firstName":  "Alfredo",
+                                          "lastName":  "Ortuño",
+                                          "age":  33,
+                                          "nationality":  "Spain",
+                                          "position":  "ST",
+                                          "overallRating":  66,
+                                          "potential":  66,
+                                          "marketValue":  10000000,
+                                          "salary":  35000
+                                      },
+                                      {
+                                          "firstName":  "Darío",
+                                          "lastName":  "Poveda",
+                                          "age":  24,
+                                          "nationality":  "Spain",
+                                          "position":  "ST",
+                                          "overallRating":  64,
+                                          "potential":  70,
+                                          "marketValue":  12000000,
+                                          "salary":  15000
+                                      }
+                                  ]
+                  },
+                  {
+                      "id":  78,
+                      "name":  "FC Andorra",
+                      "shortName":  "Andorra",
+                      "city":  "Andorra la Vella",
+                      "stadium":  "Estadi Nacional",
+                      "foundedYear":  1942,
+                      "colors":  [
+                                     "Blue",
+                                     "Yellow"
+                                 ],
+                      "budgetMillions":  10,
+                      "players":  [
+                                      {
+                                          "firstName":  "Nico",
+                                          "lastName":  "Ratti",
+                                          "age":  31,
+                                          "nationality":  "Argentina",
+                                          "position":  "GK",
+                                          "overallRating":  66,
+                                          "potential":  66,
+                                          "marketValue":  6000000,
+                                          "salary":  25000
+                                      },
+                                      {
+                                          "firstName":  "Ratti",
+                                          "lastName":  "García",
+                                          "age":  27,
+                                          "nationality":  "Spain",
+                                          "position":  "GK",
+                                          "overallRating":  63,
+                                          "potential":  64,
+                                          "marketValue":  3000000,
+                                          "salary":  12000
+                                      },
+                                      {
+                                          "firstName":  "Adrià",
+                                          "lastName":  "Altimira",
+                                          "age":  25,
+                                          "nationality":  "Spain",
+                                          "position":  "CDM",
+                                          "overallRating":  66,
+                                          "potential":  70,
+                                          "marketValue":  15000000,
+                                          "salary":  20000
+                                      },
+                                      {
+                                          "firstName":  "Iván",
+                                          "lastName":  "Gil",
+                                          "age":  23,
+                                          "nationality":  "Spain",
+                                          "position":  "CM",
+                                          "overallRating":  65,
+                                          "potential":  72,
+                                          "marketValue":  18000000,
+                                          "salary":  18000
+                                      },
+                                      {
+                                          "firstName":  "Sergio",
+                                          "lastName":  "Molina",
+                                          "age":  26,
+                                          "nationality":  "Spain",
+                                          "position":  "CAM",
+                                          "overallRating":  66,
+                                          "potential":  70,
+                                          "marketValue":  18000000,
+                                          "salary":  25000
+                                      },
+                                      {
+                                          "firstName":  "Álex",
+                                          "lastName":  "Pastor",
+                                          "age":  29,
+                                          "nationality":  "Spain",
+                                          "position":  "CB",
+                                          "overallRating":  65,
+                                          "potential":  65,
+                                          "marketValue":  8000000,
+                                          "salary":  25000
+                                      },
+                                      {
+                                          "firstName":  "Julen",
+                                          "lastName":  "Lobete",
+                                          "age":  23,
+                                          "nationality":  "Spain",
+                                          "position":  "RW",
+                                          "overallRating":  66,
+                                          "potential":  73,
+                                          "marketValue":  20000000,
+                                          "salary":  20000
+                                      }
+                                  ]
+                  },
+                  {
+                      "id":  79,
+                      "name":  "SD Amorebieta",
+                      "shortName":  "Amorebieta",
+                      "city":  "Amorebieta",
+                      "stadium":  "Urritxe",
+                      "foundedYear":  1925,
+                      "colors":  [
+                                     "Blue",
+                                     "White"
+                                 ],
+                      "budgetMillions":  8,
+                      "players":  [
+                                      {
+                                          "firstName":  "Jon",
+                                          "lastName":  "Mikel Magunacelaya",
+                                          "age":  30,
+                                          "nationality":  "Spain",
+                                          "position":  "GK",
+                                          "overallRating":  64,
+                                          "potential":  64,
+                                          "marketValue":  4000000,
+                                          "salary":  18000
+                                      },
+                                      {
+                                          "firstName":  "Roberto",
+                                          "lastName":  "Santamaría",
+                                          "age":  32,
+                                          "nationality":  "Spain",
+                                          "position":  "GK",
+                                          "overallRating":  62,
+                                          "potential":  62,
+                                          "marketValue":  2000000,
+                                          "salary":  15000
+                                      },
+                                      {
+                                          "firstName":  "Kwasi",
+                                          "lastName":  "Sibo",
+                                          "age":  26,
+                                          "nationality":  "Ghana",
+                                          "position":  "CB",
+                                          "overallRating":  64,
+                                          "potential":  67,
+                                          "marketValue":  10000000,
+                                          "salary":  15000
+                                      },
+                                      {
+                                          "firstName":  "Josep",
+                                          "lastName":  "Gayá",
+                                          "age":  27,
+                                          "nationality":  "Spain",
+                                          "position":  "CB",
+                                          "overallRating":  63,
+                                          "potential":  65,
+                                          "marketValue":  8000000,
+                                          "salary":  18000
+                                      },
+                                      {
+                                          "firstName":  "Josué",
+                                          "lastName":  "Dorrio",
+                                          "age":  24,
+                                          "nationality":  "Spain",
+                                          "position":  "RW",
+                                          "overallRating":  64,
+                                          "potential":  69,
+                                          "marketValue":  12000000,
+                                          "salary":  15000
+                                      },
+                                      {
+                                          "firstName":  "Álvaro",
+                                          "lastName":  "Núñez",
+                                          "age":  28,
+                                          "nationality":  "Spain",
+                                          "position":  "ST",
+                                          "overallRating":  64,
+                                          "potential":  65,
+                                          "marketValue":  10000000,
+                                          "salary":  20000
+                                      }
+                                  ]
+                  },
+                  {
+                      "id":  80,
+                      "name":  "Real Valladolid",
+                      "shortName":  "Valladolid",
+                      "city":  "Valladolid",
+                      "stadium":  "José Zorrilla",
+                      "foundedYear":  1928,
+                      "colors":  [
+                                     "Purple",
+                                     "White"
+                                 ],
+                      "budgetMillions":  25,
+                      "players":  [
+                                      {
+                                          "firstName":  "Jordi",
+                                          "lastName":  "Masip",
+                                          "age":  35,
+                                          "nationality":  "Spain",
+                                          "position":  "GK",
+                                          "overallRating":  69,
+                                          "potential":  69,
+                                          "marketValue":  5000000,
+                                          "salary":  40000
+                                      },
+                                      {
+                                          "firstName":  "Luis",
+                                          "lastName":  "Pérez",
+                                          "age":  31,
+                                          "nationality":  "Spain",
+                                          "position":  "RB",
+                                          "overallRating":  68,
+                                          "potential":  68,
+                                          "marketValue":  12000000,
+                                          "salary":  35000
+                                      },
+                                      {
+                                          "firstName":  "Joaquín",
+                                          "lastName":  "Fernández",
+                                          "age":  33,
+                                          "nationality":  "Spain",
+                                          "position":  "CB",
+                                          "overallRating":  68,
+                                          "potential":  68,
+                                          "marketValue":  10000000,
+                                          "salary":  40000
+                                      },
+                                      {
+                                          "firstName":  "Javi",
+                                          "lastName":  "Sánchez",
+                                          "age":  28,
+                                          "nationality":  "Spain",
+                                          "position":  "CB",
+                                          "overallRating":  69,
+                                          "potential":  70,
+                                          "marketValue":  15000000,
+                                          "salary":  35000
+                                      },
+                                      {
+                                          "firstName":  "Lucas",
+                                          "lastName":  "Rosa",
+                                          "age":  22,
+                                          "nationality":  "Brazil",
+                                          "position":  "LB",
+                                          "overallRating":  66,
+                                          "potential":  73,
+                                          "marketValue":  18000000,
+                                          "salary":  18000
+                                      },
+                                      {
+                                          "firstName":  "Monchu",
+                                          "lastName":  "Rodríguez",
+                                          "age":  25,
+                                          "nationality":  "Spain",
+                                          "position":  "CM",
+                                          "overallRating":  68,
+                                          "potential":  73,
+                                          "marketValue":  22000000,
+                                          "salary":  30000
+                                      },
+                                      {
+                                          "firstName":  "Kike",
+                                          "lastName":  "Pérez",
+                                          "age":  27,
+                                          "nationality":  "Spain",
+                                          "position":  "CM",
+                                          "overallRating":  67,
+                                          "potential":  69,
+                                          "marketValue":  18000000,
+                                          "salary":  30000
+                                      },
+                                      {
+                                          "firstName":  "Raúl",
+                                          "lastName":  "Moro",
+                                          "age":  22,
+                                          "nationality":  "Spain",
+                                          "position":  "LW",
+                                          "overallRating":  67,
+                                          "potential":  75,
+                                          "marketValue":  25000000,
+                                          "salary":  25000
+                                      },
+                                      {
+                                          "firstName":  "Mamadou",
+                                          "lastName":  "Sylla",
+                                          "age":  25,
+                                          "nationality":  "Guinea",
+                                          "position":  "ST",
+                                          "overallRating":  68,
+                                          "potential":  73,
+                                          "marketValue":  25000000,
+                                          "salary":  30000
+                                      }
+                                  ]
+                  },
+                  {
+                      "id":  81,
+                      "name":  "CD Leganés",
+                      "shortName":  "Leganés",
+                      "city":  "Leganés",
+                      "stadium":  "Butarque",
+                      "foundedYear":  1928,
+                      "colors":  [
+                                     "Blue",
+                                     "White"
+                                 ],
+                      "budgetMillions":  15,
+                      "players":  [
+                                      {
+                                          "firstName":  "Jorge",
+                                          "lastName":  "Sáenz",
+                                          "age":  29,
+                                          "nationality":  "Spain",
+                                          "position":  "CB",
+                                          "overallRating":  67,
+                                          "potential":  67,
+                                          "marketValue":  12000000,
+                                          "salary":  30000
+                                      },
+                                      {
+                                          "firstName":  "Allan",
+                                          "lastName":  "Nyom",
+                                          "age":  36,
+                                          "nationality":  "Cameroon",
+                                          "position":  "RB",
+                                          "overallRating":  67,
+                                          "potential":  67,
+                                          "marketValue":  4000000,
+                                          "salary":  40000
+                                      },
+                                      {
+                                          "firstName":  "Gaku",
+                                          "lastName":  "Shibasaki",
+                                          "age":  32,
+                                          "nationality":  "Japan",
+                                          "position":  "CM",
+                                          "overallRating":  68,
+                                          "potential":  68,
+                                          "marketValue":  15000000,
+                                          "salary":  50000
+                                      },
+                                      {
+                                          "firstName":  "Seydouba",
+                                          "lastName":  "Cissé",
+                                          "age":  24,
+                                          "nationality":  "Guinea",
+                                          "position":  "CDM",
+                                          "overallRating":  66,
+                                          "potential":  72,
+                                          "marketValue":  20000000,
+                                          "salary":  25000
+                                      },
+                                      {
+                                          "firstName":  "Miguel",
+                                          "lastName":  "de la Fuente",
+                                          "age":  25,
+                                          "nationality":  "Spain",
+                                          "position":  "ST",
+                                          "overallRating":  67,
+                                          "potential":  72,
+                                          "marketValue":  22000000,
+                                          "salary":  30000
+                                      }
+                                  ]
+                  },
+                  {
+                      "id":  82,
+                      "name":  "SD Huesca",
+                      "shortName":  "Huesca",
+                      "city":  "Huesca",
+                      "stadium":  "El Alcoraz",
+                      "foundedYear":  1960,
+                      "colors":  [
+                                     "Blue",
+                                     "Red"
+                                 ],
+                      "budgetMillions":  14,
+                      "players":  [
+                                      {
+                                          "firstName":  "Álvaro",
+                                          "lastName":  "Fernández",
+                                          "age":  27,
+                                          "nationality":  "Spain",
+                                          "position":  "GK",
+                                          "overallRating":  64,
+                                          "potential":  66,
+                                          "marketValue":  5000000,
+                                          "salary":  15000
+                                      },
+                                      {
+                                          "firstName":  "Jorge",
+                                          "lastName":  "Pulido",
+                                          "age":  33,
+                                          "nationality":  "Spain",
+                                          "position":  "CB",
+                                          "overallRating":  67,
+                                          "potential":  67,
+                                          "marketValue":  10000000,
+                                          "salary":  35000
+                                      },
+                                      {
+                                          "firstName":  "Florian",
+                                          "lastName":  "Miguel",
+                                          "age":  26,
+                                          "nationality":  "France",
+                                          "position":  "CB",
+                                          "overallRating":  66,
+                                          "potential":  69,
+                                          "marketValue":  15000000,
+                                          "salary":  25000
+                                      },
+                                      {
+                                          "firstName":  "Iker",
+                                          "lastName":  "Kortajarena",
+                                          "age":  28,
+                                          "nationality":  "Spain",
+                                          "position":  "LB",
+                                          "overallRating":  65,
+                                          "potential":  66,
+                                          "marketValue":  10000000,
+                                          "salary":  20000
+                                      },
+                                      {
+                                          "firstName":  "Javi",
+                                          "lastName":  "Mier",
+                                          "age":  26,
+                                          "nationality":  "Spain",
+                                          "position":  "CM",
+                                          "overallRating":  66,
+                                          "potential":  69,
+                                          "marketValue":  15000000,
+                                          "salary":  25000
+                                      },
+                                      {
+                                          "firstName":  "Joaquín",
+                                          "lastName":  "Muñoz",
+                                          "age":  28,
+                                          "nationality":  "Spain",
+                                          "position":  "ST",
+                                          "overallRating":  67,
+                                          "potential":  68,
+                                          "marketValue":  18000000,
+                                          "salary":  30000
+                                      },
+                                      {
+                                          "firstName":  "Samuel",
+                                          "lastName":  "Obeng",
+                                          "age":  29,
+                                          "nationality":  "Ghana",
+                                          "position":  "ST",
+                                          "overallRating":  66,
+                                          "potential":  66,
+                                          "marketValue":  15000000,
+                                          "salary":  30000
+                                      }
+                                  ]
+                  },
+                  {
+                      "id":  83,
+                      "name":  "CD Mirandés",
+                      "shortName":  "Mirandés",
+                      "city":  "Miranda de Ebro",
+                      "stadium":  "Anduva",
+                      "foundedYear":  1927,
+                      "colors":  [
+                                     "Red",
+                                     "Black"
+                                 ],
+                      "budgetMillions":  10,
+                      "players":  [
+                                      {
+                                          "firstName":  "Ramón",
+                                          "lastName":  "Juan",
+                                          "age":  30,
+                                          "nationality":  "Spain",
+                                          "position":  "GK",
+                                          "overallRating":  64,
+                                          "potential":  64,
+                                          "marketValue":  5000000,
+                                          "salary":  18000
+                                      },
+                                      {
+                                          "firstName":  "Alfonso",
+                                          "lastName":  "Herrero",
+                                          "age":  30,
+                                          "nationality":  "Spain",
+                                          "position":  "GK",
+                                          "overallRating":  63,
+                                          "potential":  63,
+                                          "marketValue":  3000000,
+                                          "salary":  15000
+                                      },
+                                      {
+                                          "firstName":  "Víctor",
+                                          "lastName":  "Meseguer",
+                                          "age":  26,
+                                          "nationality":  "Spain",
+                                          "position":  "CB",
+                                          "overallRating":  64,
+                                          "potential":  67,
+                                          "marketValue":  10000000,
+                                          "salary":  18000
+                                      },
+                                      {
+                                          "firstName":  "Barbu",
+                                          "lastName":  "Boloca",
+                                          "age":  28,
+                                          "nationality":  "Guinea-Bissau",
+                                          "position":  "CDM",
+                                          "overallRating":  65,
+                                          "potential":  66,
+                                          "marketValue":  12000000,
+                                          "salary":  25000
+                                      },
+                                      {
+                                          "firstName":  "Alberto",
+                                          "lastName":  "Reina",
+                                          "age":  27,
+                                          "nationality":  "Spain",
+                                          "position":  "CAM",
+                                          "overallRating":  64,
+                                          "potential":  65,
+                                          "marketValue":  12000000,
+                                          "salary":  20000
+                                      },
+                                      {
+                                          "firstName":  "Gabriel",
+                                          "lastName":  "Martínez",
+                                          "age":  24,
+                                          "nationality":  "Spain",
+                                          "position":  "ST",
+                                          "overallRating":  64,
+                                          "potential":  69,
+                                          "marketValue":  15000000,
+                                          "salary":  18000
+                                      }
+                                  ]
+                  },
+                  {
+                      "id":  84,
+                      "name":  "AD Alcorcón",
+                      "shortName":  "Alcorcón",
+                      "city":  "Alcorcón",
+                      "stadium":  "Santo Domingo",
+                      "foundedYear":  1971,
+                      "colors":  [
+                                     "Yellow",
+                                     "Blue"
+                                 ],
+                      "budgetMillions":  10,
+                      "players":  [
+                                      {
+                                          "firstName":  "Jesús",
+                                          "lastName":  "Ruiz",
+                                          "age":  33,
+                                          "nationality":  "Spain",
+                                          "position":  "GK",
+                                          "overallRating":  64,
+                                          "potential":  64,
+                                          "marketValue":  4000000,
+                                          "salary":  20000
+                                      },
+                                      {
+                                          "firstName":  "David",
+                                          "lastName":  "Forniés",
+                                          "age":  28,
+                                          "nationality":  "Spain",
+                                          "position":  "GK",
+                                          "overallRating":  62,
+                                          "potential":  63,
+                                          "marketValue":  3000000,
+                                          "salary":  12000
+                                      },
+                                      {
+                                          "firstName":  "Javi",
+                                          "lastName":  "Castro",
+                                          "age":  36,
+                                          "nationality":  "Spain",
+                                          "position":  "CB",
+                                          "overallRating":  64,
+                                          "potential":  64,
+                                          "marketValue":  4000000,
+                                          "salary":  25000
+                                      },
+                                      {
+                                          "firstName":  "Jacobo",
+                                          "lastName":  "González",
+                                          "age":  25,
+                                          "nationality":  "Spain",
+                                          "position":  "CM",
+                                          "overallRating":  63,
+                                          "potential":  67,
+                                          "marketValue":  12000000,
+                                          "salary":  15000
+                                      },
+                                      {
+                                          "firstName":  "Chiki",
+                                          "lastName":  "González",
+                                          "age":  29,
+                                          "nationality":  "Spain",
+                                          "position":  "ST",
+                                          "overallRating":  64,
+                                          "potential":  64,
+                                          "marketValue":  10000000,
+                                          "salary":  25000
+                                      }
+                                  ]
+                  },
+                  {
+                      "id":  85,
+                      "name":  "Racing Club de Ferrol",
+                      "shortName":  "Racing Ferrol",
+                      "city":  "Ferrol",
+                      "stadium":  "A Malata",
+                      "foundedYear":  1919,
+                      "colors":  [
+                                     "Green",
+                                     "White"
+                                 ],
+                      "budgetMillions":  8,
+                      "players":  [
+                                      {
+                                          "firstName":  "Ander",
+                                          "lastName":  "Cantero",
+                                          "age":  25,
+                                          "nationality":  "Spain",
+                                          "position":  "GK",
+                                          "overallRating":  64,
+                                          "potential":  68,
+                                          "marketValue":  8000000,
+                                          "salary":  15000
+                                      },
+                                      {
+                                          "firstName":  "Álex",
+                                          "lastName":  "Mula",
+                                          "age":  28,
+                                          "nationality":  "Spain",
+                                          "position":  "GK",
+                                          "overallRating":  62,
+                                          "potential":  62,
+                                          "marketValue":  3000000,
+                                          "salary":  12000
+                                      },
+                                      {
+                                          "firstName":  "Jon",
+                                          "lastName":  "García",
+                                          "age":  29,
+                                          "nationality":  "Spain",
+                                          "position":  "CB",
+                                          "overallRating":  64,
+                                          "potential":  64,
+                                          "marketValue":  8000000,
+                                          "salary":  20000
+                                      },
+                                      {
+                                          "firstName":  "Brais",
+                                          "lastName":  "Martínez",
+                                          "age":  27,
+                                          "nationality":  "Spain",
+                                          "position":  "CM",
+                                          "overallRating":  63,
+                                          "potential":  65,
+                                          "marketValue":  10000000,
+                                          "salary":  18000
+                                      },
+                                      {
+                                          "firstName":  "Álvaro",
+                                          "lastName":  "Giménez",
+                                          "age":  34,
+                                          "nationality":  "Spain",
+                                          "position":  "ST",
+                                          "overallRating":  64,
+                                          "potential":  64,
+                                          "marketValue":  8000000,
+                                          "salary":  30000
+                                      }
+                                  ]
+                  },
+                  {
+                      "id":  86,
+                      "name":  "CD Eldense",
+                      "shortName":  "Eldense",
+                      "city":  "Elda",
+                      "stadium":  "Nuevo Pepico Amat",
+                      "foundedYear":  1921,
+                      "colors":  [
+                                     "Blue",
+                                     "Red"
+                                 ],
+                      "budgetMillions":  8,
+                      "players":  [
+                                      {
+                                          "firstName":  "Ian",
+                                          "lastName":  "Mackay",
+                                          "age":  25,
+                                          "nationality":  "Scotland",
+                                          "position":  "GK",
+                                          "overallRating":  63,
+                                          "potential":  67,
+                                          "marketValue":  6000000,
+                                          "salary":  12000
+                                      },
+                                      {
+                                          "firstName":  "Dario",
+                                          "lastName":  "Dumic",
+                                          "age":  30,
+                                          "nationality":  "Croatia",
+                                          "position":  "CB",
+                                          "overallRating":  63,
+                                          "potential":  63,
+                                          "marketValue":  6000000,
+                                          "salary":  18000
+                                      },
+                                      {
+                                          "firstName":  "Víctor",
+                                          "lastName":  "García",
+                                          "age":  27,
+                                          "nationality":  "Spain",
+                                          "position":  "RB",
+                                          "overallRating":  62,
+                                          "potential":  64,
+                                          "marketValue":  8000000,
+                                          "salary":  15000
+                                      },
+                                      {
+                                          "firstName":  "Marc",
+                                          "lastName":  "Mateu",
+                                          "age":  32,
+                                          "nationality":  "Spain",
+                                          "position":  "LB",
+                                          "overallRating":  63,
+                                          "potential":  63,
+                                          "marketValue":  8000000,
+                                          "salary":  20000
+                                      },
+                                      {
+                                          "firstName":  "Juanto",
+                                          "lastName":  "Ortuño",
+                                          "age":  28,
+                                          "nationality":  "Spain",
+                                          "position":  "ST",
+                                          "overallRating":  63,
+                                          "potential":  64,
+                                          "marketValue":  10000000,
+                                          "salary":  20000
+                                      }
+                                  ]
+                  }
+              ]
+}

@@ -1,0 +1,600 @@
+import '../local/database.dart' as db;
+import '../firebase/firebase_service.dart';
+import '../sync/sync_service.dart';
+import 'package:drift/drift.dart' as drift;
+import 'package:uuid/uuid.dart';
+
+import '../../core/services/fixture_generator.dart';
+import '../../core/domain/validators/business_validator.dart';
+import '../../core/domain/exceptions/game_business_exceptions.dart';
+import '../../core/logging/app_logger.dart';
+import '../../core/concurrency/operation_lock.dart';
+
+class GameStateRepository {
+  final db.AppDatabase _database;
+  final FirebaseService _firebaseService;
+  final SyncService _syncService;
+  final _uuid = const Uuid();
+
+  GameStateRepository({
+    required db.AppDatabase database,
+    required FirebaseService firebaseService,
+    required SyncService syncService,
+  }) : _database = database,
+       _firebaseService = firebaseService,
+       _syncService = syncService;
+
+  // Helper for sync
+  Future<void> _syncIfAvailable() async {
+    await _syncService.syncAll();
+  }
+
+  // ── Get Game State ────────────────────────────────────────────────────────
+
+  Future<db.GameState?> getGameState() async {
+    final userId = _firebaseService.localUserId;
+    if (userId == null) return null;
+
+    return await _database.getGameState(userId);
+  }
+
+  // ── Create or Update Game State ───────────────────────────────────────────
+
+  Future<void> saveGameState({
+    required int fundsMillions,
+    required int energyPct,
+    required int approvalPct,
+    // NEW FIELDS - Fase 1
+    String? currentSeason,
+    int? currentWeek,
+    int? currentGameweek,
+    String? teamId,
+    String? teamName,
+    String? clubBadgeUrl,
+    String? leagueId,
+    String? leagueName,
+    int? leaguePosition,
+    int? leaguePoints,
+    int? leagueWins,
+    int? leagueDraws,
+    int? leagueLosses,
+    int? clubReputation,
+    int? managerReputation,
+    int? fanSatisfaction,
+    String? nextMatchId,
+    String? nextMatchDate,
+    bool triggerSync = true,
+  }) async {
+    // 🔒 CRITICAL: Serialize all game state updates (granular per user)
+    final userId = _firebaseService.localUserId;
+    if (userId == null) {
+      // ✅ Excepción específica, no genérica
+      AppLogger.throwEntityNotFound(
+        entityId: 'local_user',
+        entityType: 'FirebaseAuth',
+      );
+    }
+
+    await operationLock.acquire('gamestate_update_$userId', () async {
+      try {
+        // ✅ VALIDAR VIAJ ANTES - NO permitir fondos negativos silenciosamente
+        BusinessValidator.validateFundsChange(
+          currentFunds: 0,
+          newFunds: fundsMillions,
+        );
+
+        final existing = await _database.getGameState(userId);
+        final now = DateTime.now();
+
+        if (existing == null) {
+          // Create new
+          final gameState = db.GameStatesCompanion(
+            id: drift.Value(_uuid.v4()),
+            userId: drift.Value(userId),
+            fundsMillions: drift.Value(fundsMillions),
+            energyPct: drift.Value(energyPct),
+            approvalPct: drift.Value(approvalPct),
+            // NEW FIELDS - use absentIfNull for optional fields with defaults
+            currentSeason: currentSeason != null
+                ? drift.Value(currentSeason)
+                : drift.Value.absent(),
+            currentWeek: currentWeek != null
+                ? drift.Value(currentWeek)
+                : drift.Value.absent(),
+            currentGameweek: currentGameweek != null
+                ? drift.Value(currentGameweek)
+                : drift.Value.absent(),
+            teamId: teamId != null ? drift.Value(teamId) : drift.Value.absent(),
+            teamName: teamName != null
+                ? drift.Value(teamName)
+                : drift.Value.absent(),
+            clubBadgeUrl: drift.Value(clubBadgeUrl),
+            leagueId: leagueId != null
+                ? drift.Value(leagueId)
+                : drift.Value.absent(),
+            leagueName: leagueName != null
+                ? drift.Value(leagueName)
+                : drift.Value.absent(),
+            leaguePosition: leaguePosition != null
+                ? drift.Value(leaguePosition)
+                : drift.Value.absent(),
+            leaguePoints: leaguePoints != null
+                ? drift.Value(leaguePoints)
+                : drift.Value.absent(),
+            leagueWins: leagueWins != null
+                ? drift.Value(leagueWins)
+                : drift.Value.absent(),
+            leagueDraws: leagueDraws != null
+                ? drift.Value(leagueDraws)
+                : drift.Value.absent(),
+            leagueLosses: leagueLosses != null
+                ? drift.Value(leagueLosses)
+                : drift.Value.absent(),
+            clubReputation: clubReputation != null
+                ? drift.Value(clubReputation)
+                : drift.Value.absent(),
+            managerReputation: managerReputation != null
+                ? drift.Value(managerReputation)
+                : drift.Value.absent(),
+            fanSatisfaction: fanSatisfaction != null
+                ? drift.Value(fanSatisfaction)
+                : drift.Value.absent(),
+            nextMatchId: drift.Value(nextMatchId),
+            nextMatchDate: drift.Value(nextMatchDate),
+            createdAt: drift.Value(now),
+            updatedAt: drift.Value(now),
+            isSynced: const drift.Value(false),
+          );
+          await _database.insertGameState(gameState);
+
+          AppLogger.dataOperation(
+            operation: 'CREATE',
+            entity: 'GameState',
+            details:
+                'Initial: $fundsMillions M, energy: $energyPct%, approval: $approvalPct%',
+          );
+        } else {
+          // Update existing
+          final gameState = db.GameStatesCompanion(
+            id: drift.Value(existing.id),
+            userId: drift.Value(userId),
+            fundsMillions: drift.Value(fundsMillions),
+            energyPct: drift.Value(energyPct),
+            approvalPct: drift.Value(approvalPct),
+            // NEW FIELDS
+            currentSeason: drift.Value(currentSeason ?? existing.currentSeason),
+            currentWeek: drift.Value(currentWeek ?? existing.currentWeek),
+            currentGameweek: drift.Value(
+              currentGameweek ?? existing.currentGameweek,
+            ),
+            teamId: drift.Value(teamId ?? existing.teamId),
+            teamName: drift.Value(teamName ?? existing.teamName),
+            clubBadgeUrl: drift.Value(clubBadgeUrl ?? existing.clubBadgeUrl),
+            leagueId: drift.Value(leagueId ?? existing.leagueId),
+            leagueName: drift.Value(leagueName ?? existing.leagueName),
+            leaguePosition: drift.Value(
+              leaguePosition ?? existing.leaguePosition,
+            ),
+            leaguePoints: drift.Value(leaguePoints ?? existing.leaguePoints),
+            leagueWins: drift.Value(leagueWins ?? existing.leagueWins),
+            leagueDraws: drift.Value(leagueDraws ?? existing.leagueDraws),
+            leagueLosses: drift.Value(leagueLosses ?? existing.leagueLosses),
+            clubReputation: drift.Value(
+              clubReputation ?? existing.clubReputation,
+            ),
+            managerReputation: drift.Value(
+              managerReputation ?? existing.managerReputation,
+            ),
+            fanSatisfaction: drift.Value(
+              fanSatisfaction ?? existing.fanSatisfaction,
+            ),
+            nextMatchId: drift.Value(nextMatchId ?? existing.nextMatchId),
+            nextMatchDate: drift.Value(nextMatchDate ?? existing.nextMatchDate),
+            createdAt: drift.Value(existing.createdAt),
+            updatedAt: drift.Value(now),
+            version: drift.Value(existing.version + 1), // ✅ Increment version
+            isSynced: const drift.Value(false),
+          );
+          await _database.updateGameState(gameState);
+
+          AppLogger.gameStateChange(
+            field: 'fundsMillions',
+            oldValue: existing.fundsMillions,
+            newValue: fundsMillions,
+          );
+        }
+
+        // Trigger sync only if requested AND user is logged in to Firebase
+        if (triggerSync && _firebaseService.currentUserId != null) {
+          await _syncService.syncAll();
+        }
+      } on GameBusinessException {
+        // ✅ Ya está logueado por AppLogger.throw*
+        rethrow;
+      } catch (e, st) {
+        // ✅ Error inesperado
+        AppLogger.error(
+          'Error en saveGameState',
+          exception: e,
+          stackTrace: st,
+          code: 'SAVE_GAME_STATE_ERROR',
+        );
+        rethrow;
+      }
+    }); // Close operationLock.acquire
+  }
+
+  // ── Update Funds ──────────────────────────────────────────────────────────
+
+  /// ✅ ACTUALIZADO: Ahora valida fondos ANTES de actualizar
+  Future<void> updateFunds(int newFunds) async {
+    try {
+      final userId = _firebaseService.localUserId;
+      if (userId == null) {
+        AppLogger.throwEntityNotFound(
+          entityId: 'local_user',
+          entityType: 'FirebaseAuth',
+        );
+      }
+
+      final existing = await getGameState();
+      if (existing == null) {
+        // En caso de crear nuevo, validar fondos
+        BusinessValidator.validateRange(
+          value: newFunds,
+          min: 0,
+          max: 999,
+          fieldName: 'Fondos',
+        );
+
+        await saveGameState(
+          fundsMillions: newFunds,
+          energyPct: 92,
+          approvalPct: 88,
+        );
+        return;
+      }
+
+      // ✅ VALIDACIÓN PREVENTIVA ANTES de actualizar
+      BusinessValidator.validateFundsChange(
+        currentFunds: existing.fundsMillions,
+        newFunds: newFunds,
+      );
+      AppLogger.logValidationPassed(
+        validationType: 'FundsChange',
+        entity: existing.id,
+      );
+
+      // DAT-13-FIX: la escritura relee el estado FRESCO dentro del lock (antes
+      // la lectura era fuera del lock y el valor absoluto pisaba cambios
+      // concurrentes de energía/aprobación/fondos).
+      await _applyGameStateUpdate(fundsMillions: newFunds);
+    } on GameBusinessException {
+      rethrow; // Ya logueado
+    } catch (e, st) {
+      AppLogger.error(
+        'Error en updateFunds',
+        exception: e,
+        stackTrace: st,
+        code: 'UPDATE_FUNDS_ERROR',
+      );
+      rethrow;
+    }
+  }
+
+  /// DAT-13b-FIX: ajuste ATÓMICO de fondos por delta. Lee el estado FRESCO y
+  /// escribe dentro del mismo lock (antes los flujos de compra/venta leían
+  /// fuera, computaban el nuevo absoluto tras varios awaits y lo escribían
+  /// con saveGameState → dos operaciones concurrentes pisaban fondos y se
+  /// podía crear dinero). [min] acota el resultado inferior (0 por defecto).
+  /// Retorna los fondos finales aplicados.
+  Future<int> adjustFunds(int deltaMillions, {int min = 0, int max = 99999}) async {
+    final userId = _firebaseService.localUserId;
+    if (userId == null) {
+      AppLogger.throwEntityNotFound(
+        entityId: 'local_user',
+        entityType: 'FirebaseAuth',
+      );
+    }
+
+    var applied = 0;
+    await operationLock.acquire('gamestate_update_$userId', () async {
+      final existing = await _database.getGameState(userId);
+      if (existing == null) return; // Sin partida: nada que ajustar.
+
+      applied = (existing.fundsMillions + deltaMillions).clamp(min, max);
+
+      await _database.updateGameState(
+        db.GameStatesCompanion(
+          id: drift.Value(existing.id),
+          userId: drift.Value(userId),
+          fundsMillions: drift.Value(applied),
+          createdAt: drift.Value(existing.createdAt),
+          updatedAt: drift.Value(DateTime.now()),
+          isSynced: const drift.Value(false),
+          version: drift.Value(existing.version + 1),
+        ),
+      );
+    });
+
+    await _syncIfAvailable();
+    return applied;
+  }
+
+  // ── Update Energy ─────────────────────────────────────────────────────────
+
+  Future<void> updateEnergy(int energyPct) async {
+    final userId = _firebaseService.localUserId;
+    if (userId == null) {
+      AppLogger.throwEntityNotFound(
+        entityId: 'local_user',
+        entityType: 'FirebaseAuth',
+      );
+    }
+
+    final existing = await getGameState();
+    if (existing == null) {
+      // FIX-AUDIT-H3.3: no fabricar un GameState con 618M inventados. Antes
+      // llamar updateEnergy/updateApproval sin partida creada creaba una fila
+      // con fondos de la nada que luego persistía como saldo real.
+      AppLogger.error(
+        'updateEnergy sin partida inicializada: operación ignorada',
+        code: 'GAMESTATE_NOT_INITIALIZED',
+      );
+      return;
+    }
+
+    // DAT-13-FIX: lectura fresca dentro del lock.
+    await _applyGameStateUpdate(energyPct: energyPct);
+  }
+
+  // ── Update Approval ───────────────────────────────────────────────────────
+
+  Future<void> updateApproval(int approvalPct) async {
+    final userId = _firebaseService.localUserId;
+    if (userId == null) {
+      AppLogger.throwEntityNotFound(
+        entityId: 'local_user',
+        entityType: 'FirebaseAuth',
+      );
+    }
+
+    final existing = await getGameState();
+    if (existing == null) {
+      // FIX-AUDIT-H3.3: ver nota en updateEnergy — no fabricar 618M.
+      AppLogger.error(
+        'updateApproval sin partida inicializada: operación ignorada',
+        code: 'GAMESTATE_NOT_INITIALIZED',
+      );
+      return;
+    }
+
+    // DAT-13-FIX: lectura fresca dentro del lock.
+    await _applyGameStateUpdate(approvalPct: approvalPct);
+  }
+
+  /// DAT-13-FIX: escritura de campos concretos con lectura FRESCA dentro del
+  /// lock de gamestate. NO usa saveGameState/updateGameState (que adquieren el
+  /// mismo lock y OperationLock no es reentrante → deadlock): escribe vía DAO
+  /// directo, marcando la fila sucia y versionada.
+  Future<void> _applyGameStateUpdate({
+    int? fundsMillions,
+    int? energyPct,
+    int? approvalPct,
+  }) async {
+    final userId = _firebaseService.localUserId;
+    if (userId == null) {
+      AppLogger.throwEntityNotFound(
+        entityId: 'local_user',
+        entityType: 'FirebaseAuth',
+      );
+    }
+
+    await operationLock.acquire('gamestate_update_$userId', () async {
+      final existing = await _database.getGameState(userId);
+      if (existing == null) return; // Sin partida: nada que actualizar.
+
+      await _database.updateGameState(
+        db.GameStatesCompanion(
+          id: drift.Value(existing.id),
+          userId: drift.Value(userId),
+          fundsMillions: drift.Value(
+            fundsMillions ?? existing.fundsMillions,
+          ),
+          energyPct: drift.Value(energyPct ?? existing.energyPct),
+          approvalPct: drift.Value(approvalPct ?? existing.approvalPct),
+          createdAt: drift.Value(existing.createdAt),
+          updatedAt: drift.Value(DateTime.now()),
+          isSynced: const drift.Value(false),
+          version: drift.Value(existing.version + 1),
+        ),
+      );
+    });
+
+    await _syncIfAvailable();
+  }
+
+  // ── Watch Game State (Stream) ─────────────────────────────────────────────
+
+  Stream<db.GameState?> watchGameState() {
+    final userId = _firebaseService.localUserId;
+    if (userId == null) return Stream.value(null);
+
+    return (_database.select(
+      _database.gameStates,
+    )..where((tbl) => tbl.userId.equals(userId))).watchSingleOrNull();
+  }
+
+  // ── Sync Game State ───────────────────────────────────────────────────────
+
+  Future<void> syncGameState() async {
+    await _syncService.syncAll();
+  }
+
+  // ══════════════════════════════════════════════════════════════════════════
+  // FASE 3: Inicialización de Temporada
+  // ══════════════════════════════════════════════════════════════════════════
+
+  /// Inicializa una nueva temporada completa
+  ///
+  /// - Crea el GameState inicial con el equipo seleccionado
+  /// - Genera los 380 fixtures de la temporada (38 jornadas)
+  /// - Retorna true si se completó exitosamente
+  Future<bool> initializeSeason({
+    required String teamId,
+    required String teamName,
+    required String leagueId,
+    required String leagueName,
+    required FixtureGenerator fixtureGenerator,
+  }) async {
+    try {
+      AppLogger.info('🏁 Inicializando temporada para $teamName...');
+
+      // Obtener el presupuesto real del equipo seleccionado
+      final team = await (_database.select(
+        _database.teams,
+      )..where((t) => t.id.equals(teamId))).getSingleOrNull();
+      final teamBudget = team?.budgetMillions ?? 50;
+      AppLogger.dataOperation(
+        operation: 'READ',
+        entity: 'Team',
+        details: 'Presupuesto: $teamBudget M',
+      );
+
+      // Calcular reputation del club basado en el rating del equipo
+      final teamRating = team?.overallRating ?? 70;
+      final clubReputation = _calculateClubReputation(teamRating);
+      AppLogger.info('⭐ Rating: $teamRating → Reputación: $clubReputation');
+
+      // 1. Crear GameState inicial
+      AppLogger.info('💾 Creando GameState inicial...');
+      await saveGameState(
+        fundsMillions: teamBudget, // Presupuesto del equipo seleccionado
+        energyPct: 100,
+        approvalPct: 75,
+        currentSeason: '2024/2025',
+        currentWeek: 1,
+        currentGameweek: 1,
+        teamId: teamId,
+        teamName: teamName,
+        leagueId: leagueId,
+        leagueName: leagueName,
+        leaguePosition: 10, // Posición media inicial
+        leaguePoints: 0,
+        leagueWins: 0,
+        leagueDraws: 0,
+        leagueLosses: 0,
+        clubReputation: clubReputation,
+        managerReputation: 60,
+        fanSatisfaction: 75,
+        triggerSync: false,
+      );
+      AppLogger.info('✅ GameState creado exitosamente');
+
+      // 2. Generar fixtures de temporada
+      AppLogger.info('📅 Generando fixtures de temporada...');
+      final fixturesCreated = await fixtureGenerator.generateSeasonFixtures(
+        leagueId: leagueId,
+        season: '2024/2025',
+      );
+
+      if (fixturesCreated <= 0) {
+        AppLogger.error(
+          '❌ No se crearon fixtures - retornando false',
+          code: 'NO_FIXTURES_CREATED',
+        );
+        return false;
+      }
+
+      AppLogger.info('✅ $fixturesCreated fixtures creados exitosamente');
+      AppLogger.logInitialization('Season Initialization', success: true);
+      return true;
+    } on GameBusinessException catch (e) {
+      AppLogger.error(
+        'Error de negocio en initializeSeason: ${e.message}',
+        code: e.code,
+      );
+      return false; // No rethrow aquí porque el método retorna bool
+    } catch (e, st) {
+      // ✅ Ahora con rethrow o manejo apropiado
+      AppLogger.error(
+        'Error inesperado en initializeSeason',
+        exception: e,
+        stackTrace: st,
+        code: 'INIT_SEASON_ERROR',
+      );
+      return false;
+    }
+  }
+
+  /// Avanza a la siguiente jornada
+  Future<void> advanceGameweek() async {
+    final gameState = await getGameState();
+    if (gameState == null) return;
+
+    // Recuperar energía (+5 por jornada)
+    final newEnergy = (gameState.energyPct + 5).clamp(0, 100);
+
+    await saveGameState(
+      fundsMillions: gameState.fundsMillions,
+      energyPct: newEnergy,
+      approvalPct: gameState.approvalPct,
+      currentWeek: gameState.currentWeek + 1,
+      currentGameweek: gameState.currentGameweek + 1,
+      currentSeason: gameState.currentSeason,
+      teamId: gameState.teamId,
+      teamName: gameState.teamName,
+      leagueId: gameState.leagueId,
+      leagueName: gameState.leagueName,
+    );
+  }
+
+  // ── Update Game State ─────────────────────────────────────────────────────
+
+  Future<void> updateGameState(db.GameStatesCompanion gameState) async {
+    final userId = _firebaseService.localUserId;
+    if (userId == null) {
+      AppLogger.throwEntityNotFound(
+        entityId: 'local_user',
+        entityType: 'FirebaseAuth',
+      );
+    }
+
+    // DAT-02-FIX: serializar contra saveGameState y marcar la fila sucia y
+    // versionada. Antes: sin lock, sin isSynced=false y sin version+1 → los
+    // cambios parciales de fondos/posición (finanzas, club, ofertas, jornada)
+    // NUNCA subían al cloud y corrían contra el saveGameState absoluto.
+    await operationLock.acquire('gamestate_update_$userId', () async {
+      // Validar fondos nunca negativos
+      if (gameState.fundsMillions.present &&
+          gameState.fundsMillions.value < 0) {
+        gameState = gameState.copyWith(fundsMillions: drift.Value(0));
+      }
+
+      final existing = await _database.getGameState(userId);
+      gameState = gameState.copyWith(
+        isSynced: const drift.Value(false),
+        version: drift.Value((existing?.version ?? 1) + 1),
+        updatedAt: drift.Value(DateTime.now()),
+      );
+
+      await _database.updateGameState(gameState);
+      await _syncIfAvailable();
+    });
+  }
+
+  // ── Calculate Club Reputation ─────────────────────────────────────────────
+
+  /// Calcula la reputación del club basado en el rating del equipo
+  /// Esto se usa al inicializar una nueva partida
+  int _calculateClubReputation(int teamRating) {
+    if (teamRating >= 85) return 90 + (teamRating - 85); // 90-95 para élite
+    if (teamRating >= 80) {
+      return 80 + (teamRating - 80); // 80-89 para muy buenos
+    }
+    if (teamRating >= 75) return 70 + (teamRating - 75); // 70-79 para buenos
+    if (teamRating >= 70) return 60 + (teamRating - 70); // 60-69 para medianos
+    if (teamRating >= 65) return 50 + (teamRating - 65); // 50-59 para modestos
+    return 40 + (teamRating - 60).clamp(0, 9); // 40-49 para pequeños
+  }
+}
