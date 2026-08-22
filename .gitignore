@@ -78,6 +78,9 @@ results*.txt
 test/reports/
 test/reports/**
 
+# Artefactos transitorios de golden tests (diffs de fallos)
+test/golden/failures/
+
 # FIX: artefactos de toolchain Flutter por plataforma (ephemeral = regenerable)
 **/flutter/ephemeral/
 **/Flutter/ephemeral/
