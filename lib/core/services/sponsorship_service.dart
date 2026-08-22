@@ -342,9 +342,13 @@ class SponsorshipService {
               gameState.leaguePosition! <= 4;
           break;
         case 'Avoid relegation':
+          // FIX-BONO-DESCENSO: el bono se gana EVITANDO el descenso, es
+          // decir, quedando FUERA de la zona (puestos 18-20 en una liga de
+          // 20 equipos). Antes la comparación estaba invertida (> 18) y
+          // premiaba acabar 19º o 20º — justo descendidos.
           bonusEarned =
               gameState.leaguePosition != null &&
-              gameState.leaguePosition! > 18;
+              gameState.leaguePosition! <= 17;
           break;
       }
 

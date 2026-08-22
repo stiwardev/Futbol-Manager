@@ -884,7 +884,11 @@ class MatchRepository {
   /// menos un evento (los porteros sin intervenciones no se marcan).
   Future<void> _persistCareerStats(MatchResult result) async {
     try {
-      final events = result.events;
+      // FIX-EVENTOS-PODADOS: usar el historial COMPLETO. Antes solo veía los
+      // eventos que quedaban en memoria al terminar: en partidos con >100
+      // eventos, los goles/asistencias tempranos (ya persistidos vía
+      // onEventsBatch) no contaban para la carrera → pichichi corrupto.
+      final events = [...result.archivedEvents, ...result.events];
       if (events.isEmpty) return;
 
       final homePlayers = await (_database.select(
@@ -952,9 +956,11 @@ class MatchRepository {
   /// [_persistCareerStats].
   Future<void> _applyInjuriesFromEvents(MatchResult result) async {
     try {
-      final injuryEvents = result.events
-          .where((e) => e.type == EventType.injuryMatch)
-          .toList();
+      // FIX-EVENTOS-PODADOS: historial completo (ver _persistCareerStats).
+      final injuryEvents = [
+        ...result.archivedEvents,
+        ...result.events,
+      ].where((e) => e.type == EventType.injuryMatch).toList();
       if (injuryEvents.isEmpty) return;
 
       final homePlayers = await (_database.select(

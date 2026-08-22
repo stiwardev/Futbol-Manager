@@ -6,6 +6,7 @@ import 'package:drift/drift.dart' as drift;
 import 'package:uuid/uuid.dart';
 import '../../core/concurrency/operation_lock.dart';
 import '../../core/logging/app_logger.dart';
+import '../../core/services/game_clock.dart';
 
 class PlayerRepository {
   final db.AppDatabase _database;
@@ -413,12 +414,19 @@ class PlayerRepository {
 
         // ✅ EXECUTE
         // Soft delete: mark as inactive with deletion timestamp
+        // SYNC-FIX-TOMBSTONE: la fila marcada como borrada debe quedar SUCIA
+        // (isSynced=false) para que el sync suba la lápida al cloud. Antes
+        // quedaba "sincronizada": siendo invitado u offline el DELETE remoto
+        // nunca ocurría ni se reintentaba, y en restauración multi-dispositivo
+        // el jugador resucitaba (además de romper la descarga, ver
+        // getPlayerIncludingDeleted).
         final updated = db.PlayersCompanion(
           id: drift.Value(id),
           deletedAt: drift.Value(DateTime.now()),
           isActive: drift.Value(false),
           version: drift.Value(player.version + 1),
           updatedAt: drift.Value(DateTime.now()),
+          isSynced: const drift.Value(false),
         );
 
         await _database.updatePlayer(updated);
@@ -656,6 +664,24 @@ class PlayerRepository {
 
   // ── Create Player Fast (batch import, no sync) ────────────────────────────
 
+  /// Temporada simulada actual (para derivar contratos/nacimientos coherentes
+  /// con el reloj de juego). Fallback '2024/2025' si no hay partida creada.
+  Future<String> _currentSeasonOrDefault() async {
+    try {
+      final userId = _firebaseService?.localUserId;
+      final query = _database.select(_database.gameStates);
+      if (userId != null) {
+        query.where((t) => t.userId.equals(userId));
+      }
+      final gs = await query.getSingleOrNull();
+      final s = gs?.currentSeason;
+      if (s != null && s.isNotEmpty) return s;
+    } catch (_) {
+      // Sin partida legible: usar el default del GameClock.
+    }
+    return '2024/2025';
+  }
+
   Future<String> createPlayerFast({
     required String teamId,
     required String name,
@@ -675,6 +701,17 @@ class PlayerRepository {
     final playerId = _uuid.v4();
     final now = DateTime.now();
 
+    // FIX-CONTRATO-SIM: derivar nacimiento y contrato de la TEMPORADA
+    // SIMULADA actual. Antes: '2026-06-30' hardcodeado con 1 año restante →
+    // en carreras futuras TODO jugador generado figuraba "contrato por
+    // vencer" para siempre (contractScore=1.0) y la IA lo vendía barato;
+    // además birthDate se anclaba al año REAL y divergía del campo age
+    // simulado (+1 por temporada en el lifecycle).
+    final season = await _currentSeasonOrDefault();
+    final startYear = GameClock.seasonStartYear(season);
+    // Canteranos firman más largo (3 años); el resto 2 años.
+    final contractYears = age <= 18 ? 3 : 2;
+
     final player = db.PlayersCompanion(
       id: drift.Value(playerId),
       name: drift.Value(name),
@@ -691,9 +728,11 @@ class PlayerRepository {
       isYoungPlayer: drift.Value(age <= 21),
       isGrayscale: const drift.Value(false),
       age: drift.Value(age),
-      birthDate: drift.Value('${DateTime.now().year - age}-06-15'),
-      contractEndDate: const drift.Value('2026-06-30'),
-      contractYearsRemaining: const drift.Value(1),
+      birthDate: drift.Value('${startYear - age}-06-15'),
+      contractEndDate: drift.Value(
+        '${startYear + contractYears}-06-30',
+      ),
+      contractYearsRemaining: drift.Value(contractYears),
       marketValue: drift.Value(marketValue),
       potential: drift.Value(potential),
       createdAt: drift.Value(now),

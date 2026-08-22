@@ -394,7 +394,12 @@ class MatchEngine implements MatchService {
         }
       }
 
-      matchState.currentMinute = startMinute + extraMinute;
+      // FIX-MINUTOS-DUPLICADOS: el descuento de la PRIMERA parte se registra
+      // en el minuto 45 (convención '45+X' de las bases de datos futbolísticas).
+      // Antes currentMinute = 45 + extraMinute producía minutos 46..50 que
+      // COLISIONABAN con el inicio de la segunda parte (46..90): el timeline
+      // tenía dos eventos distintos con el mismo minuto.
+      matchState.currentMinute = halfNumber == 1 ? 45 : startMinute + extraMinute;
 
       // Probabilidad reducida de eventos en tiempo extra
       if (_calculator.rollEvent(0.3)) {
@@ -424,8 +429,10 @@ class MatchEngine implements MatchService {
   int _calculateExtraTime(MatchState matchState) {
     int extraTime = 0;
 
+    // FIX-EVENTOS-PODADOS: contar sobre allEvents (archivados + memoria);
+    // antes una lesión/cambio de la primera parte podada no sumaba descuento.
     // Tiempo extra por lesiones (1-2 minutos por lesión grave)
-    final totalInjuries = matchState.events
+    final totalInjuries = matchState.allEvents
         .where((e) => e.type == EventType.injuryMatch)
         .length;
     extraTime += totalInjuries * (1 + _random.nextInt(2));
@@ -434,7 +441,7 @@ class MatchEngine implements MatchService {
     if (_random.nextBool()) extraTime += 1;
 
     // Tiempo extra por cambios (1 minuto por cambio)
-    final totalSubs = matchState.events
+    final totalSubs = matchState.allEvents
         .where((e) => e.type == EventType.substitution)
         .length;
     extraTime += totalSubs;

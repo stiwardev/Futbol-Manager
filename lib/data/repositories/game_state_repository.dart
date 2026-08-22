@@ -528,25 +528,46 @@ class GameStateRepository {
   }
 
   /// Avanza a la siguiente jornada
+  ///
+  /// FIX-DAT13-GW: escritura con lectura FRESCA dentro del lock. Antes leía
+  /// el GameState completo fuera del lock y reescribía fundsMillions ABSOLUTO
+  /// vía saveGameState → cualquier adjustFunds concurrente (compra, venta,
+  /// prima) entre lectura y escritura era pisado por el valor obsoleto.
+  /// Ahora solo toca energía/semana/jornada: los fondos NO se reescriben.
   Future<void> advanceGameweek() async {
-    final gameState = await getGameState();
-    if (gameState == null) return;
+    final userId = _firebaseService.localUserId;
+    if (userId == null) {
+      AppLogger.throwEntityNotFound(
+        entityId: 'local_user',
+        entityType: 'FirebaseAuth',
+      );
+    }
 
-    // Recuperar energía (+5 por jornada)
-    final newEnergy = (gameState.energyPct + 5).clamp(0, 100);
+    await operationLock.acquire('gamestate_update_$userId', () async {
+      final gameState = await _database.getGameState(userId);
+      if (gameState == null) return;
 
-    await saveGameState(
-      fundsMillions: gameState.fundsMillions,
-      energyPct: newEnergy,
-      approvalPct: gameState.approvalPct,
-      currentWeek: gameState.currentWeek + 1,
-      currentGameweek: gameState.currentGameweek + 1,
-      currentSeason: gameState.currentSeason,
-      teamId: gameState.teamId,
-      teamName: gameState.teamName,
-      leagueId: gameState.leagueId,
-      leagueName: gameState.leagueName,
-    );
+      // Recuperar energía (+5 por jornada)
+      final newEnergy = (gameState.energyPct + 5).clamp(0, 100);
+
+      await _database.updateGameState(
+        db.GameStatesCompanion(
+          id: drift.Value(gameState.id),
+          userId: drift.Value(userId),
+          // fundsMillions INTENCIONALMENTE ausente: no se reescribe (delta
+          // concurrente preservado).
+          energyPct: drift.Value(newEnergy),
+          currentWeek: drift.Value(gameState.currentWeek + 1),
+          currentGameweek: drift.Value(gameState.currentGameweek + 1),
+          createdAt: drift.Value(gameState.createdAt),
+          updatedAt: drift.Value(DateTime.now()),
+          isSynced: const drift.Value(false),
+          version: drift.Value(gameState.version + 1),
+        ),
+      );
+    });
+
+    await _syncIfAvailable();
   }
 
   // ── Update Game State ─────────────────────────────────────────────────────

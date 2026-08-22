@@ -61,6 +61,16 @@ class MatchState {
   // Eventos del partido
   List<MatchEvent> events;
 
+  // FIX-EVENTOS-PODADOS: eventos ya expulsados de memoria por la poda de
+  // [maxEventsInMemory] (persistidos a BD vía onEventsBatch). La unión
+  // [allEvents] es el historial COMPLETO del partido: sin esto, goles,
+  // asistencias y lesiones tempranos desaparecían de las stats de carrera y
+  // del cálculo del descuento cuando el partido generaba >100 eventos.
+  final List<MatchEvent> archivedEvents;
+
+  /// Historial completo: archivados (poda) + en memoria.
+  List<MatchEvent> get allEvents => [...archivedEvents, ...events];
+
   // Estado de jugadores
   Map<String, PlayerMatchState> playerStates;
 
@@ -104,9 +114,11 @@ class MatchState {
     this.homeMoraleModifier = 1.0,
     this.awayMoraleModifier = 1.0,
     List<MatchEvent>? events,
+    List<MatchEvent>? archivedEvents,
     Map<String, PlayerMatchState>? playerStates,
     this.onEventsBatch,
   }) : events = events ?? [],
+       archivedEvents = archivedEvents ?? [],
        playerStates = playerStates ?? {};
 
   /// Actualiza la posesión (siempre debe sumar 100%)
@@ -221,6 +233,11 @@ class MatchState {
       // Copiar eventos antiguos para persistir
       final oldEvents = events.sublist(0, eventsToRemove);
 
+      // FIX-EVENTOS-PODADOS: archivar ANTES de expulsar para que las stats
+      // de carrera (goles/asistencias) y las lesiones del partido conserven
+      // el historial completo.
+      archivedEvents.addAll(oldEvents);
+
       // Guardar de forma asíncrona (fire and forget durante simulación)
       onEventsBatch!(matchId, oldEvents);
 
@@ -298,6 +315,7 @@ class MatchState {
       awayMoraleModifier: awayMoraleModifier,
       onEventsBatch: onEventsBatch,
       events: List.from(events),
+      archivedEvents: List.from(archivedEvents),
       playerStates: Map.from(playerStates),
     );
   }

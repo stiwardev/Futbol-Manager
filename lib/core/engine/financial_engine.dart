@@ -144,23 +144,46 @@ class FinancialEngine implements FinancialSystem {
     // Actualizar balance
     final gameState = await _dataManager.gameStateRepository.getGameState();
     if (gameState != null) {
-      final newFunds = gameState.fundsMillions + netIncome;
+      // FIX-FIN-LOCK (DAT-13b): aplicar el netIncome como DELTA ATÓMICO
+      // dentro del lock de gamestate. Antes se leía el estado fuera del lock,
+      // se computaba un valor absoluto tras varios awaits y se escribía con
+      // updateFunds() → exactamente el patrón que pisa fondos concurrentes
+      // (compra/venta/prima entre la lectura y la escritura).
+      //
+      // FIX-FIN-DEUDA: el saldo puede quedar NEGATIVO (deuda ACUMULADA,
+      // suelo -99.999M). Antes el clamp duro a [0,999] borraba la deuda cada
+      // semana: la escalera de penalizaciones documentada (CRITICAL FIX
+      // P1.3) solo veía el déficit de UNA semana, el mensaje semanal hablaba
+      // de una "deuda" que el balance desmentía y un club insolvente crónico
+      // nunca escalaba a crisis severa.
+      final fundsAfterNet =
+          await _dataManager.gameStateRepository.adjustFunds(
+        netIncome,
+        min: -99999,
+        max: 999,
+      );
 
       // CRITICAL FIX P1.3: Apply penalties if budget goes negative.
       // FIN-A2-FIX: la venta forzada acredita lo recuperado a fundsMillions
-      // (los fondos gastables del usuario). Antes se acreditaba a
-      // budgetMillions del equipo (invisible) y se pisaba con este updateFunds.
+      // (los fondos gastables del usuario).
       int recoveredMillions = 0;
-      if (newFunds < 0) {
+      if (fundsAfterNet < 0) {
         recoveredMillions =
-            await _applyBudgetPenalties(teamId, newFunds.abs());
+            await _applyBudgetPenalties(teamId, fundsAfterNet.abs());
       } else {
         // FIN-A3-FIX: saldo recuperado → restaurar salarios recortados.
         await _restoreSalaries(teamId);
       }
 
-      final finalFunds = (newFunds + recoveredMillions).clamp(0, 999).toInt();
-      await _dataManager.gameStateRepository.updateFunds(finalFunds);
+      // Acreditar lo recuperado por ventas forzadas (también atómico por
+      // delta; sin clamp inferior para no enmascarar deuda residual).
+      if (recoveredMillions > 0) {
+        await _dataManager.gameStateRepository.adjustFunds(
+          recoveredMillions,
+          min: -99999,
+          max: 999,
+        );
+      }
 
       // Registrar transacción semanal
       await _recordWeeklyTransaction(teamId, income, expenses, netIncome);

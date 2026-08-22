@@ -233,6 +233,11 @@ class TacticsRepository {
     );
 
     await _database.insertPlayerPosition(position);
+    // SYNC-FIX-2: la alineación vive embebida en el doc cloud de la táctica,
+    // así que cualquier cambio de posiciones debe marcar la táctica SUCIA
+    // (antes no se hacía → las posiciones nuevas nunca subían y la descarga
+    // reponía el XI obsoleto del cloud).
+    await _database.markTacticUnsynced(tacticId);
     await _syncService.syncAll();
   }
 
@@ -283,13 +288,23 @@ class TacticsRepository {
     );
 
     await _database.updatePlayerPosition(updated);
+    // SYNC-FIX-2: ver addPlayerPosition.
+    await _database.markTacticUnsynced(existing.tacticId);
     await _syncService.syncAll();
   }
 
   // ── Delete Player Position ────────────────────────────────────────────────
 
   Future<void> deletePlayerPosition(String id) async {
+    // SYNC-FIX-2: recuperar tacticId ANTES de borrar para poder marcar la
+    // táctica como sucia.
+    final existing = await (_database.select(
+      _database.playerPositions,
+    )..where((tbl) => tbl.id.equals(id))).getSingleOrNull();
     await _database.deletePlayerPosition(id);
+    if (existing != null) {
+      await _database.markTacticUnsynced(existing.tacticId);
+    }
     await _syncService.syncAll();
   }
 
@@ -343,6 +358,12 @@ class TacticsRepository {
       }
     });
 
+    // SYNC-FIX-2: CRÍTICO — marcar la táctica sucia DESPUÉS de guardar las
+    // posiciones y ANTES del sync. Así la subida embebe la alineación NUEVA.
+    // Antes: updateTactic() (llamado antes por la pantalla) sincronizaba el
+    // doc con la alineación VIEJA, y savePlayerPositions no marcaba sucio →
+    // el XI guardado nunca subía y la descarga lo reponía con el viejo.
+    await _database.markTacticUnsynced(tacticId);
     await _syncService.syncAll();
   }
 }

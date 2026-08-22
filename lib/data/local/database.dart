@@ -1140,6 +1140,13 @@ class AppDatabase extends _$AppDatabase {
         ..where((t) => t.id.equals(id) & t.isActive.equals(true)))
       .getSingleOrNull();
 
+  /// SYNC-FIX-1: igual que [getPlayer] pero SIN filtrar soft-deleted. La fase
+  /// de descarga del sync necesita ver la fila física para decidir
+  /// insert-vs-update; con el getter filtrado, un jugador borrado localmente
+  /// (pero presente en cloud) re-insertaba y lanzaba UNIQUE constraint.
+  Future<Player?> getPlayerIncludingDeleted(String id) =>
+      (select(players)..where((t) => t.id.equals(id))).getSingleOrNull();
+
   Future<int> insertPlayer(PlayersCompanion player) =>
       into(players).insert(player);
 
@@ -1574,11 +1581,24 @@ class AppDatabase extends _$AppDatabase {
             ..where((t) => t.userId.equals(userId) & t.isSynced.equals(false)))
           .get();
 
-  Future<void> markPlayerSynced(String id) async {
-    final p = await getPlayer(id);
-    if (p == null) return;
-    await updatePlayer(
-      p.toCompanion(true).copyWith(isSynced: const Value(true)),
+  /// SYNC-FIX-3: escribe SOLO el flag isSynced. Antes releía la fila y la
+  /// reescribía COMPLETA (toCompanion(true)) fuera del lock: si otro flujo
+  /// (desarrollo semanal, stats de partido) actualizó al jugador entre la
+  /// subida del snapshot y esta escritura, se pisaba con datos obsoletos.
+  ///
+  /// [snapshotUpdatedAt]: timestamp de la fila cuando se serializó para
+  /// subir. Si la fila cambió después (updatedAt más nuevo), NO se marca
+  /// sincronizada: quedará sucia y subirá en el próximo syncAll.
+  Future<void> markPlayerSynced(String id, {DateTime? snapshotUpdatedAt}) async {
+    if (snapshotUpdatedAt != null) {
+      final current = await getPlayerIncludingDeleted(id);
+      if (current == null) return;
+      if (current.updatedAt.isAfter(snapshotUpdatedAt)) {
+        return; // Cambió durante la subida → sigue sucio, se re-subirá.
+      }
+    }
+    await (update(players)..where((t) => t.id.equals(id))).write(
+      const PlayersCompanion(isSynced: Value(true)),
     );
   }
 
@@ -1624,6 +1644,17 @@ class AppDatabase extends _$AppDatabase {
   Future<void> markTacticSynced(String id) async {
     await (update(tactics)..where((t) => t.id.equals(id))).write(
       const TacticsCompanion(isSynced: Value(true)),
+    );
+  }
+
+  /// SYNC-FIX-2: marca la táctica como sucia cuando cambia su ALINEACIÓN.
+  /// Antes ningún método de posiciones tocaba isSynced → las posiciones
+  /// nuevas nunca subían al cloud y la fase de descarga las reemplazaba con
+  /// la alineación obsoleta embebida en el doc remoto. Bump de updatedAt para
+  /// que el LWW de la descarga nunca considere el doc cloud más nuevo.
+  Future<void> markTacticUnsynced(String id) async {
+    await (update(tactics)..where((t) => t.id.equals(id))).write(
+      TacticsCompanion(isSynced: const Value(false), updatedAt: Value(DateTime.now())),
     );
   }
 
@@ -1760,6 +1791,11 @@ class AppDatabase extends _$AppDatabase {
     await delete(seasonHistory).go();
     await delete(clubLegends).go();
     await delete(milestones).go();
+    // SYNC-FIX-CLEAR: youth_promotions (v10) no se borraba → al reiniciar
+    // carrera los objetivos de "promover N canteranos" contaban promociones
+    // de la partida anterior (countYouthPromotions filtra solo por
+    // userId+season y la temporada inicial está hardcodeada).
+    await delete(youthPromotions).go();
   }
 }
 

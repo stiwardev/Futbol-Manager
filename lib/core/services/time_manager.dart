@@ -409,7 +409,12 @@ class TimeManager {
 
         // Youth development
         onProgress?.call('Desarrollando prospectos de cantera...');
-        await _youthAcademyManager.developProspects(userTeamId);
+        // FIX-CANTERA-AÑOS: pasar la jornada para que yearsInAcademy sume
+        // una vez por temporada, no por jornada.
+        await _youthAcademyManager.developProspects(
+          userTeamId,
+          currentGameweek: currentGameweek,
+        );
       } catch (e) {
         // Log but don't fail gameweek
         debugPrint('⚠️  Warning: Non-critical updates failed: $e');

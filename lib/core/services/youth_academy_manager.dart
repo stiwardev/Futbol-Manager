@@ -780,19 +780,27 @@ class YouthAcademyManager {
   /// - Development speed del prospecto
   /// - Nivel de la cantera
   /// - Años en la academia
-  Future<void> developProspects(String teamId) async {
+  ///
+  /// [currentGameweek]: FIX-CANTERA-AÑOS — el desarrollo SÍ corre cada
+  /// jornada, pero [yearsInAcademy] solo incrementa al cierre de temporada
+  /// (jornada múltiplo de 38). Antes sumaba +1 POR JORNADA y la UI mostraba
+  /// "38 años en academia" tras una temporada.
+  Future<void> developProspects(String teamId, {int? currentGameweek}) async {
     final prospects = await _prospectsRepo.getAllYouthProspects();
     final academyLevel = await _getAcademyLevel(teamId);
+    final isSeasonEnd = currentGameweek != null && currentGameweek > 0 &&
+        currentGameweek % 38 == 0;
 
     for (final prospect in prospects) {
-      await _developProspect(prospect, academyLevel);
+      await _developProspect(prospect, academyLevel, isSeasonEnd: isSeasonEnd);
     }
   }
 
   Future<void> _developProspect(
     db.YouthProspect prospect,
-    int academyLevel,
-  ) async {
+    int academyLevel, {
+    bool isSeasonEnd = false,
+  }) async {
     // Incremento base según development speed
     final baseGrowth = (prospect.developmentSpeed ?? 5) / 10.0;
 
@@ -822,7 +830,9 @@ class YouthAcademyManager {
       prospect.id,
       currentRating: newRating,
       promotionReadyPct: readyPct,
-      yearsInAcademy: prospect.yearsInAcademy + 1,
+      // FIX-CANTERA-AÑOS: solo +1 al cerrar temporada (ver developProspects).
+      yearsInAcademy:
+          isSeasonEnd ? prospect.yearsInAcademy + 1 : prospect.yearsInAcademy,
     );
 
     // Actualizar rating del jugador también

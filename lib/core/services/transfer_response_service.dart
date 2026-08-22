@@ -232,7 +232,7 @@ class TransferResponseService {
     // rechazaría siempre. Los clubes ceden jugadores que necesitan minutos
     // (jóvenes) o que son excedentes (veteranos / baja forma).
     if (offer.offerType == 'loan') {
-      final age = _calculateAge(player.birthDate ?? '1995-01-01');
+      final age = _calculateAge(player);
       double loanScore = 0.4;
       if (age < 23) {
         loanScore = 0.75; // Joven que necesita minutos
@@ -699,7 +699,7 @@ class TransferResponseService {
     }
 
     // 3. EDAD Y POTENCIAL (20% del peso)
-    final age = _calculateAge(player.birthDate ?? '1995-01-01');
+    final age = _calculateAge(player);
     final potential = player.potential ?? player.rating;
     double ageScore = 0.0;
 
@@ -843,7 +843,7 @@ class TransferResponseService {
     }
 
     // Ajustar por edad
-    final age = _calculateAge(player.birthDate ?? '1995-01-01');
+    final age = _calculateAge(player);
     if (age < 23) {
       counterOffer *= 1.1; // Jóvenes valen más
     } else if (age > 32) {
@@ -936,7 +936,7 @@ class TransferResponseService {
     score += reputationScore * 0.3;
 
     // 3. AMBICIÓN Y EDAD (20% del peso)
-    final age = _calculateAge(player.birthDate ?? '1995-01-01');
+    final age = _calculateAge(player);
     // final potential = player.potential ?? player.rating; // Unused for now
     double ambitionScore = 0.0;
 
@@ -1014,7 +1014,7 @@ class TransferResponseService {
     double baseValue = player.marketValue.toDouble();
 
     // 1. FACTOR EDAD Y POTENCIAL
-    final age = _calculateAge(player.birthDate ?? '1995-01-01');
+    final age = _calculateAge(player);
     final potential = player.potential ?? player.rating;
     final potentialGap = potential - player.rating;
 
@@ -1113,7 +1113,7 @@ class TransferResponseService {
   // Unused method - commented out for now
   // ignore: unused_element
   int _calculateMarketValue(db.Player player) {
-    final age = _calculateAge(player.birthDate ?? '1995-01-01');
+    final age = _calculateAge(player);
     final rating = player.rating;
 
     // Base: rating del jugador
@@ -1282,9 +1282,16 @@ Revisa los factores mencionados y considera ajustar la propuesta salarial o espe
   // UTILITIES
   // ═══════════════════════════════════════════════════════════════════════════
 
-  int _calculateAge(String birthDate) {
+  /// FIX-EDAD-SIM: la edad canónica es el campo `age` del jugador (mantenido
+  /// por el ciclo de vida: +1 por temporada SIMULADA en
+  /// player_lifecycle_engine). Antes se recalculaba aquí con DateTime.now()
+  /// REAL sobre birthDate anclado al año real de creación → desde la 2ª
+  /// temporada todas las evaluaciones del mercado (préstamos <23, factor de
+  /// valoración por edad, decisiones) usaban edades falsas y congeladas.
+  int _calculateAge(db.Player player) {
+    if (player.age > 0) return player.age;
     try {
-      final birth = DateTime.parse(birthDate);
+      final birth = DateTime.parse(player.birthDate ?? '1995-01-01');
       final now = DateTime.now();
       int age = now.year - birth.year;
       if (now.month < birth.month ||

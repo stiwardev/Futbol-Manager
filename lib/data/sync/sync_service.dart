@@ -107,28 +107,32 @@ class SyncService {
   /// la operación (p. ej. doble gasto). Ahora el sync extra se encola y se
   /// ejecuta al terminar el actual.
   Future<SyncResult> syncAll() async {
+    // SYNC-FIX-RACE: marcar ANTES de cualquier await. Antes había dos awaits
+    // (currentUserId/isOnline) entre el chequeo del guard y la asignación →
+    // dos llamadas casi simultáneas (timer de auto-sync + listener de red +
+    // sync de una escritura) pasaban ambas el guard y corrían
+    // upload/download en paralelo.
     if (_isSyncing) {
       _syncQueued = true;
       return SyncResult.success();
     }
-
-    if (_firebaseService.currentUserId == null) {
-      return SyncResult.noUser();
-    }
-
-    if (_testMode) {
-      // In test mode, just return success without doing anything
-      return SyncResult.success();
-    }
-
-    if (!(await isOnline())) {
-      return SyncResult.offline();
-    }
-
     _isSyncing = true;
     _syncQueued = false;
 
     try {
+      if (_firebaseService.currentUserId == null) {
+        return SyncResult.noUser();
+      }
+
+      if (_testMode) {
+        // In test mode, just return success without doing anything
+        return SyncResult.success();
+      }
+
+      if (!(await isOnline())) {
+        return SyncResult.offline();
+      }
+
       final userId = _firebaseService.currentUserId!;
 
       // 1. Upload local changes to cloud
@@ -188,7 +192,14 @@ class SyncService {
         final playerData = _playerToMap(player);
         await _firebaseService.savePlayer(userId, playerData);
         // Only mark synced if upload succeeds (prevents re-upload)
-        await _database.markPlayerSynced(player.id);
+        // SYNC-FIX-3: pasar el timestamp del snapshot subido; si la fila cambió
+        // durante la subida (desarrollo semanal, stats), sigue sucia y se
+        // re-subirá en el próximo sync (antes se marcaba sincronizada igual y
+        // esos cambios NUNCA llegaban al cloud).
+        await _database.markPlayerSynced(
+          player.id,
+          snapshotUpdatedAt: player.updatedAt,
+        );
       } catch (e) {
         AppLogger.warning(
           'Failed to upload player ${player.id}, will retry on next sync: $e',
@@ -313,31 +324,57 @@ class SyncService {
     }
   }
 
+  /// SYNC-FIX-2: reemplaza la alineación local con la embebida en el doc
+  /// cloud (fuente de verdad SOLO cuando el doc cloud se aplicó).
+  Future<void> _replacePositionsFromCloud(
+    String tacticId,
+    Map<String, dynamic> map,
+  ) async {
+    final positions = SyncMappers.positionsFromMap(map);
+    if (positions.isEmpty) return;
+    await _database.deletePlayerPositionsForTactic(tacticId);
+    for (final p in positions) {
+      await _database.insertPlayerPosition(p);
+    }
+  }
+
   Future<void> _downloadExtendedEntities(String userId) async {
     // Tácticas + alineaciones
     final cloudTactics = await _firebaseService.getAllDocs(userId, 'tactics');
     for (final map in cloudTactics) {
-      final id = map['id'] as String?;
-      if (id == null) continue;
-      final existing = await _database.getTacticById(id);
-      if (existing == null) {
-        await _database.insertTactic(SyncMappers.tacticFromMap(map, userId));
-      } else {
-        await _upsertIfCloudNewer(
-          cloudData: map,
-          existingUpdatedAt: existing.updatedAt,
-          write: () => _database.updateTactic(
-            SyncMappers.tacticFromMap(map, userId),
-          ),
-        );
-      }
-      // La alineación se reemplaza completa (fuente de verdad = cloud doc).
-      final positions = SyncMappers.positionsFromMap(map);
-      if (positions.isNotEmpty) {
-        await _database.deletePlayerPositionsForTactic(id);
-        for (final p in positions) {
-          await _database.insertPlayerPosition(p);
+      // SYNC-FIX-1: try/catch por ítem (mismo motivo que players).
+      try {
+        final id = map['id'] as String?;
+        if (id == null) continue;
+        final existing = await _database.getTacticById(id);
+        if (existing == null) {
+          await _database.insertTactic(SyncMappers.tacticFromMap(map, userId));
+          await _replacePositionsFromCloud(id, map);
+        } else {
+          var cloudApplied = false;
+          await _upsertIfCloudNewer(
+            cloudData: map,
+            existingUpdatedAt: existing.updatedAt,
+            write: () async {
+              cloudApplied = true;
+              await _database.updateTactic(
+                SyncMappers.tacticFromMap(map, userId),
+              );
+            },
+          );
+          // SYNC-FIX-2: la alineación SOLO se reemplaza si el doc cloud fue
+          // aplicado (táctica nueva o más nueva que la local). Antes se
+          // reemplazaba SIEMPRE → borraba y reinsertaba el XI obsoleto del
+          // cloud encima del que el usuario acababa de guardar.
+          if (cloudApplied) {
+            await _replacePositionsFromCloud(id, map);
+          }
         }
+      } catch (e) {
+        AppLogger.warning(
+          'SYNC-FIX-1: fallo descargando tactic ${map['id']}, '
+          'se reintentará en el próximo sync: $e',
+        );
       }
     }
 
@@ -406,32 +443,50 @@ class SyncService {
     // Download players
     final cloudPlayers = await _firebaseService.getAllPlayers(userId);
     for (var playerData in cloudPlayers) {
-      final existingPlayer = await _database.getPlayer(playerData['id']);
+      // SYNC-FIX-1: try/catch POR ÍTEM. Antes una sola fila problemática
+      // abortaba TODO el bucle con una excepción → gameState, perfil,
+      // tácticas, instalaciones, objetivos y transacciones dejaban de
+      // descargarse, en cada sync sucesivo.
+      try {
+        // SYNC-FIX-1b: mirar la fila FÍSICA (incluidas soft-deleted). Antes
+        // usaba getPlayer() que filtra isActive → un jugador borrado local
+        // caía en la rama "insertar nuevo" y lanzaba UNIQUE constraint.
+        final existingPlayer = await _database.getPlayerIncludingDeleted(
+          playerData['id'],
+        );
 
-      if (existingPlayer == null) {
-        // Insert new player
-        await _database.insertPlayer(_mapToPlayerCompanion(playerData, userId));
-      } else {
-        // ✅ VERSIONADO: Resolver conflictos con versión primaria + timestamp secundaria
-        final cloudVersion = (playerData['version'] as int?) ?? 1;
-        final cloudUpdated =
-            (playerData['updatedAt'] as DateTime?) ?? DateTime.now();
-
-        if (cloudVersion > existingPlayer.version) {
-          // Cloud tiene versión más nueva → actualizar
-          await _database.updatePlayer(
+        if (existingPlayer == null) {
+          // Insert new player
+          await _database.insertPlayer(
             _mapToPlayerCompanion(playerData, userId),
           );
-        } else if (cloudVersion == existingPlayer.version) {
-          // Mismo version → Last-Write-Wins (timestamp)
-          if (cloudUpdated.isAfter(existingPlayer.updatedAt)) {
+        } else {
+          // ✅ VERSIONADO: Resolver conflictos con versión primaria + timestamp secundaria
+          final cloudVersion = (playerData['version'] as int?) ?? 1;
+          final cloudUpdated =
+              (playerData['updatedAt'] as DateTime?) ?? DateTime.now();
+
+          if (cloudVersion > existingPlayer.version) {
+            // Cloud tiene versión más nueva → actualizar
             await _database.updatePlayer(
               _mapToPlayerCompanion(playerData, userId),
             );
+          } else if (cloudVersion == existingPlayer.version) {
+            // Mismo version → Last-Write-Wins (timestamp)
+            if (cloudUpdated.isAfter(existingPlayer.updatedAt)) {
+              await _database.updatePlayer(
+                _mapToPlayerCompanion(playerData, userId),
+              );
+            }
+            // Si cloud es más antiguo, local se pushea en siguiente sync
           }
-          // Si cloud es más antiguo, local se pushea en siguiente sync
+          // Si cloudVersion < localVersion, no hacer nada (local es más nuevo)
         }
-        // Si cloudVersion < localVersion, no hacer nada (local es más nuevo)
+      } catch (e) {
+        AppLogger.warning(
+          'SYNC-FIX-1: fallo descargando player ${playerData['id']}, '
+          'se reintentará en el próximo sync: $e',
+        );
       }
     }
 
@@ -524,7 +579,10 @@ class SyncService {
 
     // Mark all as synced
     for (var player in players) {
-      await _database.markPlayerSynced(player.id);
+      await _database.markPlayerSynced(
+        player.id,
+        snapshotUpdatedAt: player.updatedAt,
+      );
     }
 
     // Push game state
@@ -603,10 +661,13 @@ class SyncService {
     final cloudTransactions =
         await _firebaseService.getAllDocs(userId, 'transactions');
 
-    // Clear local data (solo tras una descarga exitosa)
-    await _database.clearAllData();
-
+    // SYNC-FIX-PULL: el borrado va DENTRO de la transacción. Antes
+    // clearAllData() corría fuera: si cualquier inserción fallaba a mitad,
+    // la transacción hacía rollback pero la BD ya estaba VACIADA → partida
+    // local destruida sin rollback real.
     await _database.transaction(() async {
+      await _database.clearAllData();
+
       for (final playerData in cloudPlayers) {
         await _database.insertPlayer(_mapToPlayerCompanion(playerData, userId));
       }
@@ -698,6 +759,12 @@ class SyncService {
       'birthDate': player.birthDate,
       'heightCm': player.heightCm,
       'weightKg': player.weightKg,
+      // SYNC-FIX-TOMBSTONE: serializar el ciclo de vida del soft-delete.
+      // Antes el doc cloud siempre representaba un jugador ACTIVO aunque la
+      // fila local estuviera borrada → en restauración u otro dispositivo el
+      // jugador resucitaba.
+      'isActive': player.isActive,
+      'deletedAt': player.deletedAt?.toIso8601String(),
       // FIX-AUDIT-H1.1: la resolución de conflictos LWW compara
       // cloudVersion > local.version, pero este mapa NUNCA subía 'version':
       // Firestore veía siempre null→1 y DOS dispositivos podían ignorarse
@@ -789,6 +856,14 @@ class SyncService {
           : const drift.Value.absent(),
       weightKg: map['weightKg'] != null
           ? drift.Value((map['weightKg'] as num).toInt())
+          : const drift.Value.absent(),
+      // SYNC-FIX-TOMBSTONE: restaurar el ciclo de vida del soft-delete.
+      // Cloud viejo sin las claves → se asume activo (compatibilidad).
+      isActive: map['isActive'] != null
+          ? drift.Value(map['isActive'] as bool)
+          : const drift.Value(true),
+      deletedAt: map['deletedAt'] != null
+          ? drift.Value(DateTime.parse(map['deletedAt'] as String))
           : const drift.Value.absent(),
       version: (map['version'] as num?)?.toInt() != null
           ? drift.Value((map['version'] as num).toInt())

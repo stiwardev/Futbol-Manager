@@ -35,8 +35,16 @@ class MatchResult {
   final double? homeXg;
   final double? awayXg;
 
-  // Eventos del partido
+  // Eventos del partido (los que permanecían en memoria al terminar;
+  // los expulsados por la poda de memoria van en [archivedEvents])
   final List<MatchEvent> events;
+
+  // FIX-EVENTOS-PODADOS: eventos persistidos durante la simulación por la
+  // poda de memoria (onEventsBatch) y expulsados de MatchState.events.
+  // La unión events ∪ archivedEvents es el historial completo; las stats de
+  // carrera y lesiones DEBEN usar la unión (antes perdían goles/lesiones
+  // tempranos en partidos con >100 eventos).
+  final List<MatchEvent> archivedEvents;
 
   // Resultado
   final String winner; // 'home', 'away', o 'draw'
@@ -72,6 +80,7 @@ class MatchResult {
     this.homeXg,
     this.awayXg,
     required this.events,
+    this.archivedEvents = const [],
     required this.winner,
     DateTime? matchDate,
     this.durationMinutes = 90,
@@ -183,6 +192,7 @@ class MatchResult {
       homeRedCards: matchState.homeRedCards,
       awayRedCards: matchState.awayRedCards,
       events: matchState.events,
+      archivedEvents: List<MatchEvent>.from(matchState.archivedEvents),
       winner: winner,
       matchDate: DateTime.now(),
       durationMinutes: totalDuration,
