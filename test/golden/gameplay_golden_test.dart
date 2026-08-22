@@ -16,7 +16,6 @@ library;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:golden_toolkit/golden_toolkit.dart';
 import 'package:futbol_manager/core/engine/match_engine.dart';
 import 'package:futbol_manager/core/engine/models/team_with_players.dart';
 import 'package:futbol_manager/data/local/database.dart' as db;
@@ -458,17 +457,47 @@ class _StatBar extends StatelessWidget {
 // ═══════════════════════════════════════════════════════════════════════════
 // GOLDEN TESTS
 // ═══════════════════════════════════════════════════════════════════════════
+// OFFLINE-ONLY / MIGRACIÓN: migrados de golden_toolkit (paquete descontinuado)
+// a la API nativa de flutter_test (setSurfaceSize + matchesGoldenFile).
+
+/// Bomba [child] en una superficie fija para captura determinista.
+Future<void> _pumpForGolden(
+  WidgetTester tester,
+  Widget child,
+  Size size, {
+  bool settle = false,
+}) async {
+  await tester.binding.setSurfaceSize(size);
+  addTearDown(() => tester.binding.setSurfaceSize(null));
+  await tester.pumpWidget(
+    MaterialApp(
+      debugShowCheckedModeBanner: false,
+      theme: ThemeData(useMaterial3: true),
+      home: Scaffold(body: child),
+    ),
+  );
+  if (settle) {
+    await tester.pumpAndSettle();
+  } else {
+    await tester.pump();
+  }
+}
+
+/// Compara el widget contra su golden en test/golden/goldens/<name>.png.
+void _expectGolden(WidgetTester tester, Type widgetType, String name) {
+  expectLater(
+    find.byType(widgetType),
+    matchesGoldenFile('goldens/$name.png'),
+  );
+}
 
 void main() {
-  setUpAll(() async {
-    await loadAppFonts();
-  });
-
   // ── Golden: Resultado de partido ──────────────────────────────────────────
 
   group('🖼️ Golden - Pantalla de Resultado de Partido', () {
-    testGoldens('Resultado: victoria local 3-1', (WidgetTester tester) async {
-      await tester.pumpWidgetBuilder(
+    testWidgets('Resultado: victoria local 3-1', (tester) async {
+      await _pumpForGolden(
+        tester,
         MatchResultWidget(
           homeScore: 3,
           awayScore: 1,
@@ -486,14 +515,15 @@ void main() {
             "⚽ Min 78' - Gol de Martial",
           ],
         ),
-        surfaceSize: const Size(400, 700),
+        const Size(400, 700),
       );
 
-      await screenMatchesGolden(tester, 'match_result_home_win');
+      _expectGolden(tester, MatchResultWidget, 'match_result_home_win');
     });
 
-    testGoldens('Resultado: empate 0-0', (WidgetTester tester) async {
-      await tester.pumpWidgetBuilder(
+    testWidgets('Resultado: empate 0-0', (tester) async {
+      await _pumpForGolden(
+        tester,
         MatchResultWidget(
           homeScore: 0,
           awayScore: 0,
@@ -509,14 +539,15 @@ void main() {
             "🧤 Min 85' - Gran parada Raya",
           ],
         ),
-        surfaceSize: const Size(400, 700),
+        const Size(400, 700),
       );
 
-      await screenMatchesGolden(tester, 'match_result_draw');
+      _expectGolden(tester, MatchResultWidget, 'match_result_draw');
     });
 
-    testGoldens('Resultado: goleada 5-0', (WidgetTester tester) async {
-      await tester.pumpWidgetBuilder(
+    testWidgets('Resultado: goleada 5-0', (tester) async {
+      await _pumpForGolden(
+        tester,
         MatchResultWidget(
           homeScore: 5,
           awayScore: 0,
@@ -534,19 +565,17 @@ void main() {
             "⚽ Min 88' - Gol de Bernardo",
           ],
         ),
-        surfaceSize: const Size(400, 700),
+        const Size(400, 700),
       );
 
-      await screenMatchesGolden(tester, 'match_result_landslide');
+      _expectGolden(tester, MatchResultWidget, 'match_result_landslide');
     });
   });
 
   // ── Golden: Tarjeta de jugador ────────────────────────────────────────────
 
   group('🖼️ Golden - Tarjeta de Jugador', () {
-    testGoldens('Tarjeta: jugador élite (rating 90)', (
-      WidgetTester tester,
-    ) async {
+    testWidgets('Tarjeta: jugador élite (rating 90)', (tester) async {
       final elitePlayer = TestPlayerBuilder()
           .withId('elite_1')
           .withName('Lionel Messi')
@@ -557,17 +586,16 @@ void main() {
           .withStats(speed: 85, technique: 95, physical: 72)
           .buildDb();
 
-      await tester.pumpWidgetBuilder(
+      await _pumpForGolden(
+        tester,
         PlayerCardWidget(player: elitePlayer),
-        surfaceSize: const Size(250, 350),
+        const Size(250, 350),
       );
 
-      await screenMatchesGolden(tester, 'player_card_elite');
+      _expectGolden(tester, PlayerCardWidget, 'player_card_elite');
     });
 
-    testGoldens('Tarjeta: jugador promedio (rating 75)', (
-      WidgetTester tester,
-    ) async {
+    testWidgets('Tarjeta: jugador promedio (rating 75)', (tester) async {
       final avgPlayer = TestPlayerBuilder()
           .withId('avg_1')
           .withName('John Doe')
@@ -577,15 +605,16 @@ void main() {
           .withAge(25)
           .buildDb();
 
-      await tester.pumpWidgetBuilder(
+      await _pumpForGolden(
+        tester,
         PlayerCardWidget(player: avgPlayer),
-        surfaceSize: const Size(250, 350),
+        const Size(250, 350),
       );
 
-      await screenMatchesGolden(tester, 'player_card_average');
+      _expectGolden(tester, PlayerCardWidget, 'player_card_average');
     });
 
-    testGoldens('Tarjeta: jugador lesionado', (WidgetTester tester) async {
+    testWidgets('Tarjeta: jugador lesionado', (tester) async {
       final injuredPlayer = TestPlayerBuilder()
           .withId('injured_1')
           .withName('Injured Player')
@@ -596,17 +625,16 @@ void main() {
           .injured()
           .buildDb();
 
-      await tester.pumpWidgetBuilder(
+      await _pumpForGolden(
+        tester,
         PlayerCardWidget(player: injuredPlayer),
-        surfaceSize: const Size(250, 350),
+        const Size(250, 350),
       );
 
-      await screenMatchesGolden(tester, 'player_card_injured');
+      _expectGolden(tester, PlayerCardWidget, 'player_card_injured');
     });
 
-    testGoldens('Tarjeta: joven promesa (rating 65, edad 18)', (
-      WidgetTester tester,
-    ) async {
+    testWidgets('Tarjeta: joven promesa (rating 65, edad 18)', (tester) async {
       final youngPlayer = TestPlayerBuilder()
           .withId('young_1')
           .withName('Young Talent')
@@ -616,22 +644,22 @@ void main() {
           .withAge(18)
           .buildDb();
 
-      await tester.pumpWidgetBuilder(
+      await _pumpForGolden(
+        tester,
         PlayerCardWidget(player: youngPlayer),
-        surfaceSize: const Size(250, 350),
+        const Size(250, 350),
       );
 
-      await screenMatchesGolden(tester, 'player_card_young_talent');
+      _expectGolden(tester, PlayerCardWidget, 'player_card_young_talent');
     });
   });
 
   // ── Golden: Resultado en múltiples dispositivos ───────────────────────────
 
   group('🖼️ Golden - Multi-dispositivo', () {
-    testGoldens('Resultado de partido en iPhone SE (375x667)', (
-      WidgetTester tester,
-    ) async {
-      await tester.pumpWidgetBuilder(
+    testWidgets('Resultado de partido en iPhone SE (375x667)', (tester) async {
+      await _pumpForGolden(
+        tester,
         MatchResultWidget(
           homeScore: 2,
           awayScore: 1,
@@ -643,16 +671,17 @@ void main() {
           awayPossession: 45,
           events: const ["⚽ Min 23' - Gol", "⚽ Min 67' - Gol"],
         ),
-        surfaceSize: const Size(375, 667),
+        const Size(375, 667),
       );
 
-      await screenMatchesGolden(tester, 'match_result_iphone_se');
+      _expectGolden(tester, MatchResultWidget, 'match_result_iphone_se');
     });
 
-    testGoldens('Resultado de partido en iPhone Pro Max (430x932)', (
-      WidgetTester tester,
+    testWidgets('Resultado de partido en iPhone Pro Max (430x932)', (
+      tester,
     ) async {
-      await tester.pumpWidgetBuilder(
+      await _pumpForGolden(
+        tester,
         MatchResultWidget(
           homeScore: 2,
           awayScore: 1,
@@ -664,19 +693,17 @@ void main() {
           awayPossession: 45,
           events: const ["⚽ Min 23' - Gol", "⚽ Min 67' - Gol"],
         ),
-        surfaceSize: const Size(430, 932),
+        const Size(430, 932),
       );
 
-      await screenMatchesGolden(tester, 'match_result_iphone_pro_max');
+      _expectGolden(tester, MatchResultWidget, 'match_result_iphone_pro_max');
     });
   });
 
   // ── Golden: Simulación visual del MatchEngine ─────────────────────────────
 
   group('🖼️ Golden - Simulación del Motor de Partido', () {
-    testGoldens('El motor genera un resultado visual correcto', (
-      WidgetTester tester,
-    ) async {
+    testWidgets('El motor genera un resultado visual correcto', (tester) async {
       final engine = MatchEngine.legacy(seed: 42);
 
       final home = _makeTeam(
@@ -703,7 +730,8 @@ void main() {
           .map((e) => e.description)
           .toList();
 
-      await tester.pumpWidgetBuilder(
+      await _pumpForGolden(
+        tester,
         MatchResultWidget(
           homeScore: result.homeScore,
           awayScore: result.awayScore,
@@ -715,15 +743,17 @@ void main() {
           awayPossession: result.awayPossession,
           events: eventDescriptions,
         ),
-        surfaceSize: const Size(400, 700),
+        const Size(400, 700),
+        settle: true,
       );
 
-      // Este golden se genera con el resultado real del motor
-      // Si el motor cambia y produce resultados diferentes visualmente, fallará
-      await screenMatchesGolden(
+      // Este golden se genera con el resultado real del motor.
+      // Si el motor cambia y produce resultados diferentes visualmente,
+      // fallará.
+      _expectGolden(
         tester,
+        MatchResultWidget,
         'match_engine_visual_result',
-        customPump: (tester) async => tester.pumpAndSettle(),
       );
     });
   });

@@ -51,17 +51,14 @@ class CompetitionsScreen extends StatelessWidget {
                       db.League? userEntry;
                       final table = leagueSnap.data;
                       if (table != null && teamId.isNotEmpty) {
-                        try {
-                          userEntry = table.firstWhere(
-                            (entry) => entry.teamId == teamId,
-                          );
-                        } catch (_) {
-                          // TABLA-FIX: si el equipo no está en la tabla, NO usar
-                          // el líder (antes `table.first` mostraba la posición
-                          // del 1º como propia). Se deja null → se usa el valor
-                          // guardado en gameState.
-                          userEntry = null;
-                        }
+                        // TABLA-FIX: sin excepción como control de flujo. Si
+                        // el equipo no está en la tabla se deja null → se usa
+                        // el valor guardado en gameState (nunca la posición
+                        // del líder).
+                        final matches = table.where(
+                          (entry) => entry.teamId == teamId,
+                        );
+                        userEntry = matches.isEmpty ? null : matches.first;
                       }
 
                       final effectiveLeaguePosition =

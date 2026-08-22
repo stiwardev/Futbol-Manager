@@ -90,8 +90,13 @@ class _DashboardScreenState extends State<DashboardScreen> {
     SharedPreferences prefs;
     try {
       prefs = await SharedPreferences.getInstance();
-    } catch (_) {
+    } catch (e) {
       // Platform plugin not available (e.g. widget tests). Skip welcome flow.
+      // FIX-LOG: rastreo sin ruido; en producción este catch no debería
+      // ejecutarse nunca (SharedPreferences existe en todas las plataformas
+      // soportadas).
+      debugPrint('⚠️ dashboard: SharedPreferences ilegible, se omite '
+          'mensaje de bienvenida: $e');
       return;
     }
 

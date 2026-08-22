@@ -265,7 +265,10 @@ class SponsorshipService {
     try {
       final gameState = await _dataManager.gameStateRepository.getGameState();
       return gameState?.currentSeason;
-    } catch (_) {
+    } catch (e) {
+      // FIX-LOG: sin temporada, los ingresos de patrocinio no se registran
+      // con temporada; conviene rastrear por qué falló la lectura.
+      debugPrint('⚠️ sponsorship: currentSeason ilegible: $e');
       return null;
     }
   }

@@ -11,6 +11,7 @@ import 'views/auth/auth_start_screen.dart';
 import 'views/team_selection/country_team_selection_screen.dart';
 import 'views/error_app.dart';
 import 'data/data_manager.dart';
+import 'data/local/database.dart' as db;
 import 'models/models.dart' as models;
 import 'core/logging/app_logger.dart';
 
@@ -189,14 +190,7 @@ class _FutbolManagerAppState extends State<FutbolManagerApp> {
     try {
       final gameState = await widget.dataManager.gameStateRepository
           .getGameState();
-      // GAMESTATE-FIX: hidratar el GameState en memoria con los valores reales
-      // de la BD. Antes se quedaba en €618M/92%/88% fijos → pantallas como
-      // Infraestructura (que usan GameStateScope) mostraban dinero incorrecto.
-      if (gameState != null) {
-        _gameState.setFundsMillions(gameState.fundsMillions);
-        _gameState.setEnergyPct(gameState.energyPct);
-        _gameState.setApprovalPct(gameState.approvalPct);
-      }
+      await _hydrateGameState(gameState);
       if (gameState != null && (gameState.teamId?.isNotEmpty ?? false)) {
         // Try to get the team to verify it exists
         final dbTeam = await widget.dataManager.teamRepository.getTeam(
@@ -281,6 +275,27 @@ class _FutbolManagerAppState extends State<FutbolManagerApp> {
       // rutas mandaba de vuelta a la pantalla de bienvenida con partida activa.
       _hasTeamSelected = true;
     });
+    // BUGFIX-HIDRATACION: al crear una carrera a mitad de sesión (primera
+    // partida o "Empezar nueva partida") el GameState en memoria seguía con
+    // los defaults 618M/92%/88% o con los valores de la carrera anterior →
+    // Infraestructura mostraba dinero/energía/aprobación falsos hasta
+    // reiniciar. Se hidrata desde la BD recién escrita.
+    unawaited(
+      widget.dataManager.gameStateRepository
+          .getGameState()
+          .then(_hydrateGameState),
+    );
+  }
+
+  /// GAMESTATE-FIX: hidrata el GameState en memoria con los valores reales de
+  /// la BD. Antes se quedaba en €618M/92%/88% fijos → pantallas como
+  /// Infraestructura (que usan GameStateScope) mostraban dinero incorrecto.
+  Future<void> _hydrateGameState([db.GameState? gameState]) async {
+    gameState ??= await widget.dataManager.gameStateRepository.getGameState();
+    if (gameState == null || !mounted) return;
+    _gameState.setFundsMillions(gameState.fundsMillions);
+    _gameState.setEnergyPct(gameState.energyPct);
+    _gameState.setApprovalPct(gameState.approvalPct);
   }
 
   /// OFFLINE-ONLY: borra TODOS los datos locales de partida (SQLite) y
