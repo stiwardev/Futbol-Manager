@@ -14,6 +14,7 @@ library;
 import 'package:flutter/foundation.dart';
 import '../../data/data_manager.dart';
 import '../../data/local/database.dart' as db;
+import '../logging/app_logger.dart';
 import '../models/financial_models.dart';
 
 class PlayerValuationService {
@@ -61,8 +62,11 @@ class PlayerValuationService {
           }
         }
       }
-    } catch (_) {
+    } catch (e) {
       // Fallback to default if method unavailable
+      AppLogger.warning(
+        'player_valuation: años de contrato no calculables, se usa 1: $e',
+      );
       contractYears = 1;
     }
 

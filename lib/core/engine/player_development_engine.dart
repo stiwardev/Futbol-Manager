@@ -2,6 +2,7 @@ import 'dart:math';
 import 'package:flutter/foundation.dart';
 import '../../data/data_manager.dart';
 import '../../data/local/database.dart' as db;
+import '../logging/app_logger.dart';
 import '../services/player_rating_changes_service.dart';
 import '../services/interfaces.dart';
 import '../services/game_clock.dart';
@@ -909,7 +910,12 @@ class PlayerDevelopmentEngine implements DevelopmentEngine {
         currentSeason: gs?.currentSeason,
         currentGameweek: gs?.currentGameweek ?? 1,
       );
-    } catch (_) {
+    } catch (e) {
+      // FIX-LOG: la noticia saldría con fecha real y NO con la del juego.
+      AppLogger.warning(
+        'development: sin GameState, noticia con fecha real en vez de '
+        'fecha de juego: $e',
+      );
       gameDate = DateTime.now().toIso8601String().substring(0, 10);
     }
 

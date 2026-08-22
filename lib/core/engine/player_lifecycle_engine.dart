@@ -4,6 +4,7 @@ import 'package:drift/drift.dart' show Value, Variable;
 import '../../data/data_manager.dart';
 import '../../data/local/database.dart' as db;
 import '../history/world_history_service.dart';
+import '../logging/app_logger.dart';
 import '../models/player_personality.dart';
 import '../services/news_generator_service.dart';
 import '../utils/position_helper.dart';
@@ -183,7 +184,12 @@ class PlayerLifecycleEngine {
         return endDate.isBefore(DateTime.now());
       }
       return endDate.year <= seasonEndYear;
-    } catch (_) {
+    } catch (e) {
+      // FIX-LOG: false = "no expirado"; un contrato corrupto quedaría activo
+      // para siempre. Debe ser rastreable.
+      AppLogger.warning(
+        'lifecycle: fecha de contrato no parseable, tratada como vigente: $e',
+      );
       return false;
     }
   }

@@ -230,8 +230,12 @@ class AITransferService implements TransferService {
           final activeLoans = await _dataManager.playerLoanRepository
               .getActiveLoansForPlayer(candidate.id);
           if (activeLoans.isNotEmpty) continue;
-        } catch (_) {
+        } catch (e) {
           // Si la consulta falla, mejor no ofrecer por este jugador.
+          AppLogger.warning(
+            'ai_transfer_service: préstamos de ${candidate.id} '
+            'ilegibles, oferta omitida: $e',
+          );
           continue;
         }
 
@@ -679,7 +683,13 @@ class AITransferService implements TransferService {
     try {
       userTeamId =
           (await _dataManager.gameStateRepository.getGameState())?.teamId;
-    } catch (_) {}
+    } catch (e) {
+      // FIX-LOG: sin GameState no se puede excluir al equipo del usuario de
+      // las ventas automáticas IA; se continúa con el fallback.
+      AppLogger.warning(
+        'ai_transfer_service: no se pudo leer GameState (ventas IA): $e',
+      );
+    }
 
     final suitable = allPlayers.where((player) {
       // Excluir jugadores del mismo equipo

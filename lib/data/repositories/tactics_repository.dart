@@ -1,4 +1,5 @@
 import '../local/database.dart' as db;
+import '../../core/logging/app_logger.dart';
 import '../firebase/firebase_service.dart';
 import '../sync/sync_service.dart';
 import 'package:drift/drift.dart' as drift;
@@ -255,7 +256,13 @@ class TacticsRepository {
     try {
       final positions = await getPlayerPositions(tacticId);
       return positions.map((p) => p.playerId).toSet();
-    } catch (_) {
+    } catch (e) {
+      // FIX-LOG: devolver vacío hace que el motor auto-seleccione y pierda
+      // la alineación guardada; debe quedar rastro de por qué falló.
+      AppLogger.warning(
+        'tactics_repo: alineación de $tacticId ilegible, el motor '
+        'auto-seleccionará: $e',
+      );
       return {};
     }
   }
