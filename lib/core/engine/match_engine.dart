@@ -607,7 +607,7 @@ class MatchEngine implements MatchService {
 
   /// Crea un evento de gol
   ///
-  /// DECISIÓN DE DISEÑO (BUG-G01, docs/GAMEPLAY_BUGS.md): este motor NO genera
+  /// DECISIÓN DE DISEÑO (BUG-G01): este motor NO genera
   /// autogoles. El antiguo BUG-G01 (doble conteo en autogoles) se resolvió
   /// eliminando la generación de autogoles del engine; `MatchEventGenerator`
   /// conserva la ruta `isOwnGoal` solo para tests. Si algún día se quieren
