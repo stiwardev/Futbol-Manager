@@ -1,10 +1,9 @@
 import 'package:flutter/material.dart';
 
-/// ErrorApp: Pantalla de error definitivo cuando la app no puede inicializar
-/// Se muestra si Firebase falla O si DataManager no puede inicializarse
+/// ErrorApp: Pantalla de error definitivo cuando la app no puede inicializar.
+/// OFFLINE-ONLY: solo aparece si DataManager (SQLite) no puede inicializarse.
 class ErrorApp extends StatelessWidget {
   final String error;
-  final bool isFirebaseError;
   final StackTrace? stackTrace;
 
   /// C2-FIX: acción del botón "Reintentar". Si es null, el botón queda inerte
@@ -14,7 +13,6 @@ class ErrorApp extends StatelessWidget {
   const ErrorApp({
     super.key,
     required this.error,
-    this.isFirebaseError = false,
     this.stackTrace,
     this.onRetry,
   });
@@ -64,9 +62,7 @@ class ErrorApp extends StatelessWidget {
 
                   // Error type
                   Text(
-                    isFirebaseError
-                        ? 'Error de conectividad con Firebase'
-                        : 'Error inicializando base de datos',
+                    'Error inicializando base de datos',
                     textAlign: TextAlign.center,
                     style: Theme.of(
                       context,

@@ -1,76 +1,36 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:futbol_manager/data/data_manager.dart';
-import 'package:futbol_manager/data/firebase/firebase_config.dart';
-import 'package:futbol_manager/main.dart';
-import 'package:futbol_manager/views/auth/auth_start_screen.dart';
+import 'package:futbol_manager/data/firebase/firebase_service.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
-  // FIX-OFFLINE-FALLBACK: regresiones del arranque degradado sin nube.
-  group('FirebaseConfig (placeholders)', () {
-    test('detecta credenciales placeholder y deshabilita la nube', () {
-      FirebaseConfig.resetCache();
-      addTearDown(FirebaseConfig.resetCache);
-
-      // El repo no tiene credenciales reales commiteadas: en un entorno de
-      // CI/test las opciones son siempre placeholders → nube OFF.
-      expect(FirebaseConfig.platformConfigured, isFalse);
-      expect(FirebaseConfig.isCloudAvailable, isFalse);
+  // OFFLINE-ONLY: regresiones del modo 100% local tras eliminar Firebase.
+  group('FirebaseService (identidad local)', () {
+    setUp(() {
+      SharedPreferences.setMockInitialValues({});
     });
 
-    test('platformOptions es determinista y tiene projectId', () {
-      expect(FirebaseConfig.platformOptions.projectId, isNotEmpty);
-    });
-  });
+    test('currentUserId/localUserId son el mismo id persistente', () async {
+      final service = FirebaseService();
 
-  group('Modo offline en AuthStartScreen', () {
-    late DataManager dataManager;
+      expect(service.currentUserId, isNull);
+      await service.ensureGuestUserId();
 
-    setUp(() async {
-      dataManager = DataManager.test();
-      await dataManager.initialize();
-    });
+      expect(service.currentUserId, isNotNull);
+      expect(service.currentUserId, startsWith('guest_'));
+      expect(service.localUserId, service.currentUserId);
 
-    tearDown(() async {
-      try {
-        await dataManager.database.clearAllData();
-      } catch (_) {}
-      try {
-        await dataManager.dispose();
-      } catch (_) {}
+      // Determinista: llamar de nuevo no regenera el id.
+      await service.ensureGuestUserId();
+      expect(service.localUserId, service.currentUserId);
     });
 
-    testWidgets(
-      'muestra aviso no bloqueante cuando cloudAvailable=false',
-      (tester) async {
-        await tester.pumpWidget(
-          FutbolManagerApp(dataManager: dataManager, cloudAvailable: false),
-        );
-        await tester.pumpAndSettle(const Duration(seconds: 1));
+    test('test mode devuelve ids deterministas', () async {
+      final service = FirebaseService(testMode: true);
+      await service.ensureGuestUserId();
 
-        // La app arranca normal (no hay ErrorApp bloqueante)…
-        expect(find.byType(AuthStartScreen), findsOneWidget);
-        // …con el banner de modo sin conexión visible…
-        expect(find.byIcon(Icons.cloud_off_rounded), findsOneWidget);
-        expect(find.textContaining('Modo sin conexión'), findsOneWidget);
-        // …y el botón de invitado sigue disponible.
-        expect(find.text('Continuar como invitado'), findsOneWidget);
-        expect(tester.takeException(), isNull);
-      },
-    );
-
-    testWidgets(
-      'NO muestra el aviso cuando la nube está disponible',
-      (tester) async {
-        await tester.pumpWidget(
-          FutbolManagerApp(dataManager: dataManager, cloudAvailable: true),
-        );
-        await tester.pumpAndSettle(const Duration(seconds: 1));
-
-        expect(find.byType(AuthStartScreen), findsOneWidget);
-        expect(find.byIcon(Icons.cloud_off_rounded), findsNothing);
-        expect(tester.takeException(), isNull);
-      },
-    );
+      expect(service.currentUserId, 'test_user');
+      expect(service.localUserId, 'test_user');
+    });
   });
 }

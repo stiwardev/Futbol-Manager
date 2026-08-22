@@ -1,4 +1,4 @@
-import 'package:flutter/foundation.dart' show debugPrint;
+﻿import 'package:flutter/foundation.dart' show debugPrint;
 import '../local/database.dart' as db;
 import '../firebase/firebase_service.dart';
 import '../sync/sync_service.dart';
@@ -71,7 +71,7 @@ class MatchRepository {
       if (userId == null) {
         AppLogger.throwEntityNotFound(
           entityId: 'local_user',
-          entityType: 'FirebaseAuth',
+          entityType: 'LocalDB',
         );
       }
 
@@ -139,7 +139,7 @@ class MatchRepository {
       if (userId == null) {
         AppLogger.throwEntityNotFound(
           entityId: 'local_user',
-          entityType: 'FirebaseAuth',
+          entityType: 'LocalDB',
         );
       }
 
@@ -194,7 +194,7 @@ class MatchRepository {
       if (userId == null) {
         AppLogger.throwEntityNotFound(
           entityId: 'local_user',
-          entityType: 'FirebaseAuth',
+          entityType: 'LocalDB',
         );
       }
 
@@ -279,7 +279,7 @@ class MatchRepository {
       if (userId == null) {
         AppLogger.throwEntityNotFound(
           entityId: 'local_user',
-          entityType: 'FirebaseAuth',
+          entityType: 'LocalDB',
         );
       }
 

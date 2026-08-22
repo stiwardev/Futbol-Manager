@@ -1,4 +1,4 @@
-import '../local/database.dart' as db;
+﻿import '../local/database.dart' as db;
 import '../firebase/firebase_service.dart';
 import '../sync/sync_service.dart';
 import 'package:drift/drift.dart' as drift;
@@ -71,7 +71,7 @@ class GameStateRepository {
       // ✅ Excepción específica, no genérica
       AppLogger.throwEntityNotFound(
         entityId: 'local_user',
-        entityType: 'FirebaseAuth',
+        entityType: 'LocalDB',
       );
     }
 
@@ -233,7 +233,7 @@ class GameStateRepository {
       if (userId == null) {
         AppLogger.throwEntityNotFound(
           entityId: 'local_user',
-          entityType: 'FirebaseAuth',
+          entityType: 'LocalDB',
         );
       }
 
@@ -293,7 +293,7 @@ class GameStateRepository {
     if (userId == null) {
       AppLogger.throwEntityNotFound(
         entityId: 'local_user',
-        entityType: 'FirebaseAuth',
+        entityType: 'LocalDB',
       );
     }
 
@@ -328,7 +328,7 @@ class GameStateRepository {
     if (userId == null) {
       AppLogger.throwEntityNotFound(
         entityId: 'local_user',
-        entityType: 'FirebaseAuth',
+        entityType: 'LocalDB',
       );
     }
 
@@ -355,7 +355,7 @@ class GameStateRepository {
     if (userId == null) {
       AppLogger.throwEntityNotFound(
         entityId: 'local_user',
-        entityType: 'FirebaseAuth',
+        entityType: 'LocalDB',
       );
     }
 
@@ -386,7 +386,7 @@ class GameStateRepository {
     if (userId == null) {
       AppLogger.throwEntityNotFound(
         entityId: 'local_user',
-        entityType: 'FirebaseAuth',
+        entityType: 'LocalDB',
       );
     }
 
@@ -539,7 +539,7 @@ class GameStateRepository {
     if (userId == null) {
       AppLogger.throwEntityNotFound(
         entityId: 'local_user',
-        entityType: 'FirebaseAuth',
+        entityType: 'LocalDB',
       );
     }
 
@@ -577,7 +577,7 @@ class GameStateRepository {
     if (userId == null) {
       AppLogger.throwEntityNotFound(
         entityId: 'local_user',
-        entityType: 'FirebaseAuth',
+        entityType: 'LocalDB',
       );
     }
 

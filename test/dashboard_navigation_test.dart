@@ -34,7 +34,7 @@ void main() {
   testWidgets('Navegación a selección de equipo', (WidgetTester tester) async {
     await tester.pumpWidget(FutbolManagerApp(dataManager: dataManager));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Continuar como invitado'));
+    await tester.tap(find.text('Empezar a jugar'));
     await tester.pumpAndSettle();
     expect(find.byType(CountryTeamSelectionScreen), findsOneWidget);
   });

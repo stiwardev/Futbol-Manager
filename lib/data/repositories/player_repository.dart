@@ -1,4 +1,4 @@
-import '../local/database.dart' as db;
+﻿import '../local/database.dart' as db;
 import '../firebase/firebase_service.dart';
 import '../sync/sync_service.dart';
 import '../../models/player_model.dart';
@@ -122,7 +122,7 @@ class PlayerRepository {
     if (userId == null) {
       AppLogger.throwEntityNotFound(
         entityId: 'local_user',
-        entityType: 'FirebaseAuth',
+        entityType: 'LocalDB',
       );
     }
 
@@ -431,11 +431,8 @@ class PlayerRepository {
 
         await _database.updatePlayer(updated);
 
-        // Add to sync queue for deletion
-        final userId = _firebaseService?.currentUserId;
-        if (userId != null) {
-          await _firebaseService?.deletePlayer(userId, id);
-        }
+        // OFFLINE-ONLY: antes se encaba el borrado al cloud aquí; ya no hay
+        // backend. El soft-delete local es la fuente de verdad.
 
         // ✅ LOG
         AppLogger.dataOperation(

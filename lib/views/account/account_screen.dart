@@ -37,9 +37,9 @@ class _AccountScreenState extends State<AccountScreen> {
   }
 
   String _sessionSubtitle(AuthSession? session) {
-    if (session == null) return 'Debes iniciar sesión o entrar como invitado.';
+    if (session == null) return 'Aún no has empezado a jugar.';
     if (session.isGuest) {
-      return 'Estás jugando como invitado. Puedes vincular una cuenta luego.';
+      return 'Juegas en modo local. Tu progreso se guarda en este dispositivo.';
     }
     return session.email?.isNotEmpty == true
         ? session.email!
@@ -64,9 +64,7 @@ class _AccountScreenState extends State<AccountScreen> {
 
     final isConnected = hasSession && (session?.isGuest == false);
     final statusLabel = isConnected ? 'Conectado' : 'Modo local';
-    final statusHint = isConnected
-        ? 'Tu cuenta puede guardar backups en la nube.'
-        : 'Juega local o entra con cuenta para backups.';
+    final statusHint = 'Tu progreso se guarda en este dispositivo.';
 
     final statusChipBg = isConnected
         ? AppColors.green.withValues(alpha: 0.14)
@@ -246,7 +244,7 @@ class _AccountScreenState extends State<AccountScreen> {
                                   backgroundColor: surf,
                                 ),
                                 child: Text(
-                                  hasSession ? 'Cerrar sesión' : 'Ir a login',
+                                  hasSession ? 'Cerrar sesión' : 'Inicio',
                                   style: TextStyle(
                                     fontSize: 13,
                                     fontWeight: FontWeight.w800,
@@ -313,7 +311,7 @@ class _AccountScreenState extends State<AccountScreen> {
                         ),
                         const SizedBox(height: 8),
                         Text(
-                          'Esta pantalla gestiona tu sesión. Para iniciar sesión como Email/Google o entrar como invitado, usa la pantalla inicial (se abre al cerrar sesión o cambiar cuenta).',
+                          'Esta pantalla gestiona tu sesión local. Para empezar de nuevo o cambiar de equipo, usa la pantalla inicial (se abre al cerrar sesión).',
                           style: TextStyle(
                             fontSize: 12,
                             color: textS,
