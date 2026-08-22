@@ -544,7 +544,11 @@ class TimeManager {
         if (activeObjectives.isNotEmpty) {
           score += (activeObjectives.length * 3).clamp(0, 12);
         }
-      } catch (_) {}
+      } catch (e) {
+        // N2-FIX: la aprobación no debe romperse por esto, pero el fallo de
+        // lectura de objetivos quedaba invisible.
+        debugPrint('⚠️ Objetivos ilegibles para aprobación directiva: $e');
+      }
 
       final finalApproval = score.clamp(10, 99);
       await _gameStateRepo.updateApproval(finalApproval);
@@ -681,6 +685,11 @@ class TimeManager {
       }
 
       // 3. Simular partido en modo rápido
+      // LINEUP-FIX: cargar la alineación guardada de cada equipo; si no hay,
+      // el motor auto-selecciona el mejor XI por formación.
+      final homeXI = await _tacticsRepo.getStartingPlayerIds(homeTactic.id);
+      final awayXI = await _tacticsRepo.getStartingPlayerIds(awayTactic.id);
+
       final engine = MatchEngine.legacy();
       final result = await engine.simulateMatch(
         matchId: match.id,
@@ -689,6 +698,8 @@ class TimeManager {
         homeTactic: homeTactic,
         awayTactic: awayTactic,
         fastMode: true, // Simulación instantánea
+        homeStartingXI: homeXI.isEmpty ? null : homeXI,
+        awayStartingXI: awayXI.isEmpty ? null : awayXI,
         // Optimización de memoria: persiste eventos incrementalmente
         onEventsBatch: (matchId, events) async {
           await _matchRepo.batchInsertMatchEvents(matchId, events);

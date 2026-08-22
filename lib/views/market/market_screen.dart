@@ -7,6 +7,7 @@ import '../../core/services/game_clock.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/ui/fm_top_bar.dart';
 import '../../core/utils/position_helper.dart';
+import '../../core/utils/market_values.dart';
 import '../../core/utils/responsive.dart';
 import '../../data/data_manager.dart';
 import '../../data/local/database.dart' as db;
@@ -2944,62 +2945,9 @@ class _MarketScreenState extends State<MarketScreen>
   // ══════════════════════════════════════════════════════════════════════════
 
   int _estimateMarketValue(int rating, [int age = 27, int? potential]) {
-    // Base por rating
-    double base;
-    if (rating >= 90) {
-      base = 120000000;
-    } else if (rating >= 87) {
-      base = 90000000;
-    } else if (rating >= 85) {
-      base = 65000000;
-    } else if (rating >= 82) {
-      base = 45000000;
-    } else if (rating >= 80) {
-      base = 30000000;
-    } else if (rating >= 77) {
-      base = 18000000;
-    } else if (rating >= 75) {
-      base = 12000000;
-    } else if (rating >= 72) {
-      base = 7000000;
-    } else if (rating >= 70) {
-      base = 4000000;
-    } else if (rating >= 65) {
-      base = 2000000;
-    } else {
-      base = 800000;
-    }
-
-    // Ajuste por edad
-    double ageMultiplier;
-    if (age <= 20) {
-      ageMultiplier = 1.4;
-    } else if (age <= 23) {
-      ageMultiplier = 1.25;
-    } else if (age <= 26) {
-      ageMultiplier = 1.1;
-    } else if (age <= 29) {
-      ageMultiplier = 0.95;
-    } else if (age <= 32) {
-      ageMultiplier = 0.75;
-    } else {
-      ageMultiplier = 0.5;
-    }
-
-    // Ajuste por potencial
-    double potMultiplier = 1.0;
-    if (potential != null) {
-      final gap = potential - rating;
-      if (gap >= 15) {
-        potMultiplier = 1.3;
-      } else if (gap >= 10) {
-        potMultiplier = 1.15;
-      } else if (gap >= 5) {
-        potMultiplier = 1.05;
-      }
-    }
-
-    return (base * ageMultiplier * potMultiplier).round();
+    // VAL-FIX: delega en la valoración canónica compartida (misma tabla que
+    // usan las promociones de cantera y el resto del juego).
+    return MarketValues.estimate(rating: rating, age: age, potential: potential);
   }
 
   String _formatPrice(int value) {

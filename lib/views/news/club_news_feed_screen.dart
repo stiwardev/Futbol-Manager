@@ -4,8 +4,34 @@ import '../../core/ui/fm_top_bar.dart';
 import '../../data/data_manager.dart';
 import '../../data/local/database.dart' as db;
 
-class ClubNewsFeedScreen extends StatelessWidget {
+class ClubNewsFeedScreen extends StatefulWidget {
   const ClubNewsFeedScreen({super.key});
+
+  @override
+  State<ClubNewsFeedScreen> createState() => _ClubNewsFeedScreenState();
+}
+
+class _ClubNewsFeedScreenState extends State<ClubNewsFeedScreen> {
+  // BETA2c-FIX: filtro por categoría real (antes el diálogo solo mostraba un
+  // SnackBar sin filtrar nada).
+  String _selectedCategory = 'all';
+
+  static const Map<String, String> _categoryLabels = {
+    'all': 'Todas',
+    'mercado': 'Transferencias',
+    'resultados': 'Resultados',
+    'rumores': 'Rumores',
+    'premios': 'Premios',
+    'lesiones': 'Lesiones',
+  };
+
+  bool _matchesCategory(db.NewsItem news) {
+    if (_selectedCategory == 'all') return true;
+    if (_selectedCategory == 'mercado') {
+      return news.category == 'mercado' || news.category == 'transfer';
+    }
+    return news.category == _selectedCategory;
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -28,9 +54,10 @@ class ClubNewsFeedScreen extends StatelessWidget {
           children: [
             FmTopBar(
               title: 'NOTICIAS',
-              // FIX-AUDIT-BETA2c: filtro OCULTO en beta — el diálogo solo
-              // mostraba un SnackBar sin filtrar nada. Se reactivará cuando
-              // aplique _selectedCategory sobre la lista.
+              trailing: _FilterButton(
+                isActive: _selectedCategory != 'all',
+                onPressed: () => _showFilterDialog(context),
+              ),
             ),
 
             // ── Content from database ──────────────────────────────────────
@@ -44,9 +71,9 @@ class ClubNewsFeedScreen extends StatelessWidget {
                     );
                   }
 
-                  final newsList = snapshot.data ?? [];
+                  final allNews = snapshot.data ?? [];
 
-                  if (newsList.isEmpty) {
+                  if (allNews.isEmpty) {
                     return Center(
                       child: Column(
                         mainAxisAlignment: MainAxisAlignment.center,
@@ -59,6 +86,30 @@ class ClubNewsFeedScreen extends StatelessWidget {
                           const SizedBox(height: 16),
                           Text(
                             'No hay noticias',
+                            style: TextStyle(fontSize: 16, color: textS),
+                          ),
+                        ],
+                      ),
+                    );
+                  }
+
+                  final newsList = allNews
+                      .where(_matchesCategory)
+                      .toList();
+
+                  if (newsList.isEmpty) {
+                    return Center(
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Icon(
+                            Icons.filter_alt_off_rounded,
+                            size: 64,
+                            color: textS.withValues(alpha: 0.5),
+                          ),
+                          const SizedBox(height: 16),
+                          Text(
+                            'Sin noticias en "${_categoryLabels[_selectedCategory]}"',
                             style: TextStyle(fontSize: 16, color: textS),
                           ),
                         ],
@@ -391,76 +442,63 @@ class ClubNewsFeedScreen extends StatelessWidget {
     return 'Hace ${diff.inDays} días';
   }
 
-  // FIX-AUDIT-BETA2c: reservado para el filtro real por categoría.
-  // ignore: unused_element
   void _showFilterDialog(BuildContext context) {
     showDialog(
       context: context,
-      builder: (BuildContext context) {
+      builder: (BuildContext dialogContext) {
         return AlertDialog(
           backgroundColor: AppColors.surface(context),
           title: Text(
             'Filtrar noticias',
             style: TextStyle(color: AppColors.textP(context)),
           ),
-          content: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                'Filtros por categoría:',
-                style: TextStyle(color: AppColors.textS(context), fontSize: 14),
-              ),
-              const SizedBox(height: 16),
-              _buildFilterOption(context, 'Todas', Icons.grid_view_rounded),
-              _buildFilterOption(
-                context,
-                'Transferencias',
-                Icons.swap_horiz_rounded,
-              ),
-              _buildFilterOption(
-                context,
-                'Resultados',
-                Icons.sports_soccer_rounded,
-              ),
-              _buildFilterOption(
-                context,
-                'Rumores',
-                Icons.chat_bubble_outline_rounded,
-              ),
-              _buildFilterOption(
-                context,
-                'Premios',
-                Icons.emoji_events_rounded,
-              ),
-              _buildFilterOption(
-                context,
-                'Lesiones',
-                Icons.medical_services_rounded,
-              ),
-              const SizedBox(height: 12),
-              Container(
-                padding: const EdgeInsets.all(12),
-                decoration: BoxDecoration(
-                  color: AppColors.primary.withValues(alpha: 0.1),
-                  borderRadius: BorderRadius.circular(8),
-                  border: Border.all(
-                    color: AppColors.primary.withValues(alpha: 0.3),
-                  ),
+          content: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Mostrar por categoría:',
+                  style:
+                      TextStyle(color: AppColors.textS(context), fontSize: 14),
                 ),
-                child: Text(
-                  'Los filtros personalizados estarán disponibles en una próxima actualización.',
-                  style: TextStyle(
-                    color: AppColors.textS(context),
-                    fontSize: 12,
-                  ),
+                const SizedBox(height: 16),
+                _buildFilterOption(
+                  dialogContext,
+                  categoryKey: 'all',
+                  icon: Icons.grid_view_rounded,
                 ),
-              ),
-            ],
+                _buildFilterOption(
+                  dialogContext,
+                  categoryKey: 'mercado',
+                  icon: Icons.swap_horiz_rounded,
+                ),
+                _buildFilterOption(
+                  dialogContext,
+                  categoryKey: 'resultados',
+                  icon: Icons.sports_soccer_rounded,
+                ),
+                _buildFilterOption(
+                  dialogContext,
+                  categoryKey: 'rumores',
+                  icon: Icons.chat_bubble_outline_rounded,
+                ),
+                _buildFilterOption(
+                  dialogContext,
+                  categoryKey: 'premios',
+                  icon: Icons.emoji_events_rounded,
+                ),
+                _buildFilterOption(
+                  dialogContext,
+                  categoryKey: 'lesiones',
+                  icon: Icons.medical_services_rounded,
+                ),
+              ],
+            ),
           ),
           actions: [
             TextButton(
-              onPressed: () => Navigator.pop(context),
+              onPressed: () => Navigator.pop(dialogContext),
               child: const Text('CERRAR'),
             ),
           ],
@@ -469,46 +507,90 @@ class ClubNewsFeedScreen extends StatelessWidget {
     );
   }
 
-  // ignore: unused_element
-  Widget _buildFilterOption(BuildContext context, String label, IconData icon) {
+  Widget _buildFilterOption(
+    BuildContext dialogContext, {
+    required String categoryKey,
+    required IconData icon,
+  }) {
+    final isSelected = _selectedCategory == categoryKey;
     return Padding(
       padding: const EdgeInsets.only(bottom: 8),
       child: Material(
         color: Colors.transparent,
         child: InkWell(
           onTap: () {
-            Navigator.pop(context);
-            ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(
-                content: Text('Filtro "$label" seleccionado'),
-                behavior: SnackBarBehavior.floating,
-                duration: const Duration(seconds: 2),
-              ),
-            );
+            setState(() => _selectedCategory = categoryKey);
+            Navigator.pop(dialogContext);
           },
           borderRadius: BorderRadius.circular(8),
           child: Container(
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
             decoration: BoxDecoration(
-              border: Border.all(color: AppColors.div(context)),
+              color: isSelected
+                  ? AppColors.primary.withValues(alpha: 0.12)
+                  : Colors.transparent,
+              border: Border.all(
+                color: isSelected
+                    ? AppColors.primary
+                    : AppColors.div(context),
+              ),
               borderRadius: BorderRadius.circular(8),
             ),
             child: Row(
               children: [
-                Icon(icon, color: AppColors.primary, size: 20),
+                Icon(
+                  icon,
+                  color: isSelected ? AppColors.primary : AppColors.textS(context),
+                  size: 20,
+                ),
                 const SizedBox(width: 12),
-                Text(
-                  label,
-                  style: TextStyle(
-                    color: AppColors.textP(context),
-                    fontWeight: FontWeight.w600,
+                Expanded(
+                  child: Text(
+                    _categoryLabels[categoryKey] ?? categoryKey,
+                    style: TextStyle(
+                      color: AppColors.textP(context),
+                      fontWeight: FontWeight.w600,
+                    ),
                   ),
                 ),
+                if (isSelected)
+                  Icon(
+                    Icons.check_circle_rounded,
+                    color: AppColors.primary,
+                    size: 20,
+                  ),
               ],
             ),
           ),
         ),
       ),
+    );
+  }
+}
+
+// ── Filter button for the top bar ─────────────────────────────────────────────
+
+class _FilterButton extends StatelessWidget {
+  final bool isActive;
+  final VoidCallback onPressed;
+
+  const _FilterButton({required this.isActive, required this.onPressed});
+
+  @override
+  Widget build(BuildContext context) {
+    return IconButton(
+      icon: Badge(
+        isLabelVisible: isActive,
+        smallSize: 8,
+        child: Icon(
+          Icons.filter_list_rounded,
+          color: isActive
+              ? AppColors.primary
+              : AppColors.textS(context),
+        ),
+      ),
+      tooltip: 'Filtrar por categoría',
+      onPressed: onPressed,
     );
   }
 }

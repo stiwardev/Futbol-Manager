@@ -15,8 +15,17 @@ class AuthStartScreen extends StatefulWidget {
 class _AuthStartScreenState extends State<AuthStartScreen> {
   static const String _bannerAsset = 'assets/images/auth_banner.png';
 
+  final TextEditingController _emailController = TextEditingController();
+  final TextEditingController _passwordController = TextEditingController();
+  final FocusNode _passwordFocusNode = FocusNode();
+  bool _isLoading = false;
+  bool _obscurePassword = true;
+
   @override
   void dispose() {
+    _emailController.dispose();
+    _passwordController.dispose();
+    _passwordFocusNode.dispose();
     super.dispose();
   }
 
@@ -24,6 +33,42 @@ class _AuthStartScreenState extends State<AuthStartScreen> {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(content: Text(msg), behavior: SnackBarBehavior.floating),
     );
+  }
+
+  Future<void> _submitAuth({required bool createAccount}) async {
+    if (_isLoading) return;
+    final email = _emailController.text.trim();
+    final password = _passwordController.text;
+
+    if (email.isEmpty || !email.contains('@')) {
+      _toast('Ingresa un email válido.');
+      return;
+    }
+    if (password.length < 6) {
+      _toast('La contraseña debe tener al menos 6 caracteres.');
+      return;
+    }
+
+    setState(() => _isLoading = true);
+    final app = FutbolManagerApp.of(context);
+    final error = createAccount
+        ? await app.registerWithEmail(email, password)
+        : await app.signInWithEmail(email, password);
+
+    if (!mounted) return;
+    setState(() => _isLoading = false);
+
+    if (error != null) {
+      _toast(error);
+      return;
+    }
+    if (createAccount) {
+      _toast('¡Cuenta creada! Ya puedes usar backups en la nube.');
+    }
+    // Si ya hay equipo, main.dart navegó a la selección; si no, volver al root.
+    if (app.hasTeamSelected) {
+      Navigator.of(context).popUntil((route) => route.isFirst);
+    }
   }
 
   Widget _controlWidth(Widget child) {
@@ -252,30 +297,146 @@ class _AuthStartScreenState extends State<AuthStartScreen> {
           ),
           const SizedBox(height: 10),
           _controlWidth(
-            OutlinedButton.icon(
-              onPressed: () {
-                // GEN-12-FIX: sin integración real de Google, NO se crea una
-                // sesión local falsa (antes signInWithGoogle() creaba un
-                // AuthSession.google sin autenticar → parecía logueado sin
-                // serlo). Solo se avisa del pendiente.
-                _toast(
-                  'Pendiente: integrar Google Sign-In. Usa "Continuar como invitado".',
-                );
-              },
-              style: OutlinedButton.styleFrom(
-                foregroundColor: textP,
-                side: BorderSide.none,
-                padding: const EdgeInsets.symmetric(vertical: 14),
-                shape: RoundedRectangleBorder(
+            TextField(
+              controller: _emailController,
+              keyboardType: TextInputType.emailAddress,
+              autofillHints: const [AutofillHints.email],
+              textInputAction: TextInputAction.next,
+              onSubmitted: (_) =>
+                  FocusScope.of(context).requestFocus(_passwordFocusNode),
+              enabled: !_isLoading,
+              style: TextStyle(fontSize: 14, color: textP),
+              decoration: InputDecoration(
+                hintText: 'Email',
+                hintStyle: TextStyle(color: textS, fontSize: 13),
+                prefixIcon: Icon(Icons.mail_outline_rounded,
+                    size: 20, color: textS),
+                filled: true,
+                fillColor: surf2,
+                contentPadding:
+                    const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(12),
+                  borderSide: BorderSide(color: border),
                 ),
-                backgroundColor: Colors.transparent,
+                enabledBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(12),
+                  borderSide: BorderSide(color: border),
+                ),
+                focusedBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(12),
+                  borderSide:
+                      const BorderSide(color: AppColors.primary, width: 1.5),
+                ),
               ),
-              icon: Icon(Icons.login_rounded, color: textS),
-              label: const Text(
-                'Continuar con Google',
-                style: TextStyle(fontSize: 13, fontWeight: FontWeight.w800),
+            ),
+          ),
+          const SizedBox(height: 10),
+          _controlWidth(
+            TextField(
+              controller: _passwordController,
+              focusNode: _passwordFocusNode,
+              obscureText: _obscurePassword,
+              autofillHints: const [AutofillHints.password],
+              textInputAction: TextInputAction.done,
+              onSubmitted: (_) => _submitAuth(createAccount: false),
+              enabled: !_isLoading,
+              style: TextStyle(fontSize: 14, color: textP),
+              decoration: InputDecoration(
+                hintText: 'Contraseña (mín. 6 caracteres)',
+                hintStyle: TextStyle(color: textS, fontSize: 13),
+                prefixIcon:
+                    Icon(Icons.lock_outline_rounded, size: 20, color: textS),
+                suffixIcon: IconButton(
+                  icon: Icon(
+                    _obscurePassword
+                        ? Icons.visibility_off_outlined
+                        : Icons.visibility_outlined,
+                    size: 20,
+                    color: textS,
+                  ),
+                  onPressed: () => setState(
+                    () => _obscurePassword = !_obscurePassword,
+                  ),
+                ),
+                filled: true,
+                fillColor: surf2,
+                contentPadding:
+                    const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(12),
+                  borderSide: BorderSide(color: border),
+                ),
+                enabledBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(12),
+                  borderSide: BorderSide(color: border),
+                ),
+                focusedBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(12),
+                  borderSide:
+                      const BorderSide(color: AppColors.primary, width: 1.5),
+                ),
               ),
+            ),
+          ),
+          const SizedBox(height: 12),
+          _controlWidth(
+            Row(
+              children: [
+              Expanded(
+                child: OutlinedButton(
+                  onPressed:
+                      _isLoading ? null : () => _submitAuth(createAccount: true),
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: textP,
+                    side: BorderSide(color: border),
+                    padding: const EdgeInsets.symmetric(vertical: 14),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    backgroundColor: Colors.transparent,
+                  ),
+                  child: const Text(
+                    'Crear cuenta',
+                    style: TextStyle(fontSize: 13, fontWeight: FontWeight.w800),
+                  ),
+                ),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: ElevatedButton(
+                  onPressed: _isLoading
+                      ? null
+                      : () => _submitAuth(createAccount: false),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: AppColors.primary,
+                    foregroundColor: Colors.white,
+                    padding: const EdgeInsets.symmetric(vertical: 14),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    elevation: 0,
+                    side: BorderSide.none,
+                  ),
+                  child: _isLoading
+                      ? const SizedBox(
+                          width: 20,
+                          height: 20,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2,
+                            color: Colors.white,
+                          ),
+                        )
+                      : const Text(
+                          'Entrar',
+                          style: TextStyle(
+                            fontSize: 13,
+                            fontWeight: FontWeight.w800,
+                          ),
+                        ),
+                ),
+              ),
+              ],
             ),
           ),
           const SizedBox(height: 24),

@@ -1,5 +1,6 @@
 import 'dart:developer' as developer;
 import 'dart:math';
+import 'package:drift/drift.dart' as drift;
 import 'package:flutter/foundation.dart';
 import '../../data/data_manager.dart';
 import '../models/player_personality.dart';
@@ -274,33 +275,24 @@ class TeamMoraleService {
     }
   }
 
-  /// Decay morale gradually over time (call weekly)
+  /// Decay morale gradually over time (call weekly).
+  ///
+  /// FIX-AUDIT-PERF: un único UPDATE masivo en vez de ~1000 updatePlayer
+  /// fila a fila (cada uno leía snapshot y reescribía TODA la row).
+  /// Efecto idéntico: ±1 hacia 70 solo donde aplica.
   Future<void> applyMoraleDecay() async {
     try {
-      final allPlayers = await _dataManager.playerRepository.getAllPlayers(
-        limit: 10000, // H1-FIX: no truncar al top-100 por rating
+      final updated = await _dataManager.database.customUpdate(
+        'UPDATE players SET '
+            'morale = CASE WHEN morale > 70 THEN morale - 1 ELSE morale + 1 END, '
+            'updated_at = ?, '
+            'is_synced = 0, '
+            'version = version + 1 '
+            'WHERE is_active = 1 AND morale IS NOT NULL AND morale != 70',
+        variables: [drift.Variable(DateTime.now())],
+        updates: {_dataManager.database.players},
       );
-
-      for (final player in allPlayers) {
-        final currentMorale = player.morale ?? 70;
-
-        // Gradually move towards 70 (neutral)
-        int newMorale;
-        if (currentMorale > 70) {
-          newMorale = currentMorale - 1;
-        } else if (currentMorale < 70) {
-          newMorale = currentMorale + 1;
-        } else {
-          continue; // Already at 70
-        }
-
-        await _dataManager.playerRepository.updatePlayer(
-          player.id,
-          morale: newMorale,
-        );
-      }
-
-      debugPrint('📉 Morale decay applied (gradual normalization)');
+      debugPrint('📉 Morale decay aplicado (bulk): $updated filas');
     } catch (e) {
       debugPrint('❌ Error applying morale decay: $e');
     }

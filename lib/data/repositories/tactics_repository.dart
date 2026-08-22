@@ -244,6 +244,17 @@ class TacticsRepository {
     )..where((tbl) => tbl.tacticId.equals(tacticId))).get();
   }
 
+  /// LINEUP-FIX: ids de jugadores de la alineación guardada para [tacticId].
+  /// Vacío si la táctica no tiene alineación guardada (el motor auto-selecciona).
+  Future<Set<String>> getStartingPlayerIds(String tacticId) async {
+    try {
+      final positions = await getPlayerPositions(tacticId);
+      return positions.map((p) => p.playerId).toSet();
+    } catch (_) {
+      return {};
+    }
+  }
+
   // ── Update Player Position ────────────────────────────────────────────────
 
   Future<void> updatePlayerPosition(

@@ -12,6 +12,50 @@ class AIManager {
 
   AIManager(this._dataManager);
 
+  /// FIX-AUDIT-AI: normaliza posiciones (español/inglés/códigos FIFA) a los
+  /// cuatro grupos canónicos usados por las necesidades y el XI óptimo.
+  /// Antes se comparaba el crudo de BD ('GK','CB','ST'…) contra claves
+  /// españolas ('portero','defensa'…) → necesidades SIEMPRE sin cubrir y
+  /// XI óptimo SIEMPRE vacío.
+  static String normalizePosition(String position) {
+    switch (position.toLowerCase().trim()) {
+      case 'gk':
+      case 'goalkeeper':
+      case 'portero':
+        return 'portero';
+      case 'cb':
+      case 'lcb':
+      case 'rcb':
+      case 'lb':
+      case 'rb':
+      case 'lwb':
+      case 'rwb':
+      case 'sw':
+      case 'defensa':
+        return 'defensa';
+      case 'cdm':
+      case 'cm':
+      case 'cam':
+      case 'dm':
+      case 'lm':
+      case 'rm':
+      case 'amf':
+      case 'dmf':
+      case 'medio':
+        return 'medio';
+      case 'st':
+      case 'cf':
+      case 'ss':
+      case 'lw':
+      case 'rw':
+      case 'fw':
+      case 'delantero':
+        return 'delantero';
+      default:
+        return position.toLowerCase().trim();
+    }
+  }
+
   /// Evalúa el mercado de transferencias y toma decisiones
   Future<List<TransferDecision>> evaluateTransferMarket(String teamId) async {
     final decisions = <TransferDecision>[];
@@ -228,9 +272,9 @@ class AIManager {
     final needs = <PositionNeed>[];
     final positionCount = <String, int>{};
 
-    // Contar jugadores por posición
+    // Contar jugadores por posición (normalizada — FIX-AUDIT-AI)
     for (final player in team.players) {
-      final pos = player.position.toString().split('.').last;
+      final pos = normalizePosition(player.position);
       positionCount[pos] = (positionCount[pos] ?? 0) + 1;
     }
 
@@ -253,7 +297,7 @@ class AIManager {
     // Buscar reemplazos para jugadores lesionados o de baja forma
     for (final player in team.players) {
       if (player.isInjured || (player.rating < 70)) {
-        final pos = player.position.toString().split('.').last;
+        final pos = normalizePosition(player.position);
         needs.add(
           PositionNeed(
             position: pos,
@@ -277,7 +321,7 @@ class AIManager {
         .getAvailablePlayers();
 
     return availablePlayers.where((player) {
-      final pos = player.position.toString().split('.').last;
+      final pos = normalizePosition(player.position);
       // marketValue en euros, maxBudget en millones
       return pos == need.position &&
           player.marketValue <= need.maxBudget * 1000000 &&
@@ -346,9 +390,9 @@ class AIManager {
   }
 
   bool _isPlayerExcedent(db.Player player, TeamWithPlayers team) {
-    final pos = player.position.toString().split('.').last;
+    final pos = normalizePosition(player.position);
     final positionPlayers = team.players.where(
-      (p) => p.position.toString().split('.').last == pos,
+      (p) => normalizePosition(p.position) == pos,
     );
     final sortedByRating = positionPlayers.toList()
       ..sort((a, b) => b.rating.compareTo(a.rating));
@@ -379,7 +423,7 @@ class AIManager {
     final ratings = <String, List<db.Player>>{};
 
     for (final player in players) {
-      final pos = player.position.toString().split('.').last;
+      final pos = normalizePosition(player.position);
       ratings.putIfAbsent(pos, () => []).add(player);
     }
 
@@ -401,15 +445,30 @@ class AIManager {
     // Formaciones comunes: 4-3-3, 4-4-2, 3-5-2, etc.
     final formationSlots = _getFormationSlots(formation);
 
+    // FIX-AUDIT-AI: expandir slot.count (antes se añadía UN solo jugador por
+    // slot → el "XI óptimo" devolvía 4 jugadores). Relleno final con los
+    // mejores restantes si alguna posición no tiene candidatos.
     for (final slot in formationSlots) {
       final candidates = positionRatings[slot.position] ?? [];
-      if (candidates.isNotEmpty) {
-        // Seleccionar el mejor disponible que no esté ya en la alineación
-        final selected = candidates.firstWhere(
-          (p) => !lineup.contains(p),
-          orElse: () => candidates.first,
-        );
-        lineup.add(selected);
+      var taken = 0;
+      for (final candidate in candidates) {
+        if (taken >= slot.count) break;
+        if (!lineup.contains(candidate)) {
+          lineup.add(candidate);
+          taken++;
+        }
+      }
+    }
+
+    // Relleno: mejores jugadores aún no alineados hasta completar 11.
+    if (lineup.length < 11) {
+      final remaining = players
+          .where((p) => !lineup.contains(p))
+          .toList()
+        ..sort((a, b) => b.rating.compareTo(a.rating));
+      for (final p in remaining) {
+        if (lineup.length >= 11) break;
+        lineup.add(p);
       }
     }
 

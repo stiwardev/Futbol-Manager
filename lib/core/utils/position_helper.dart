@@ -2,6 +2,68 @@ import 'package:flutter/material.dart';
 
 /// Helper para posiciones de jugadores estilo FIFA
 class PositionHelper {
+  /// POS-FIX: normaliza CUALQUIER formato de posición a la posición general
+  /// interna del juego ('portero','defensa','medio','delantero').
+  ///
+  /// La BD tenía formatos mezclados: seeds en español, cantera y ciclo de vida
+  /// en códigos FIFA → el desarrollo posicional y los filtros de tácticas
+  /// ignoraban a esos jugadores. Acepta español (cualquier caja), códigos
+  /// FIFA y palabras inglesas; ante un valor desconocido devuelve el original
+  /// en minúsculas (degradación elegante).
+  static const Map<String, String> _generalAliases = {
+    // Portero
+    'gk': 'portero',
+    'por': 'portero',
+    'goalkeeper': 'portero',
+    'portero': 'portero',
+    // Defensa
+    'cb': 'defensa',
+    'lb': 'defensa',
+    'rb': 'defensa',
+    'lwb': 'defensa',
+    'rwb': 'defensa',
+    'dfc': 'defensa',
+    'li': 'defensa',
+    'ld': 'defensa',
+    'def': 'defensa',
+    'defender': 'defensa',
+    'defensa': 'defensa',
+    // Medio
+    'cdm': 'medio',
+    'cm': 'medio',
+    'cam': 'medio',
+    'lm': 'medio',
+    'rm': 'medio',
+    'mc': 'medio',
+    'mcd': 'medio',
+    'mco': 'medio',
+    'med': 'medio',
+    'midfielder': 'medio',
+    'medio': 'medio',
+    // Delantero
+    'lw': 'delantero',
+    'rw': 'delantero',
+    'st': 'delantero',
+    'cf': 'delantero',
+    'lf': 'delantero',
+    'rf': 'delantero',
+    'ss': 'delantero',
+    'dc': 'delantero',
+    'ei': 'delantero',
+    'ed': 'delantero',
+    'sd': 'delantero',
+    'fw': 'delantero',
+    'forward': 'delantero',
+    'striker': 'delantero',
+    'delantero': 'delantero',
+  };
+
+  static String normalizeGeneralPosition(String? position) {
+    if (position == null || position.trim().isEmpty) return 'medio';
+    final key = position.trim().toLowerCase();
+    return _generalAliases[key] ?? key;
+  }
+
   /// Mapeo de posiciones específicas a español
   static const Map<String, String> positionToSpanish = {
     // Portero

@@ -206,11 +206,21 @@ class ObjectivesTracker {
   }
 
   /// Actualiza objetivos de ganar copa
-  /// Ejemplo: "Ganar la FA Cup"
+  ///
+  /// COPA-NOTE: el juego aún no simula copas (no hay fixtures de
+  /// eliminatorias ni campeón registrado) y ningún generador crea objetivos
+  /// 'cup_win' hoy. Si uno aparece en la BD (partida importada o seed
+  /// antiguo) se mantiene explícitamente al 0% para que no quede con
+  /// progreso residual ni se complete por error. Cuando exista el sistema
+  /// de copas, este es el punto de enganche del tracker.
   Future<void> _updateCupWinObjective(db.Objective objective) async {
-    // TODO: Implementar cuando se agregue sistema de copas
-    // Por ahora solo log
-    developer.log('   🏆 ${objective.title}: Sistema de copas pendiente');
+    await _objectivesRepo.updateObjective(
+      objective.id,
+      currentValue: 0,
+      progressPct: 0.0,
+      status: 'in_progress',
+    );
+    developer.log('   🏆 ${objective.title}: copas aún no simuladas (0%)');
   }
 
   /// Actualiza objetivos financieros

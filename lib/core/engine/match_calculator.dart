@@ -106,8 +106,11 @@ class MatchCalculator {
     final adjustedHome = homeMiddleStrength * homeAdvantage;
 
     // Calcular porcentajes
+    // NaN-FIX: con datos corruptos ambas fuerzas pueden ser <= 0 → división
+    // por cero y `.round()` sobre NaN lanza UnsupportedError en pleno partido.
     final total = adjustedHome + awayMiddleStrength;
-    final homePossession = ((adjustedHome / total) * 100).round();
+    final homePossession =
+        total > 0 ? ((adjustedHome / total) * 100).round() : 50;
     final awayPossession = 100 - homePossession;
 
     return {'home': homePossession, 'away': awayPossession};
@@ -154,8 +157,12 @@ class MatchCalculator {
     );
 
     // Balance básico
-    double baseProbability =
-        (attackStrength / (attackStrength + defenseStrength));
+    // NaN-FIX: denominador <= 0 con datos corruptos → NaN y la probabilidad
+    // contaminaba toda la simulación. Neutro 0.5 como fallback.
+    final strengthSum = attackStrength + defenseStrength;
+    double baseProbability = strengthSum > 0
+        ? (attackStrength / strengthSum)
+        : 0.5;
 
     // Amplificar la diferencia: equipos superiores dominan más claramente.
     // Se normaliza la diferencia absoluta por 60 (diferencia considerada muy grande)

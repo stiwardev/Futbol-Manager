@@ -1567,8 +1567,12 @@ class AppDatabase extends _$AppDatabase {
 
   // ── Sync Helpers ───────────────────────────────────────────────────────────
 
-  Future<List<Player>> getUnsyncedPlayers() =>
-      (select(players)..where((t) => t.isSynced.equals(false))).get();
+  /// BUG25-FIX: filtra por userId. Antes devolvía jugadores de TODAS las
+  /// carreras locales y el sync podía mezclar plantillas entre cuentas.
+  Future<List<Player>> getUnsyncedPlayers(String userId) =>
+      (select(players)
+            ..where((t) => t.userId.equals(userId) & t.isSynced.equals(false)))
+          .get();
 
   Future<void> markPlayerSynced(String id) async {
     final p = await getPlayer(id);
@@ -1605,6 +1609,87 @@ class AppDatabase extends _$AppDatabase {
       const UserProfilesCompanion(isSynced: Value(true)),
     );
   }
+
+  // ── Sync Helpers (SYNC-15: tácticas, instalaciones, objetivos, transacciones)
+
+  Future<List<Tactic>> getUnsyncedTactics(String userId) =>
+      (select(tactics)
+            ..where((t) => t.userId.equals(userId) & t.isSynced.equals(false)))
+          .get();
+
+  /// Todas las tácticas del usuario (para forcePushAll / backup completo).
+  Future<List<Tactic>> getAllTactics(String userId) =>
+      (select(tactics)..where((t) => t.userId.equals(userId))).get();
+
+  Future<void> markTacticSynced(String id) async {
+    await (update(tactics)..where((t) => t.id.equals(id))).write(
+      const TacticsCompanion(isSynced: Value(true)),
+    );
+  }
+
+  Future<Tactic?> getTacticById(String id) =>
+      (select(tactics)..where((t) => t.id.equals(id))).getSingleOrNull();
+
+  Future<List<PlayerPosition>> getPlayerPositionsForTactic(String tacticId) =>
+      (select(playerPositions)
+            ..where((t) => t.tacticId.equals(tacticId)))
+          .get();
+
+  Future<int> deletePlayerPositionsForTactic(String tacticId) =>
+      (delete(playerPositions)..where((t) => t.tacticId.equals(tacticId))).go();
+
+  Future<List<Facility>> getUnsyncedFacilities(String userId) =>
+      (select(facilities)
+            ..where((t) => t.userId.equals(userId) & t.isSynced.equals(false)))
+          .get();
+
+  Future<List<Facility>> getAllFacilities(String userId) =>
+      (select(facilities)..where((t) => t.userId.equals(userId))).get();
+
+  Future<void> markFacilitySynced(String id) async {
+    await (update(facilities)..where((t) => t.id.equals(id))).write(
+      const FacilitiesCompanion(isSynced: Value(true)),
+    );
+  }
+
+  Future<Facility?> getFacilityById(String id) =>
+      (select(facilities)..where((t) => t.id.equals(id))).getSingleOrNull();
+
+  Future<List<Objective>> getUnsyncedObjectives(String userId) =>
+      (select(objectives)
+            ..where((t) => t.userId.equals(userId) & t.isSynced.equals(false)))
+          .get();
+
+  Future<List<Objective>> getAllObjectives(String userId) =>
+      (select(objectives)..where((t) => t.userId.equals(userId))).get();
+
+  Future<void> markObjectiveSynced(String id) async {
+    await (update(objectives)..where((t) => t.id.equals(id))).write(
+      const ObjectivesCompanion(isSynced: Value(true)),
+    );
+  }
+
+  Future<Objective?> getObjectiveById(String id) =>
+      (select(objectives)..where((t) => t.id.equals(id))).getSingleOrNull();
+
+  /// Las transacciones son un ledger append-only: solo interesa saber si ya
+  /// existen en el cloud (no hay conflicto que resolver).
+  Future<List<Transaction>> getUnsyncedTransactions(String userId) =>
+      (select(transactions)
+            ..where((t) => t.userId.equals(userId) & t.isSynced.equals(false)))
+          .get();
+
+  Future<List<Transaction>> getAllTransactionsForUser(String userId) =>
+      (select(transactions)..where((t) => t.userId.equals(userId))).get();
+
+  Future<void> markTransactionSynced(String id) async {
+    await (update(transactions)..where((t) => t.id.equals(id))).write(
+      const TransactionsCompanion(isSynced: Value(true)),
+    );
+  }
+
+  Future<Transaction?> getTransactionById(String id) =>
+      (select(transactions)..where((t) => t.id.equals(id))).getSingleOrNull();
 
   /// Stub: no SyncQueue table – returns empty list.
   Future<List<SyncQueueData>> getPendingSyncItems() async => [];

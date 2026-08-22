@@ -7,6 +7,7 @@ import '../../core/ui/fm_top_bar.dart';
 import '../../data/data_manager.dart';
 import '../../data/local/database.dart' as db;
 import '../../core/services/youth_academy_manager.dart';
+import '../../core/utils/facility_limits.dart';
 
 class YouthAcademyScreen extends StatefulWidget {
   const YouthAcademyScreen({super.key});
@@ -135,10 +136,11 @@ class _YouthAcademyScreenState extends State<YouthAcademyScreen> {
   }
 
   Future<void> _doUpgradeAcademy(BuildContext ctx) async {
-    if (_academyLevel >= 5) return;
+    if (_academyLevel >= FacilityLimits.academyMaxLevel) return;
 
-    final upgradeCosts = {1: 8, 2: 15, 3: 25, 4: 40};
-    final costMillions = upgradeCosts[_academyLevel] ?? 8;
+    // BUG24-FIX: tabla compartida con Infraestructura (misma fuente).
+    final costMillions = FacilityLimits.academyNextCost(_academyLevel);
+    if (costMillions == null) return;
     final nextLevel = _academyLevel + 1;
 
     final dataManager = DataManagerProvider.of(ctx);

@@ -5,6 +5,7 @@ import '../../data/local/database.dart' as db;
 import '../services/player_rating_changes_service.dart';
 import '../services/interfaces.dart';
 import '../services/game_clock.dart';
+import '../utils/position_helper.dart';
 
 /// Player Development System
 ///
@@ -35,18 +36,21 @@ import '../services/game_clock.dart';
 class PlayerDevelopmentEngine implements DevelopmentEngine {
   final DataManager _dataManager;
   final PlayerRatingChangesService _ratingChangesService;
-  final Random _random = Random();
+  final Random _random;
 
   /// Creates a new PlayerDevelopmentEngine with dependency injection
   ///
   /// Parameters:
   /// - [dataManager]: Data manager for repository access
   /// - [ratingChangesService]: Service for tracking player rating changes
+  /// - [seed]: Random seed for deterministic simulation (optional; útil en tests)
   PlayerDevelopmentEngine({
     required DataManager dataManager,
     required PlayerRatingChangesService ratingChangesService,
+    int? seed,
   }) : _dataManager = dataManager,
-       _ratingChangesService = ratingChangesService {
+       _ratingChangesService = ratingChangesService,
+       _random = seed != null ? Random(seed) : Random() {
     if (kDebugMode) {
       debugPrint('✓ PlayerDevelopmentEngine initialized with dependencies');
     }
@@ -322,8 +326,10 @@ class PlayerDevelopmentEngine implements DevelopmentEngine {
     final potentialLimit = _calculatePotentialLimit(player);
 
     // Crecimiento base por posición
+    // POS-FIX: normaliza cualquier formato (FIFA/español) para que las tasas
+    // específicas de posición apliquen siempre, no solo con datos en español.
     final positionGrowth = _getPositionGrowthRates(
-      player.position.toString().split('.').last,
+      PositionHelper.normalizeGeneralPosition(player.position),
     );
 
     // Calcular crecimiento para cada stat

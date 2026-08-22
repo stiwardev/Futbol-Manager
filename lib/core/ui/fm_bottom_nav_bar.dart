@@ -12,7 +12,7 @@ class FmBottomNavBar extends StatelessWidget {
     required this.onCenterTap,
   });
 
-  /// Tabs: 0=Inicio, 1=Buz贸n, 3=Mundo, 4=Ajustes.
+  /// Tabs: 0=Inicio, 1=Buzón, 3=Mundo, 4=Ajustes.
   /// Index 2 is reserved for the center action button.
   final int currentIndex;
   final ValueChanged<int> onTabSelected;

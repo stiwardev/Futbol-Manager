@@ -4,6 +4,8 @@ import '../../data/repositories/player_repository.dart';
 import '../../data/repositories/facilities_repository.dart';
 import '../../data/repositories/game_state_repository.dart';
 import '../../data/local/database.dart' as db;
+import '../utils/market_values.dart';
+import '../utils/position_helper.dart';
 
 /// Gestiona la cantera: generación, desarrollo y promoción de prospectos
 class YouthAcademyManager {
@@ -197,7 +199,9 @@ class YouthAcademyManager {
     final playerId = await _playerRepo.createPlayerFast(
       teamId: teamId,
       name: name,
-      position: primaryPosition,
+      // POS-FIX: la fila de jugador usa la posición general en español; el
+      // código FIFA se conserva solo para display del prospecto.
+      position: PositionHelper.normalizeGeneralPosition(primaryPosition),
       positionDetail: positionDisplay,
       nationality: nationality,
       age: age,
@@ -858,10 +862,15 @@ class YouthAcademyManager {
         .clamp(5000, 80000)
         .toInt();
 
-    // Valor de mercado basado en potential y edad
-    final ageFactor = (25 - player.age).clamp(0, 10) / 10.0;
-    final marketValue = (prospect.potentialRating * 500000 * (1 + ageFactor))
-        .round();
+    // VAL-FIX: valorar con la tabla canónica del mercado (rating actual ×
+    // edad × hueco de potencial), igual que el resto de jugadores. La fórmula
+    // vieja `potential * 500K * (1 + ageFactor)` daba ~€76M para un canterano
+    // de 17 años con potencial 85 (≈10x su valor real de mercado).
+    final marketValue = MarketValues.estimate(
+      rating: prospect.currentRating,
+      age: player.age,
+      potential: prospect.potentialRating,
+    );
 
     await _playerRepo.updatePlayer(
       prospect.playerId,

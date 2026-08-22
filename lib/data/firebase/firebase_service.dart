@@ -335,4 +335,47 @@ class FirebaseService {
     final data = doc.data();
     return data == null ? null : _normalizeTimestamps(data);
   }
+
+  // ── Generic Collections (SYNC-15: tácticas, instalaciones, objetivos,
+  //    transacciones). Los docs se guardan bajo users/{uid}/{colección}. ────
+
+  CollectionReference<Map<String, dynamic>>? _userCollection(
+    String userId,
+    String name,
+  ) {
+    if (!_cloudEnabled) return null;
+    final firestore = _firestore;
+    if (firestore == null) return null;
+    return firestore.collection('users').doc(userId).collection(name);
+  }
+
+  /// Guarda (merge) un documento por su campo 'id' y sella updatedAt.
+  Future<void> saveDoc(
+    String userId,
+    String collection,
+    Map<String, dynamic> data,
+  ) async {
+    final ref = _userCollection(userId, collection);
+    if (ref == null) return;
+    final id = data['id'];
+    if (id == null || (id as String).isEmpty) return;
+    await ref.doc(id).set({
+      ...data,
+      'updatedAt': FieldValue.serverTimestamp(),
+    }, SetOptions(merge: true));
+  }
+
+  Future<List<Map<String, dynamic>>> getAllDocs(
+    String userId,
+    String collection,
+  ) async {
+    final ref = _userCollection(userId, collection);
+    if (ref == null) return [];
+    final snapshot = await ref.get();
+    return snapshot.docs.map((doc) {
+      final data = _normalizeTimestamps(doc.data());
+      data['id'] = doc.id;
+      return data;
+    }).toList();
+  }
 }

@@ -6,6 +6,7 @@ import '../services/interfaces.dart';
 import '../services/sponsorship_service.dart';
 import '../services/ticket_revenue_service.dart';
 import '../services/game_clock.dart';
+import '../logging/app_logger.dart';
 
 /// Financial Management System
 ///
@@ -42,6 +43,12 @@ class FinancialEngine implements FinancialSystem {
   /// €K/semana pero fundsMillions es entero → el resto (<1M) se acumula aquí
   /// para la semana siguiente (la media pagada es exactamente anual/52).
   static final Map<String, int> _sponsorshipRemainderK = {};
+
+  /// FIN-06-FIX-B: resto de nómina en MILES de € por equipo (misma técnica
+  /// que patrocinios): los contratos pagan €/semana pero fundsMillions es
+  /// entero → el resto (<1M) se arrastra a la semana siguiente y la media
+  /// descontada coincide con la nómina real, sin redondear a millones.
+  static final Map<String, int> _payrollRemainderK = {};
 
   /// FIN-A3-FIX: recorte salarial ACTIVO por equipo (0.0 - 0.15). Antes el
   /// recorte se aplicaba sobre el salario YA recortado cada semana en deuda
@@ -122,7 +129,16 @@ class FinancialEngine implements FinancialSystem {
   @override
   Future<void> processWeeklyFinances(String teamId) async {
     final income = await calculateWeeklyIncome(teamId);
-    final expenses = await calculateWeeklyExpenses(teamId);
+    // FIN-06-FIX-B: la nómina liquida su resto de miles SOLO cuando se mueven
+    // fondos de verdad; calculateWeeklyExpenses() queda como vista previa pura.
+    final payroll = await _calculatePlayerSalaries(
+      teamId,
+      commitRemainder: true,
+    );
+    final fixedExpenses =
+        await _calculateStaffSalaries(teamId) +
+        await _calculateFacilityMaintenance(teamId);
+    final expenses = payroll + fixedExpenses;
     final netIncome = income - expenses;
 
     // Actualizar balance
@@ -264,7 +280,13 @@ class FinancialEngine implements FinancialSystem {
           if (contractSalary != null && contractSalary > 0) {
             restoredSalary = contractSalary;
           }
-        } catch (_) {}
+        } catch (e) {
+          // N2-FIX: sin log, un fallo de lectura de contrato pasaba desapercibido
+          // y el jugador restauraba con salario recalculado silenciosamente.
+          AppLogger.warning(
+            'Contrato no legible para ${player.id}; se usa salario recalculado: $e',
+          );
+        }
 
         if (restoredSalary != player.salary) {
           await _dataManager.playerRepository.updatePlayer(
@@ -446,7 +468,17 @@ class FinancialEngine implements FinancialSystem {
   }
 
   /// Calcula gastos en salarios de jugadores
-  Future<int> _calculatePlayerSalaries(String teamId) async {
+  ///
+  /// FIN-06-FIX-B: los salarios son €/semana pero fundsMillions es entero
+  /// en millones. Antes round()+clamp(1,...): un club modesto pagaba de más
+  /// (€0,4M→1M) o nada (€0,4M→0 sin arrastre). Ahora se liquidan miles con
+  /// arrastre semanal: la media descontada es exactamente la nómina real.
+  /// [commitRemainder] solo en el descenso real de fondos (processWeekly-
+  /// Finances); las vistas previas no mutan el acumulador.
+  Future<int> _calculatePlayerSalaries(
+    String teamId, {
+    bool commitRemainder = false,
+  }) async {
     final team = await _dataManager.teamRepository.getTeamWithPlayers(
       teamId,
       _dataManager.playerRepository,
@@ -459,12 +491,13 @@ class FinancialEngine implements FinancialSystem {
       totalWeeklySalaries += player.salary;
     }
 
-    // Convertir EUR/semana a millones (1M = 1,000,000 EUR)
-    // Usamos round para no perder por completo los clubes más modestos.
-    // FIN-06-FIX: clamp mínimo 1M — antes una nómina < 0,5M/semana se
-    // redondeaba a 0 y NUNCA se descontaba (salarios gratis para clubes
-    // modestos; descuadre con Finanzas que sí mostraba la nómina exacta).
-    return ((totalWeeklySalaries / 1000000).round()).clamp(1, 999).toInt();
+    final totalK =
+        (totalWeeklySalaries ~/ 1000) + (_payrollRemainderK[teamId] ?? 0);
+    final payM = totalK ~/ 1000;
+    if (commitRemainder) {
+      _payrollRemainderK[teamId] = totalK % 1000;
+    }
+    return payM.clamp(0, 999);
   }
 
   /// Calcula gastos en staff

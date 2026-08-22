@@ -1,11 +1,12 @@
 import 'dart:developer' as developer;
 import 'dart:math';
-import 'package:drift/drift.dart' show Value;
+import 'package:drift/drift.dart' show Value, Variable;
 import '../../data/data_manager.dart';
 import '../../data/local/database.dart' as db;
 import '../history/world_history_service.dart';
 import '../models/player_personality.dart';
 import '../services/news_generator_service.dart';
+import '../utils/position_helper.dart';
 
 /// Motor de ciclo de vida de jugadores
 ///
@@ -278,8 +279,19 @@ class PlayerLifecycleEngine {
       int totalGenerated = 0;
 
       for (final team in teams) {
-        // Generar 1-3 jóvenes por equipo (reducido si > 800 jugadores)
-        final count = _calculateYouthGenerationCount(totalPopulation);
+        // FIX-AUDIT-BALANCE2: la generación debe respetar el tamaño de la
+        // plantilla. Antes se añadían 1-4 jóvenes por equipo CADA temporada
+        // sin mirar la plantilla: los equipos con baja rotación crecían sin
+        // techo (detectado: plantillas de 66-77 jugadores tras 20 temporadas,
+        // vs límite sano de 25). Tope duro 25 = mismo máximo que la UI/IA.
+        final rosterSize =
+            await _dataManager.playerRepository.getPlayersByTeam(team.id);
+        var count = _calculateYouthGenerationCount(totalPopulation);
+        if (rosterSize.length >= 25) {
+          count = 0;
+        } else if (rosterSize.length + count > 25) {
+          count = 25 - rosterSize.length;
+        }
 
         for (int i = 0; i < count; i++) {
           final leagueId = team.leagueId ?? '';
@@ -348,7 +360,10 @@ class PlayerLifecycleEngine {
       final playerId = await _dataManager.playerRepository.createPlayerFast(
         teamId: teamId,
         name: name,
-        position: position,
+        // POS-FIX: la BD interna usa posiciones generales en español; el
+        // código FIFA crudo ('GK','CB'...) rompía desarrollo posicional,
+        // tácticas y filtros. El detalle conserva el mapeo específico.
+        position: PositionHelper.normalizeGeneralPosition(position),
         positionDetail: positionDetail,
         nationality: nationality,
         age: age,
@@ -447,11 +462,18 @@ class PlayerLifecycleEngine {
   ];
 
   static const _positions = [
-    'GK', 'GK', // 2 GK
-    'CB', 'CB', 'CB', 'CB', // 4 CB
-    'LB', 'RB', 'LB', 'RB', // 4 fullbacks
-    'CDM', 'CDM', 'CM', 'CM', 'CAM', // 5 midfielders
-    'LW', 'RW', 'ST', 'ST', 'ST', // 5 attackers
+    // FIX-AUDIT-BALANCE: distribución alineada con el equilibrio a largo
+    // plazo. Antes GK era solo 2/20 (10%) → tras ~20 temporadas de retiros
+    // uniformes los equipos caían por debajo del mínimo sano de 2 porteros
+    // (detectado por AUDIT-2 del sistema). Nuevo reparto objetivo sobre una
+    // plantilla de 25: GK ~15% (≈3.8), DEF ~35% (≈8.8), MED ~30% (≈7.5),
+    // DEL ~20% (≈5.0) — todos con margen sobre sus mínimos.
+    'GK', 'GK', 'GK', // 3 GK
+    'CB', 'CB', 'CB', // 3 CB
+    'LB', 'LB', 'RB', 'RB', // 4 laterales
+    'CDM', 'CDM', 'CM', 'CM', 'CAM', 'CAM', // 6 mediocampistas
+    'LW', 'RW', // 2 extremos
+    'ST', 'ST', // 2 delanteros centro
   ];
 
   static const _nationalities = [
@@ -632,22 +654,22 @@ class PlayerLifecycleEngine {
     final retired = await processPlayerRetirements();
     results['retirements'] = retired.length;
 
-    // 2b. ENG-07-FIX: yearsAtClub nunca se incrementaba (solo se escribía a 0
-    // al fichar) → las leyendas por veteranía (isClubLegend, >=5 años) y los
-    // hitos de lealtad jamás se activaban. +1 por temporada cumplida para
-    // jugadores con club real (los retirados ya tienen teamId 'free_agent').
+    // 2b. ENG-07-FIX + FIX-AUDIT-PERF: +1 año de antigüedad para jugadores
+    // con club real mediante UN UPDATE masivo (antes ~1000 updatePlayer fila
+    // a fila). Excluye agentes libres/retirados por el centinela 'free_agent'
+    // y por teamId nulo; corrige además el antiguo check 'teamId ==
+    // free_agent' que nunca podía coincidir con la columna real.
     try {
-      final playersForYears = await _dataManager.playerRepository
-          .getAllPlayers(limit: 10000);
-      for (final player in playersForYears) {
-        if (player.teamId == 'free_agent') continue;
-        final newYears = (player.yearsAtClub ?? 0) + 1;
-        if (newYears == player.yearsAtClub) continue;
-        await _dataManager.playerRepository.updatePlayer(
-          player.id,
-          yearsAtClub: newYears,
-        );
-      }
+      await _dataManager.database.customUpdate(
+        'UPDATE players SET '
+        'years_at_club = COALESCE(years_at_club, 0) + 1, '
+        'updated_at = ?, is_synced = 0, version = version + 1 '
+        "WHERE is_active = 1 AND transfer_status != 'retired' "
+        "AND team_id IS NOT NULL AND team_id != '' "
+        "AND team_id != 'free_agent'",
+        variables: [Variable(DateTime.now())],
+        updates: {_dataManager.database.players},
+      );
     } catch (e) {
       developer.log('⚠️ Error incrementando yearsAtClub: $e (non-critical)');
     }
@@ -656,20 +678,17 @@ class PlayerLifecycleEngine {
     final expired = await processExpiredContracts(currentSeason);
     results['expired_contracts'] = expired;
 
-    // 3b. AGING-FIX: todos los jugadores activos envejecen +1 por temporada.
-    // Antes el envejecimiento era probabilístico semanal (1/52) → ~48% no
-    // cumplía años y otros cumplían 2 veces (edades erráticas). Los retirados
-    // no envejecen.
+    // 3b. AGING-FIX + FIX-AUDIT-PERF: envejecimiento determinista (+1 por
+    // temporada) mediante UN UPDATE masivo (antes ~1000 updatePlayer fila a
+    // fila). Los retirados no envejecen; tope de edad 45.
     try {
-      final playersToAge =
-          await _dataManager.playerRepository.getAllPlayers(limit: 10000);
-      var aged = 0;
-      for (final p in playersToAge) {
-        if (p.transferStatus == 'retired') continue;
-        if (p.age >= 45) continue; // tope de edad
-        await _dataManager.playerRepository.updatePlayer(p.id, age: p.age + 1);
-        aged++;
-      }
+      final aged = await _dataManager.database.customUpdate(
+        'UPDATE players SET '
+        'age = age + 1, updated_at = ?, is_synced = 0, version = version + 1 '
+        "WHERE is_active = 1 AND transfer_status != 'retired' AND age < 45",
+        variables: [Variable(DateTime.now())],
+        updates: {_dataManager.database.players},
+      );
       results['aged_players'] = aged;
       developer.log('👴 Envejecimiento de temporada: $aged jugadores +1 año');
     } catch (e) {

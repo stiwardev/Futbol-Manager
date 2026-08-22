@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/foundation.dart' show kIsWeb, kReleaseMode;
 import 'dart:async' show unawaited;
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'dart:io' show Platform;
 import 'core/theme/theme.dart';
@@ -206,7 +207,17 @@ class _FutbolManagerAppState extends State<FutbolManagerApp> {
   @override
   void initState() {
     super.initState();
+    _restoreFirebaseSession();
     _checkUserProfile();
+  }
+
+  // AUTH-FIX: Firebase restaura el usuario persistido automáticamente al
+  // arrancar; sin esto la UI mostraba "No autenticado" aunque hubiera sesión.
+  void _restoreFirebaseSession() {
+    final user = widget.dataManager.firebaseService.currentUser;
+    if (user != null && !user.isAnonymous && user.email?.isNotEmpty == true) {
+      _authStateManager.signInWithEmail(user.email!);
+    }
   }
 
   @override
@@ -312,38 +323,86 @@ class _FutbolManagerAppState extends State<FutbolManagerApp> {
     });
   }
 
-  Future<void> signInWithEmail(String? email) async {
-    _authStateManager.signInWithEmail(email);
-    // Check if user has a team, if not show selection
-    await _checkUserProfile();
-    if (!hasTeamSelected && mounted) {
-      await _showTeamSelectionScreen();
-      await _checkUserProfile();
-    }
+  /// AUTH-FIX: autenticación real contra Firebase Auth. Devuelve null en caso
+  /// de éxito o un mensaje de error listo para mostrar al usuario.
+  Future<String?> signInWithEmail(String email, String password) {
+    return _authenticateWithEmail(
+      () => widget.dataManager.firebaseService.signInWithEmailAndPassword(
+        email,
+        password,
+      ),
+      email,
+    );
   }
 
-  Future<void> signInWithGoogle({String? email}) async {
+  Future<String?> registerWithEmail(String email, String password) {
+    return _authenticateWithEmail(
+      () => widget.dataManager.firebaseService.createUserWithEmailAndPassword(
+        email,
+        password,
+      ),
+      email,
+    );
+  }
+
+  Future<String?> _authenticateWithEmail(
+    Future<UserCredential?> Function() action,
+    String email,
+  ) async {
     try {
-      // Importar google_sign_in
-      // final GoogleSignInAccount? googleUser = await GoogleSignIn().signIn();
-      // if (googleUser == null) return; // User cancelled
-      // final GoogleSignInAuthentication googleAuth = await googleUser.authentication;
-      // final AuthCredential credential = GoogleAuthProvider.credential(
-      //   accessToken: googleAuth.accessToken,
-      //   idToken: googleAuth.idToken,
-      // );
-      // await FirebaseAuth.instance.signInWithCredential(credential);
-      // final user = FirebaseAuth.instance.currentUser;
-      _authStateManager.signInWithGoogle(email: email);
-      // Check if user has a team, if not show selection
+      final credential = await action();
+      final user = credential?.user;
+      if (user == null) {
+        return 'No se pudo iniciar sesión. Intenta de nuevo.';
+      }
+
+      // La partida local del invitado se reasigna al uid real para no perderla.
+      await widget.dataManager.migrateGuestDataToUser(user.uid);
+      unawaited(widget.dataManager.syncService.syncAll());
+
+      _authStateManager.signInWithEmail(email);
+
       await _checkUserProfile();
       if (!hasTeamSelected && mounted) {
         await _showTeamSelectionScreen();
         await _checkUserProfile();
       }
+      return null;
+    } on FirebaseAuthException catch (e) {
+      debugPrint('Error de autenticación (${e.code}): ${e.message}');
+      return _authErrorMessage(e);
     } catch (e) {
-      debugPrint('Error signing in with Google: $e');
-      // Mostrar error al usuario
+      debugPrint('Error autenticando: $e');
+      return 'No hay conexión con el servidor. Intenta más tarde.';
+    }
+  }
+
+  String _authErrorMessage(FirebaseAuthException e) {
+    switch (e.code) {
+      case 'invalid-email':
+        return 'El formato del email no es válido.';
+      case 'user-not-found':
+        return 'No existe una cuenta con ese email. Crea una cuenta primero.';
+      case 'wrong-password':
+      case 'invalid-credential':
+        return 'Email o contraseña incorrectos.';
+      case 'user-disabled':
+        return 'Esta cuenta fue deshabilitada.';
+      case 'email-already-in-use':
+        return 'Ya existe una cuenta con ese email. Inicia sesión.';
+      case 'weak-password':
+        return 'La contraseña debe tener al menos 6 caracteres.';
+      case 'too-many-requests':
+        return 'Demasiados intentos. Espera un momento e intenta de nuevo.';
+      case 'network-request-failed':
+        return 'Sin conexión a internet. Revisa tu red.';
+      case 'operation-not-allowed':
+      case 'configuration-not-found':
+        return 'El login con email aún no está habilitado en Firebase Console '
+            '(Authentication → Sign-in method → Email/Password → Enable). '
+            'Mientras tanto puedes jugar como invitado.';
+      default:
+        return 'Error de autenticación: ${e.message ?? e.code}';
     }
   }
 
@@ -355,8 +414,10 @@ class _FutbolManagerAppState extends State<FutbolManagerApp> {
     );
   }
 
-  void signOut() {
+  Future<void> signOut() async {
+    await widget.dataManager.firebaseService.signOut();
     _authStateManager.signOut();
+    if (!mounted) return;
     setState(() {
       _hasTeamSelected = false;
       _selectedTeam = null;

@@ -11,6 +11,7 @@ import 'models/match_result.dart';
 import 'models/match_event.dart';
 import 'models/team_with_players.dart';
 import '../services/interfaces.dart';
+import '../utils/lineup_helper.dart';
 
 /// Motor de simulación de partidos
 ///
@@ -127,6 +128,8 @@ class MatchEngine implements MatchService {
     bool fastMode = false,
     Future<bool> Function()? shouldPause,
     bool Function()? useFastMode,
+    Set<String>? homeStartingXI,
+    Set<String>? awayStartingXI,
   }) async {
     // 1. Inicialización
     final matchState = MatchState(
@@ -137,6 +140,21 @@ class MatchEngine implements MatchService {
       awayTactic: awayTactic,
       onEventsBatch: onEventsBatch,
     );
+
+    // LINEUP-FIX: resolver el XI de cada equipo. Si el llamador pasó la
+    // alineación guardada (PlayerPositions) se respeta; si no, se auto-
+    // selecciona por formación+rating. Sin esto los suplentes participaban
+    // en las jugadas.
+    matchState.homeStartingXIIds = LineupHelper.pickStartingEleven(
+      homeTeam.players,
+      formation: homeTactic.formation,
+      preferredIds: homeStartingXI,
+    ).map((p) => p.id).toSet();
+    matchState.awayStartingXIIds = LineupHelper.pickStartingEleven(
+      awayTeam.players,
+      formation: awayTactic.formation,
+      preferredIds: awayStartingXI,
+    ).map((p) => p.id).toSet();
 
     // ═══ NEW: Apply morale modifiers before match ═══
     if (_moraleService != null) {
@@ -233,8 +251,14 @@ class MatchEngine implements MatchService {
           awayTeamId: awayTeam.team.id,
           homeScore: result.homeScore,
           awayScore: result.awayScore,
-          homeBenchedPlayerIds: _getBenchedPlayers(homeTeam),
-          awayBenchedPlayerIds: _getBenchedPlayers(awayTeam),
+          homeBenchedPlayerIds: _getBenchedPlayers(
+            homeTeam,
+            matchState.homeStartingXIIds,
+          ),
+          awayBenchedPlayerIds: _getBenchedPlayers(
+            awayTeam,
+            matchState.awayStartingXIIds,
+          ),
         );
       } catch (e) {
         if (kDebugMode) {
@@ -762,14 +786,28 @@ class MatchEngine implements MatchService {
     return 1.0; // Neutral
   }
 
-  /// Jugadores disponibles para el resto del partido: excluye a los expulsados
-  /// y a los lesionados durante el encuentro (una roja o una lesión tienen
-  /// efecto real: el equipo juega con menos).
+  /// Jugadores disponibles para el resto del partido: solo el XI inicial
+  /// (LINEUP-FIX: antes participaba toda la plantilla, incluidos suplentes),
+  /// excluyendo expulsados y lesionados durante el encuentro (una roja o una
+  /// lesión tienen efecto real: el equipo juega con menos).
   List<db.Player> _availablePlayers(
     MatchState matchState,
     TeamWithPlayers team,
   ) {
-    final available = team.players.where((p) {
+    final isHome = team.team.id == matchState.homeTeam.team.id;
+    final xi = isHome
+        ? matchState.homeStartingXIIds
+        : matchState.awayStartingXIIds;
+
+    var pool = team.players;
+    if (xi != null && xi.isNotEmpty) {
+      final inXI = pool.where((p) => xi.contains(p.id)).toList();
+      // Si todo el XI quedó fuera (rojas/lesiones múltiples), los suplentes
+      // entran como fallback de seguridad.
+      if (inXI.isNotEmpty) pool = inXI;
+    }
+
+    final available = pool.where((p) {
       // FIX-AUDIT-C3: los lesionados ANTES del partido no participan. Antes
       // solo se excluían expulsados/lesionados en el propio encuentro, así
       // que un jugador con isInjured=true podía salir en las jugadas y marcar.
@@ -780,13 +818,14 @@ class MatchEngine implements MatchService {
       return !state.redCard && !state.injuredInMatch;
     }).toList();
     // Nunca vaciar del todo el equipo (fallback de seguridad)
-    return available.isEmpty ? team.players : available;
+    return available.isEmpty ? pool : available;
   }
 
   // ═════ HELPER: Get benched players ═════
-  List<String> _getBenchedPlayers(TeamWithPlayers team) {
-    // Return IDs of players not in starting XI
-    final startingIds = team.players.take(11).map((p) => p.id).toSet();
+  List<String> _getBenchedPlayers(TeamWithPlayers team, Set<String>? xiIds) {
+    final startingIds = (xiIds != null && xiIds.isNotEmpty)
+        ? xiIds
+        : team.players.take(11).map((p) => p.id).toSet();
     return team.players
         .where((p) => !startingIds.contains(p.id))
         .map((p) => p.id)

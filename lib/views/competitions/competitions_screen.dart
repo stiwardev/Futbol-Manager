@@ -1,3 +1,4 @@
+import '../../core/ui/push_once.dart';
 import 'package:flutter/material.dart';
 import '../../core/constants/game_constants.dart';
 import '../../core/theme/app_colors.dart';
@@ -427,13 +428,11 @@ class CompetitionsScreen extends StatelessWidget {
                 ],
               ),
               GestureDetector(
-                onTap: () => Navigator.push(
+                onTap: () => pushScreenOnce(
                   context,
-                  MaterialPageRoute(
-                    builder: (_) => SeasonCalendarScreen(
-                      competitionFilter: comp.name,
-                      competitionId: comp.id,
-                    ),
+                  (_) => SeasonCalendarScreen(
+                    competitionFilter: comp.name,
+                    competitionId: comp.id,
                   ),
                 ),
                 child: Container(

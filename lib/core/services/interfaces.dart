@@ -44,6 +44,8 @@ abstract class MatchService {
     Function(MatchResult)? onMatchEnd,
     Future<void> Function(String matchId, List<dynamic>)? onEventsBatch,
     bool fastMode = false,
+    Set<String>? homeStartingXI,
+    Set<String>? awayStartingXI,
   });
 }
 

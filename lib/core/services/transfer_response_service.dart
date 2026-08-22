@@ -143,7 +143,7 @@ class TransferResponseService {
 
         developer.log(
           '⌰ Oferta entrante ${offer.id} expirada tras '
-          '${_maxIncomingWaitGameweeks} jornadas',
+          '$_maxIncomingWaitGameweeks jornadas',
         );
       }
     } catch (e) {
@@ -662,7 +662,10 @@ class TransferResponseService {
     String reason = '';
 
     // 1. FACTOR ECONÓMICO (40% del peso)
-    final offerRatio = offer.transferFee / marketValue;
+    // NaN-FIX: canteranos sin promocionar tienen marketValue == 0 → ratio
+    // Infinity/NaN y la IA evaluaba mal cualquier oferta sobre ellos.
+    final safeMarketValue = marketValue > 0 ? marketValue : 1;
+    final offerRatio = offer.transferFee / safeMarketValue;
     double economicScore = 0.0;
 
     if (offerRatio >= 1.3) {

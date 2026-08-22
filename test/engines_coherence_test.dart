@@ -14,6 +14,7 @@ import 'package:futbol_manager/data/data_manager.dart';
 import 'package:futbol_manager/core/engine/match_engine.dart';
 import 'package:futbol_manager/core/engine/financial_engine.dart';
 import 'package:futbol_manager/core/engine/player_development_engine.dart';
+import 'package:futbol_manager/core/services/player_rating_changes_service.dart';
 import 'package:futbol_manager/core/engine/match_calculator.dart';
 import 'package:futbol_manager/core/engine/models/match_event.dart';
 import 'package:futbol_manager/core/engine/models/team_with_players.dart';
@@ -416,7 +417,14 @@ void main() {
       late String testTeamId;
 
       setUp(() async {
-        developmentEngine = PlayerDevelopmentEngine.legacy(dataManager);
+        // FLAKY-FIX: sin seed el desarrollo semanal es aleatorio y este grupo
+        // podía fallar (joven con 0 crecimientos por mala suerte vs veterano
+        // con +1 probabilístico). Semilla fija = determinista.
+        developmentEngine = PlayerDevelopmentEngine(
+          dataManager: dataManager,
+          ratingChangesService: PlayerRatingChangesService(),
+          seed: 42,
+        );
         testTeamId = 'development_test_team';
 
         // Crear equipo

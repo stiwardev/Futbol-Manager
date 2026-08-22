@@ -53,6 +53,11 @@ class MatchState {
   double homeMoraleModifier;
   double awayMoraleModifier;
 
+  // LINEUP-FIX: ids (db.Player.id) del once inicial efectivo de cada equipo.
+  // Si es null el equipo juega con toda la plantilla disponible (compatibilidad).
+  Set<String>? homeStartingXIIds;
+  Set<String>? awayStartingXIIds;
+
   // Eventos del partido
   List<MatchEvent> events;
 

@@ -178,6 +178,10 @@ class _MatchSimulationScreenState extends State<MatchSimulationScreen> {
       // Todas las validaciones y carga de datos pasaron: marcar como 'live'
       await dataManager.matchRepository.updateMatch(match.id, status: 'live');
 
+      // LINEUP-FIX: pasar el XI guardado del usuario; el rival CPU usa el XI
+      // auto-seleccionado del motor.
+      final userXI = playerPositions.map((p) => p.playerId).toSet();
+
       // Simular partido
       final result = await _matchEngine.simulateMatch(
         matchId: match.id,
@@ -185,6 +189,8 @@ class _MatchSimulationScreenState extends State<MatchSimulationScreen> {
         awayTeam: awayTeamWithPlayers,
         homeTactic: homeTactic,
         awayTactic: awayTactic,
+        homeStartingXI: isUserHome ? userXI : null,
+        awayStartingXI: isUserHome ? null : userXI,
         onMinuteUpdate: (matchState) {
           if (!_isPaused && mounted) {
             // Detectar si hay un gol nuevo

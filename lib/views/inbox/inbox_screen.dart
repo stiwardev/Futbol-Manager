@@ -1,3 +1,4 @@
+import '../../core/ui/push_once.dart';
 import 'package:flutter/material.dart';
 
 import '../../core/theme/app_colors.dart';
@@ -248,11 +249,9 @@ class InboxScreen extends StatelessWidget {
                         await dataManager.messagesRepository.markAsRead(msg.id);
                       }
                       if (context.mounted) {
-                        Navigator.push(
+                        await pushScreenOnce(
                           context,
-                          MaterialPageRoute(
-                            builder: (context) => const IncomingOffersScreen(),
-                          ),
+                          (context) => const IncomingOffersScreen(),
                         );
                       }
                     },
@@ -354,85 +353,7 @@ class InboxScreen extends StatelessWidget {
       await dataManager.messagesRepository.markAsRead(msg.id);
     }
     if (!context.mounted) return;
-    Navigator.push(
-      context,
-      MaterialPageRoute(builder: (context) => const IncomingOffersScreen()),
-    );
-  }
-
-  // FIX-AUDIT-BETA2b: reservado — flujo de respuesta con persistencia real.
-  // ignore: unused_element
-  void _showReplySheet(
-    BuildContext context,
-    db.Message msg,
-    DataManager dataManager,
-  ) async {
-    final textP = AppColors.textP(context);
-    final textS = AppColors.textS(context);
-    final surf = AppColors.surface(context);
-
-    // Marcar como leído al abrir el sheet de respuesta
-    if (!msg.isRead) {
-      await dataManager.messagesRepository.markAsRead(msg.id);
-    }
-
-    final replies = [
-      'Acepto la propuesta',
-      'Rechazar la propuesta',
-      'Necesito más tiempo',
-      'Solicitar más información',
-    ];
-
-    if (!context.mounted) return;
-
-    showModalBottomSheet(
-      context: context,
-      backgroundColor: surf,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-      ),
-      builder: (ctx) => Padding(
-        padding: const EdgeInsets.fromLTRB(20, 12, 20, 32),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text('Responder a:', style: TextStyle(fontSize: 12, color: textS)),
-            const SizedBox(height: 4),
-            Text(
-              msg.title,
-              style: TextStyle(
-                fontSize: 15,
-                fontWeight: FontWeight.bold,
-                color: textP,
-              ),
-            ),
-            const SizedBox(height: 16),
-            ...replies.map(
-              (reply) => ListTile(
-                contentPadding: EdgeInsets.zero,
-                leading: Icon(Icons.reply_rounded, color: AppColors.primary),
-                title: Text(
-                  reply,
-                  style: TextStyle(fontSize: 14, color: textP),
-                ),
-                onTap: () async {
-                  Navigator.pop(ctx);
-                  if (context.mounted) {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(
-                        content: Text('Respondido: $reply'),
-                        backgroundColor: AppColors.green,
-                      ),
-                    );
-                  }
-                },
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
+    await pushScreenOnce(context, (context) => const IncomingOffersScreen());
   }
 
   IconData _getIconForMessageType(String messageType) {

@@ -4,6 +4,8 @@ import '../../core/navigation/fm_main_nav.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/ui/fm_bottom_nav_bar.dart';
 import '../../core/state/game_state.dart';
+import '../../core/logging/app_logger.dart';
+import '../../core/utils/facility_limits.dart';
 import '../../data/data_manager.dart';
 import '../../data/local/database.dart' as db;
 
@@ -45,7 +47,9 @@ class _InfrastructureScreenState extends State<InfrastructureScreen> {
       'facilityType': 'youth_academy',
       'name': 'Academia Juvenil',
       'nextLevelBenefit': 'Mejora calidad de prospectos',
-      'upgradeCostMillions': 12,
+      // BUG24-FIX: coste inicial alineado con la tabla compartida
+      // FacilityLimits.academyUpgradeCosts (subir del nivel 1 cuesta 8M).
+      'upgradeCostMillions': 8,
     },
   ];
 
@@ -1039,17 +1043,64 @@ class _InfrastructureScreenState extends State<InfrastructureScreen> {
       return;
     }
 
-    // Parse cost (remove 'M' and convert to int)
-    // CLU-01-FIX: footerValue es la etiqueta UI ('$12M' con símbolo $), no un
-    // número puro: `replaceAll('M','')` dejaba '$12' → int.tryParse → null →
-    // cost = 0 → mejoras GRATIS ilimitadas. Se extraen solo los dígitos.
-    final costStr = facility.footerValue.replaceAll(RegExp(r'[^\d]'), '');
-    final cost = int.tryParse(costStr) ?? 0; // Already in millions
+    // N1-FIX: resolver la fila en BD ANTES de cobrar. Antes se descontaba el
+    // dinero y recién después se buscaba la instalación; si el matching por
+    // nombre fallaba, el usuario pagaba sin recibir la mejora.
+    final facs = await dataManager.facilitiesRepository.getFacilities('');
+    final matching = facs
+        .where(
+          (f) =>
+              f.name.toLowerCase().contains(facility.name.toLowerCase()) ||
+              facility.name.toLowerCase().contains(f.name.toLowerCase()),
+        )
+        .toList();
+    if (matching.isEmpty) {
+      showMessage(
+        'Error',
+        'No se encontró la instalación en la base de datos. No se cobró nada.',
+      );
+      return;
+    }
+    final currentFac = matching.first;
+
+    // BUG24-FIX: la academia comparte el tope de nivel con Cantera (5).
+    // Antes `level + 1` era incondicional y se podía pasar del máximo.
+    final isAcademy = currentFac.facilityType == 'youth_academy';
+    if (isAcademy &&
+        currentFac.level >= FacilityLimits.academyMaxLevel) {
+      showMessage(
+        'Nivel máximo',
+        'La cantera ya alcanzó el nivel máximo '
+        '(${FacilityLimits.academyMaxLevel}).',
+      );
+      return;
+    }
+
+    // BUG24-FIX: coste unificado. Para la academia manda la tabla compartida
+    // (misma que Cantera); para el resto, el coste almacenado en BD (la UI es
+    // solo una etiqueta). El parse del footer queda como último fallback.
+    final parsedCost =
+        int.tryParse(facility.footerValue.replaceAll(RegExp(r'[^\d]'), '')) ??
+            0;
+    final int cost;
+    if (isAcademy) {
+      cost = FacilityLimits.academyNextCost(currentFac.level) ?? parsedCost;
+    } else {
+      cost = currentFac.upgradeCostMillions ?? parsedCost;
+    }
+
+    if (cost <= 0) {
+      showMessage(
+        'No disponible',
+        'No se pudo determinar el coste de esta mejora.',
+      );
+      return;
+    }
 
     if (gameState.fundsMillions < cost) {
       showMessage(
         'Fondos insuficientes',
-        'Necesitas $costStr M para ${action == _FacilityAction.build ? 'construir' : 'mejorar'} esta instalación.',
+        'Necesitas $cost M para ${action == _FacilityAction.build ? 'construir' : 'mejorar'} esta instalación.',
       );
       return;
     }
@@ -1069,27 +1120,47 @@ class _InfrastructureScreenState extends State<InfrastructureScreen> {
       transactionDate: DateTime.now(),
     );
 
-    // Actualizar nivel de instalación en base de datos
+    // Actualizar nivel de instalación en base de datos.
+    // N1-FIX: si el update falla, se REEMBOLSA el dinero con su transacción
+    // compensatoria (antes el catch tragaba el error: pago sin mejora).
     try {
-      final facs = await dataManager.facilitiesRepository.getFacilities('');
-      final matching = facs
-          .where(
-            (f) =>
-                f.name.toLowerCase().contains(facility.name.toLowerCase()) ||
-                facility.name.toLowerCase().contains(f.name.toLowerCase()),
-          )
-          .toList();
-      if (matching.isNotEmpty) {
-        final currentFac = matching.first;
-        await dataManager.facilitiesRepository.updateFacility(
-          currentFac.id,
-          level: currentFac.level + 1,
-          upgradeCostMillions:
-              (((currentFac.upgradeCostMillions ?? 10) * 1.5).round()),
+      final nextCost = isAcademy
+          ? FacilityLimits.academyNextCost(currentFac.level + 1)
+          : ((currentFac.upgradeCostMillions ?? 10) *
+                FacilityLimits.genericUpgradeGrowth)
+              .round();
+      await dataManager.facilitiesRepository.updateFacility(
+        currentFac.id,
+        level: currentFac.level + 1,
+        upgradeCostMillions: nextCost ?? currentFac.upgradeCostMillions,
+      );
+    } catch (e) {
+      AppLogger.error(
+        'Fallo aplicando mejora de instalación ${currentFac.id}',
+        exception: e,
+        code: 'FACILITY_UPDATE_FAILED',
+      );
+      try {
+        await dataManager.gameStateRepository.adjustFunds(cost);
+        await dataManager.transactionRepository.createTransaction(
+          type: 'income',
+          category: 'facilities',
+          amount: cost.toDouble(),
+          description: 'Reembolso: fallo al mejorar ${facility.name}',
+          transactionDate: DateTime.now(),
+        );
+      } catch (refundError) {
+        AppLogger.error(
+          'Reembolso de mejora fallido (${currentFac.id})',
+          exception: refundError,
+          code: 'FACILITY_REFUND_FAILED',
         );
       }
-    } catch (e) {
-      debugPrint('Error updating facility table: $e');
+      showMessage(
+        'Error',
+        'No se pudo aplicar la mejora. Se reembolsaron €${cost}M.',
+      );
+      return;
     }
 
     showMessage(

@@ -329,12 +329,23 @@ class _LiveMatchScreenState extends State<LiveMatchScreen> {
       // Simular el partido del usuario minuto a minuto
       final engine = MatchEngine.legacy();
 
+      // LINEUP-FIX: respetar la alineación guardada de cada equipo (vacío →
+      // el motor auto-selecciona por formación).
+      final homeXI = await dataManager.tacticsRepository.getStartingPlayerIds(
+        _homeTactic!.id,
+      );
+      final awayXI = await dataManager.tacticsRepository.getStartingPlayerIds(
+        _awayTactic!.id,
+      );
+
       _finalResult = await engine.simulateMatch(
         matchId: widget.match.id,
         homeTeam: _homeTeam!,
         awayTeam: _awayTeam!,
         homeTactic: _homeTactic!,
         awayTactic: _awayTactic!,
+        homeStartingXI: homeXI.isEmpty ? null : homeXI,
+        awayStartingXI: awayXI.isEmpty ? null : awayXI,
         onMinuteUpdate: (state) {
           if (!mounted) return;
           // Revelar eventos de otros partidos hasta este minuto

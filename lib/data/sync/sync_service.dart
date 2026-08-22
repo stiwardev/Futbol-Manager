@@ -1,10 +1,10 @@
 import 'dart:async';
-import 'dart:convert';
 import 'package:connectivity_plus/connectivity_plus.dart';
 import '../local/database.dart' as db;
 import '../firebase/firebase_service.dart';
 import 'package:drift/drift.dart' as drift;
 import '../../core/logging/app_logger.dart';
+import 'sync_mappers.dart';
 
 class SyncService {
   final db.AppDatabase _database;
@@ -137,8 +137,10 @@ class SyncService {
       // 2. Download cloud changes to local
       await _downloadCloudChanges(userId);
 
-      // 3. Process sync queue
-      await _processSyncQueue();
+      // FIX-AUDIT-E: la "cola de sync" (_processSyncQueue) era código muerto:
+      // getPendingSyncItems() devolvía siempre [] (stub sin tabla), así que
+      // toda la maquinaria de reintentos fingía garantías inexistentes. Se
+      // elimina; la fiabilidad real viene de isSynced=false + syncAll.
 
       return SyncResult.success();
     } catch (e, st) {
@@ -179,7 +181,8 @@ class SyncService {
     // 🔥 IDEMPOTENT: Mark → Upload → Confirm pattern prevents duplicates
 
     // Upload players
-    final unsyncedPlayers = await _database.getUnsyncedPlayers();
+    // BUG25-FIX: solo jugadores de ESTA cuenta (antes cruzaba carreras).
+    final unsyncedPlayers = await _database.getUnsyncedPlayers(userId);
     for (var player in unsyncedPlayers) {
       try {
         final playerData = _playerToMap(player);
@@ -218,6 +221,180 @@ class SyncService {
       } catch (e) {
         AppLogger.warning(
           'Failed to upload user profile, will retry on next sync: $e',
+        );
+      }
+    }
+
+    // SYNC-15: upload tácticas (con alineación embebida)
+    final unsyncedTactics = await _database.getUnsyncedTactics(userId);
+    for (final tactic in unsyncedTactics) {
+      try {
+        final positions =
+            await _database.getPlayerPositionsForTactic(tactic.id);
+        await _firebaseService.saveDoc(
+          userId,
+          'tactics',
+          SyncMappers.tacticToMap(tactic, positions),
+        );
+        await _database.markTacticSynced(tactic.id);
+      } catch (e) {
+        AppLogger.warning(
+          'Failed to upload tactic ${tactic.id}, will retry: $e',
+        );
+      }
+    }
+
+    // SYNC-15: upload instalaciones
+    final unsyncedFacilities = await _database.getUnsyncedFacilities(userId);
+    for (final facility in unsyncedFacilities) {
+      try {
+        await _firebaseService.saveDoc(
+          userId,
+          'facilities',
+          SyncMappers.facilityToMap(facility),
+        );
+        await _database.markFacilitySynced(facility.id);
+      } catch (e) {
+        AppLogger.warning(
+          'Failed to upload facility ${facility.id}, will retry: $e',
+        );
+      }
+    }
+
+    // SYNC-15: upload objetivos
+    final unsyncedObjectives = await _database.getUnsyncedObjectives(userId);
+    for (final objective in unsyncedObjectives) {
+      try {
+        await _firebaseService.saveDoc(
+          userId,
+          'objectives',
+          SyncMappers.objectiveToMap(objective),
+        );
+        await _database.markObjectiveSynced(objective.id);
+      } catch (e) {
+        AppLogger.warning(
+          'Failed to upload objective ${objective.id}, will retry: $e',
+        );
+      }
+    }
+
+    // SYNC-15: upload transacciones
+    final unsyncedTransactions =
+        await _database.getUnsyncedTransactions(userId);
+    for (final transaction in unsyncedTransactions) {
+      try {
+        await _firebaseService.saveDoc(
+          userId,
+          'transactions',
+          SyncMappers.transactionToMap(transaction),
+        );
+        await _database.markTransactionSynced(transaction.id);
+      } catch (e) {
+        AppLogger.warning(
+          'Failed to upload transaction ${transaction.id}, will retry: $e',
+        );
+      }
+    }
+  }
+
+  // ── Download Cloud Changes (SYNC-15 helpers) ──────────────────────────────
+
+  /// LWW por updatedAt para tablas sin columna version. Si el cloud es más
+  /// nuevo, sobreescribe la fila local.
+  Future<void> _upsertIfCloudNewer({
+    required Map<String, dynamic> cloudData,
+    required DateTime? existingUpdatedAt,
+    required Future<void> Function() write,
+  }) async {
+    final cloudUpdated =
+        (cloudData['updatedAt'] as DateTime?) ?? DateTime.now();
+    if (existingUpdatedAt == null || cloudUpdated.isAfter(existingUpdatedAt)) {
+      await write();
+    }
+  }
+
+  Future<void> _downloadExtendedEntities(String userId) async {
+    // Tácticas + alineaciones
+    final cloudTactics = await _firebaseService.getAllDocs(userId, 'tactics');
+    for (final map in cloudTactics) {
+      final id = map['id'] as String?;
+      if (id == null) continue;
+      final existing = await _database.getTacticById(id);
+      if (existing == null) {
+        await _database.insertTactic(SyncMappers.tacticFromMap(map, userId));
+      } else {
+        await _upsertIfCloudNewer(
+          cloudData: map,
+          existingUpdatedAt: existing.updatedAt,
+          write: () => _database.updateTactic(
+            SyncMappers.tacticFromMap(map, userId),
+          ),
+        );
+      }
+      // La alineación se reemplaza completa (fuente de verdad = cloud doc).
+      final positions = SyncMappers.positionsFromMap(map);
+      if (positions.isNotEmpty) {
+        await _database.deletePlayerPositionsForTactic(id);
+        for (final p in positions) {
+          await _database.insertPlayerPosition(p);
+        }
+      }
+    }
+
+    // Instalaciones
+    final cloudFacilities =
+        await _firebaseService.getAllDocs(userId, 'facilities');
+    for (final map in cloudFacilities) {
+      final id = map['id'] as String?;
+      if (id == null) continue;
+      final existing = await _database.getFacilityById(id);
+      if (existing == null) {
+        await _database.insertFacility(
+          SyncMappers.facilityFromMap(map, userId),
+        );
+      } else {
+        await _upsertIfCloudNewer(
+          cloudData: map,
+          existingUpdatedAt: existing.updatedAt,
+          write: () => _database.updateFacility(
+            SyncMappers.facilityFromMap(map, userId),
+          ),
+        );
+      }
+    }
+
+    // Objetivos
+    final cloudObjectives =
+        await _firebaseService.getAllDocs(userId, 'objectives');
+    for (final map in cloudObjectives) {
+      final id = map['id'] as String?;
+      if (id == null) continue;
+      final existing = await _database.getObjectiveById(id);
+      if (existing == null) {
+        await _database.insertObjective(
+          SyncMappers.objectiveFromMap(map, userId),
+        );
+      } else {
+        await _upsertIfCloudNewer(
+          cloudData: map,
+          existingUpdatedAt: existing.updatedAt,
+          write: () => _database.updateObjective(
+            SyncMappers.objectiveFromMap(map, userId),
+          ),
+        );
+      }
+    }
+
+    // Transacciones (ledger: insert-if-missing)
+    final cloudTransactions =
+        await _firebaseService.getAllDocs(userId, 'transactions');
+    for (final map in cloudTransactions) {
+      final id = map['id'] as String?;
+      if (id == null) continue;
+      final existing = await _database.getTransactionById(id);
+      if (existing == null) {
+        await _database.insertTransaction(
+          SyncMappers.transactionFromMap(map, userId),
         );
       }
     }
@@ -323,74 +500,14 @@ class SyncService {
         // Si cloudVersion < localVersion, no hacer nada (local es más nuevo)
       }
     }
+
+    // SYNC-15: tácticas, instalaciones, objetivos y transacciones
+    await _downloadExtendedEntities(userId);
   }
 
-  // ── Process Sync Queue ────────────────────────────────────────────────────
-
-  Future<void> _processSyncQueue() async {
-    final items = await _database.getPendingSyncItems();
-
-    for (var item in items) {
-      try {
-        // 🔥 IDEMPOTENT: Remove from queue BEFORE processing
-        // If processing fails, item will be re-added on next sync (retried)
-        await _database.removeSyncQueueItem(item.id);
-        await _processSyncItem(item);
-        // If we reach here, processing succeeded
-        AppLogger.dataOperation(
-          operation: 'SYNC_QUEUE_PROCESSED',
-          entity: item.entityType,
-          details: '${item.operation}/${item.entityId}',
-        );
-      } catch (e, st) {
-        // ✅ LOG: Always log the error before retry logic
-        AppLogger.error(
-          'Sync queue item failed: ${item.entityType}/${item.operation}',
-          exception: e,
-          stackTrace: st,
-          code: 'SYNC_QUEUE_ITEM_ERROR',
-        );
-
-        // If processing failed, re-add for retry (up to 3 times)
-        if (item.retryCount < 3) {
-          await _database.incrementSyncRetry(item.id);
-          AppLogger.warning(
-            'Retrying sync queue item (${item.retryCount + 1}/3): ${item.entityType}/${item.entityId}',
-          );
-        } else {
-          // Max retries exceeded
-          AppLogger.error(
-            'Sync queue item exceeded max retries: ${item.entityType}/${item.entityId}',
-            code: 'SYNC_QUEUE_MAX_RETRIES',
-          );
-          // Item already removed, won't retry
-        }
-      }
-    }
-  }
-
-  Future<void> _processSyncItem(db.SyncQueueData item) async {
-    final userId = _firebaseService.currentUserId!;
-    final data = jsonDecode(item.data);
-
-    switch (item.entityType) {
-      case 'player':
-        switch (item.operation) {
-          case 'create':
-          case 'update':
-            await _firebaseService.savePlayer(userId, data);
-            break;
-          case 'delete':
-            await _firebaseService.deletePlayer(userId, item.entityId);
-            break;
-        }
-        break;
-
-      case 'gameState':
-        await _firebaseService.saveGameState(userId, data);
-        break;
-    }
-  }
+  // FIX-AUDIT-E: _processSyncQueue/_processSyncItem eliminados — eran código
+  // muerto sobre un stub que devolvía siempre [] (no existe tabla sync_queue).
+  // La fiabilidad real del sync se apoya en isSynced=false + syncAll.
 
   // ── Force Push All Local Data ─────────────────────────────────────────────
 
@@ -416,6 +533,50 @@ class SyncService {
       await _firebaseService.saveGameState(userId, _gameStateToMap(gameState));
       await _database.markGameStateSynced(gameState.id);
     }
+
+    // SYNC-15: push tácticas (con alineación), instalaciones, objetivos y
+    // transacciones. forcePushAll es un backup completo: sube TODO, no solo
+    // lo no-sincronizado.
+    final tactics = await _database.getAllTactics(userId);
+    for (final tactic in tactics) {
+      final positions = await _database.getPlayerPositionsForTactic(tactic.id);
+      await _firebaseService.saveDoc(
+        userId,
+        'tactics',
+        SyncMappers.tacticToMap(tactic, positions),
+      );
+      await _database.markTacticSynced(tactic.id);
+    }
+
+    final facilities = await _database.getAllFacilities(userId);
+    for (final facility in facilities) {
+      await _firebaseService.saveDoc(
+        userId,
+        'facilities',
+        SyncMappers.facilityToMap(facility),
+      );
+      await _database.markFacilitySynced(facility.id);
+    }
+
+    final objectives = await _database.getAllObjectives(userId);
+    for (final objective in objectives) {
+      await _firebaseService.saveDoc(
+        userId,
+        'objectives',
+        SyncMappers.objectiveToMap(objective),
+      );
+      await _database.markObjectiveSynced(objective.id);
+    }
+
+    final transactions = await _database.getAllTransactionsForUser(userId);
+    for (final transaction in transactions) {
+      await _firebaseService.saveDoc(
+        userId,
+        'transactions',
+        SyncMappers.transactionToMap(transaction),
+      );
+      await _database.markTransactionSynced(transaction.id);
+    }
   }
 
   // ── Force Pull All Cloud Data ─────────────────────────────────────────────
@@ -432,6 +593,15 @@ class SyncService {
     final cloudPlayers = await _firebaseService.getAllPlayers(userId);
     final cloudGameState = await _firebaseService.getGameState(userId);
     final cloudProfile = await _firebaseService.getUserProfile(userId);
+    // SYNC-15: descargar TODO antes de borrar nada local (mismo principio
+    // FIX-AUDIT-H1.6 que players/gameState/profile).
+    final cloudTactics = await _firebaseService.getAllDocs(userId, 'tactics');
+    final cloudFacilities =
+        await _firebaseService.getAllDocs(userId, 'facilities');
+    final cloudObjectives =
+        await _firebaseService.getAllDocs(userId, 'objectives');
+    final cloudTransactions =
+        await _firebaseService.getAllDocs(userId, 'transactions');
 
     // Clear local data (solo tras una descarga exitosa)
     await _database.clearAllData();
@@ -448,6 +618,37 @@ class SyncService {
       if (cloudProfile != null) {
         await _database.insertUserProfile(
           _mapToUserProfileCompanion(cloudProfile, userId),
+        );
+      }
+
+      for (final map in cloudTactics) {
+        final id = map['id'] as String?;
+        if (id == null) continue;
+        await _database.insertTactic(SyncMappers.tacticFromMap(map, userId));
+        final positions = SyncMappers.positionsFromMap(map);
+        for (final p in positions) {
+          await _database.insertPlayerPosition(p);
+        }
+      }
+
+      for (final map in cloudFacilities) {
+        if (map['id'] == null) continue;
+        await _database.insertFacility(
+          SyncMappers.facilityFromMap(map, userId),
+        );
+      }
+
+      for (final map in cloudObjectives) {
+        if (map['id'] == null) continue;
+        await _database.insertObjective(
+          SyncMappers.objectiveFromMap(map, userId),
+        );
+      }
+
+      for (final map in cloudTransactions) {
+        if (map['id'] == null) continue;
+        await _database.insertTransaction(
+          SyncMappers.transactionFromMap(map, userId),
         );
       }
     });
