@@ -532,14 +532,19 @@ class _FinancesScreenState extends State<FinancesScreen> {
                                       mainAxisAlignment:
                                           MainAxisAlignment.spaceBetween,
                                       children: [
-                                        Text(
-                                          'Historial financiero',
-                                          style: TextStyle(
-                                            fontSize: 20,
-                                            fontWeight: FontWeight.w700,
-                                            color: textP,
+                                        Flexible(
+                                          child: Text(
+                                            'Historial financiero',
+                                            maxLines: 1,
+                                            overflow: TextOverflow.ellipsis,
+                                            style: TextStyle(
+                                              fontSize: 20,
+                                              fontWeight: FontWeight.w700,
+                                              color: textP,
+                                            ),
                                           ),
                                         ),
+                                        const SizedBox(width: 8),
                                         _buildFilterChip(
                                           textS,
                                           borderCol,
@@ -773,12 +778,16 @@ class _FinancesScreenState extends State<FinancesScreen> {
                     size: 16,
                   ),
                   const SizedBox(width: 6),
-                  const Text(
-                    'Presupuesto del Club',
-                    style: TextStyle(
-                      fontSize: 13,
-                      color: Color(0xFF9CA3AF),
-                      fontWeight: FontWeight.w500,
+                  const Flexible(
+                    child: Text(
+                      'Presupuesto del Club',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontSize: 13,
+                        color: Color(0xFF9CA3AF),
+                        fontWeight: FontWeight.w500,
+                      ),
                     ),
                   ),
                 ],
@@ -984,12 +993,16 @@ class _FinancesScreenState extends State<FinancesScreen> {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Text(
-                  'Salud financiera',
-                  style: TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.w700,
-                    color: textP,
+                Flexible(
+                  child: Text(
+                    'Salud financiera',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w700,
+                      color: textP,
+                    ),
                   ),
                 ),
                 Container(
@@ -1109,13 +1122,23 @@ class _FinancesScreenState extends State<FinancesScreen> {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Text(
-                  'Libre: € ${availableBudgetM}M',
-                  style: TextStyle(fontSize: 10, color: success),
+                Flexible(
+                  child: Text(
+                    'Libre: € ${availableBudgetM}M',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(fontSize: 10, color: success),
+                  ),
                 ),
-                Text(
-                  'Salarios: € ${annualWageBillM}M/año',
-                  style: TextStyle(fontSize: 10, color: danger),
+                const SizedBox(width: 8),
+                Flexible(
+                  child: Text(
+                    'Salarios: € ${annualWageBillM}M/año',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    textAlign: TextAlign.right,
+                    style: TextStyle(fontSize: 10, color: danger),
+                  ),
                 ),
               ],
             ),
@@ -1617,18 +1640,28 @@ class _FinancesScreenState extends State<FinancesScreen> {
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          Text(
-                            e.key,
-                            style: TextStyle(
-                              fontSize: 12,
-                              color: textP,
-                              fontWeight: FontWeight.w600,
+                          Flexible(
+                            child: Text(
+                              e.key,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                fontSize: 12,
+                                color: textP,
+                                fontWeight: FontWeight.w600,
+                              ),
                             ),
                           ),
-                          Text(
-                            '${_formatCurrencyRaw(e.value.toDouble())}/sem  '
-                            '(${(pct * 100).toStringAsFixed(0)}%)',
-                            style: TextStyle(fontSize: 11, color: textS),
+                          const SizedBox(width: 8),
+                          Flexible(
+                            child: Text(
+                              '${_formatCurrencyRaw(e.value.toDouble())}/sem  '
+                              '(${(pct * 100).toStringAsFixed(0)}%)',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              textAlign: TextAlign.right,
+                              style: TextStyle(fontSize: 11, color: textS),
+                            ),
                           ),
                         ],
                       ),

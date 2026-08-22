@@ -220,12 +220,16 @@ class CompetitionsScreen extends StatelessWidget {
   Widget _sectionHeader(String title, int? count, Color textP) {
     return Row(
       children: [
-        Text(
-          count != null ? '$title ($count)' : title,
-          style: TextStyle(
-            fontSize: 14,
-            fontWeight: FontWeight.w700,
-            color: textP,
+        Flexible(
+          child: Text(
+            count != null ? '$title ($count)' : title,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(
+              fontSize: 14,
+              fontWeight: FontWeight.w700,
+              color: textP,
+            ),
           ),
         ),
       ],
@@ -336,10 +340,15 @@ class CompetitionsScreen extends StatelessWidget {
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Text(
-                    'Progreso de temporada',
-                    style: TextStyle(fontSize: 11, color: textS),
+                  Flexible(
+                    child: Text(
+                      'Progreso de temporada',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(fontSize: 11, color: textS),
+                    ),
                   ),
+                  const SizedBox(width: 8),
                   Text(
                     'J$currentWeek / J$totalWeeks',
                     style: TextStyle(
@@ -417,15 +426,22 @@ class CompetitionsScreen extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Row(
-                children: [
-                  Icon(Icons.calendar_today_rounded, size: 14, color: textS),
-                  const SizedBox(width: 6),
-                  Text(
-                    'Temporada ${comp.currentSeason ?? '-'}',
-                    style: TextStyle(fontSize: 12, color: textS),
-                  ),
-                ],
+              Flexible(
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(Icons.calendar_today_rounded, size: 14, color: textS),
+                    const SizedBox(width: 6),
+                    Flexible(
+                      child: Text(
+                        'Temporada ${comp.currentSeason ?? '-'}',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(fontSize: 12, color: textS),
+                      ),
+                    ),
+                  ],
+                ),
               ),
               GestureDetector(
                 onTap: () => pushScreenOnce(

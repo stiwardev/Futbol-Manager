@@ -342,22 +342,26 @@ class _SquadScreenState extends State<SquadScreen> {
                 SizedBox(height: Responsive.of(context).s(5)),
                 Row(
                   children: [
-                    Container(
-                      padding: EdgeInsets.symmetric(
-                        horizontal: Responsive.of(context).s(8),
-                        vertical: Responsive.of(context).s(3),
-                      ),
-                      decoration: BoxDecoration(
-                        color: moralBg,
-                        border: Border.all(color: moralBorder, width: 1),
-                        borderRadius: BorderRadius.circular(6),
-                      ),
-                      child: Text(
-                        moralText,
-                        style: TextStyle(
-                          fontSize: Responsive.of(context).sp(10),
-                          color: moralColor,
-                          fontWeight: FontWeight.w600,
+                    Flexible(
+                      child: Container(
+                        padding: EdgeInsets.symmetric(
+                          horizontal: Responsive.of(context).s(8),
+                          vertical: Responsive.of(context).s(3),
+                        ),
+                        decoration: BoxDecoration(
+                          color: moralBg,
+                          border: Border.all(color: moralBorder, width: 1),
+                          borderRadius: BorderRadius.circular(6),
+                        ),
+                        child: Text(
+                          moralText,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontSize: Responsive.of(context).sp(10),
+                            color: moralColor,
+                            fontWeight: FontWeight.w600,
+                          ),
                         ),
                       ),
                     ),
@@ -681,11 +685,15 @@ class _SquadScreenState extends State<SquadScreen> {
                   SizedBox(height: r.s(3)),
                   Row(
                     children: [
-                      Text(
-                        '${dbPlayer.age} años',
-                        style: TextStyle(
-                          fontSize: r.sp(11),
-                          color: AppColors.textS(context),
+                      Flexible(
+                        child: Text(
+                          '${dbPlayer.age} años',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontSize: r.sp(11),
+                            color: AppColors.textS(context),
+                          ),
                         ),
                       ),
                       if (dbPlayer.isInjured) ...[
@@ -728,18 +736,18 @@ class _SquadScreenState extends State<SquadScreen> {
                     ],
                   ),
                   SizedBox(height: r.s(5)),
-                  Row(
+                  Wrap(
+                    spacing: r.s(4),
+                    runSpacing: 2,
                     children: [
                       _miniAttrChip(
                         '⚡ ${dbPlayer.speed ?? 50}',
                         const Color(0xFFEF4444),
                       ),
-                      SizedBox(width: r.s(4)),
                       _miniAttrChip(
                         '⚙ ${dbPlayer.technique ?? 50}',
                         const Color(0xFF3B82F6),
                       ),
-                      SizedBox(width: r.s(4)),
                       _miniAttrChip(
                         '💪 ${dbPlayer.physical ?? 50}',
                         const Color(0xFF10B981),

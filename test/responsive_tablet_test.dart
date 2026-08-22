@@ -169,24 +169,29 @@ void main() {
         tester.view.devicePixelRatio = 1.0;
 
         for (final (name, screen) in screens) {
-          await tester.pumpWidget(wrapScreen(screen));
-          await pumpForRender(tester);
+          try {
+            await tester.pumpWidget(wrapScreen(screen));
+            await pumpForRender(tester);
 
-          // takeException devuelve una por llamada: drenar todas.
-          Object? error;
-          var count = 0;
-          while ((error = tester.takeException()) != null) {
-            count++;
-            expect(
-              error,
-              isNull,
-              reason:
-                  '$name en ${size.width}x${size.height}: $error '
-                  '(error #$count)',
-            );
+            // takeException devuelve una por llamada: drenar todas.
+            Object? error;
+            var count = 0;
+            while ((error = tester.takeException()) != null) {
+              count++;
+              expect(
+                error,
+                isNull,
+                reason:
+                    '$name en ${size.width}x${size.height}: $error '
+                    '(error #$count)',
+              );
+            }
+          } finally {
+            // Siempre desmontar aunque falle un expect: si el árbol queda
+            // montado, los streams de Drift / timers vivos bloquean el
+            // teardown y el runner entero se cuelga sin terminar jamás.
+            await cleanupWidgetTree(tester);
           }
-
-          await cleanupWidgetTree(tester);
         }
       }
     });
