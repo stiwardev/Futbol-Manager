@@ -4,7 +4,6 @@ import 'package:flutter/foundation.dart' show kIsWeb, kReleaseMode;
 import 'dart:async' show unawaited;
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
-import 'dart:io' show Platform;
 import 'core/theme/theme.dart';
 import 'core/state/game_state.dart';
 import 'core/state/auth_session.dart';
@@ -18,8 +17,14 @@ import 'data/firebase/firebase_config.dart';
 import 'models/models.dart' as models;
 import 'core/logging/app_logger.dart';
 
-// Global error storage para mostrar en ErrorApp si algo falla
-String? _firebaseError;
+// Estado de la nube resuelto una vez en main() y usado por el loader.
+// FIX-OFFLINE-FALLBACK: si Firebase no está configurado (placeholders), la
+// plataforma no está soportada o initializeApp lanza, la app ARRANCA IGUAL
+// en modo offline/invitado con un aviso; antes se bloqueaba todo tras
+// ErrorApp aunque el juego es 100% local. ErrorApp ahora solo aparece si
+// falla el DataManager (SQLite), que sí impide jugar.
+bool _cloudAvailable = false;
+String? _cloudIssue;
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -41,29 +46,7 @@ void main() async {
     );
   }
 
-  // Initialize Firebase
-  try {
-    // F3-FIX: si main() se re-ejecuta (botón Reintentar de ErrorApp), Firebase
-    // ya está inicializado y llamar initializeApp de nuevo lanza
-    // 'duplicate-app' → el reintento nunca se recuperaba (ErrorApp eterno).
-    if (Firebase.apps.isNotEmpty) {
-      debugPrint('✅ Firebase ya inicializado, omitiendo init');
-    } else if (kIsWeb) {
-      await Firebase.initializeApp(options: FirebaseConfig.web);
-    } else if (Platform.isAndroid) {
-      await Firebase.initializeApp(options: FirebaseConfig.android);
-    } else if (Platform.isIOS) {
-      await Firebase.initializeApp(options: FirebaseConfig.ios);
-    } else {
-      await Firebase.initializeApp(options: FirebaseConfig.web);
-    }
-    debugPrint('✅ Firebase initialized successfully');
-  } catch (e, stackTrace) {
-    debugPrint('❌ Firebase initialization failed: $e');
-    debugPrint('Stack trace: $stackTrace');
-    _firebaseError = e.toString();
-    // ⚠️ IMPORTANTE: Si Firebase falla, la app eventualmente mostrará ErrorApp
-  }
+  await _initFirebase();
 
   // 🔥 HANDLER GLOBAL DE ERRORES - Captura excepciones inesperadas
   FlutterError.onError = (details) {
@@ -75,26 +58,51 @@ void main() async {
     );
   };
 
-  runApp(FutbolManagerAppLoader(firebaseError: _firebaseError));
+  runApp(
+    FutbolManagerAppLoader(
+      cloudAvailable: _cloudAvailable,
+      cloudIssue: _cloudIssue,
+    ),
+  );
+}
+
+Future<void> _initFirebase() async {
+  // F3-FIX: si main() se re-ejecuta (botón Reintentar de ErrorApp), Firebase
+  // ya puede estar inicializado; llamar initializeApp de nuevo lanzaría
+  // 'duplicate-app'.
+  if (!FirebaseConfig.isCloudAvailable) return; // motivo ya logueado
+  if (Firebase.apps.isNotEmpty) {
+    debugPrint('✅ Firebase ya inicializado, omitiendo init');
+    _cloudAvailable = true;
+    return;
+  }
+  try {
+    await Firebase.initializeApp(options: FirebaseConfig.platformOptions);
+    _cloudAvailable = true;
+    debugPrint('✅ Firebase initialized successfully');
+  } catch (e, stackTrace) {
+    debugPrint('❌ Firebase initialization failed: $e');
+    debugPrint('Stack trace: $stackTrace');
+    _cloudIssue = e.toString();
+    // No relanzamos: la app continúa en modo offline.
+  }
 }
 
 class FutbolManagerAppLoader extends StatelessWidget {
-  final String? firebaseError;
+  final bool cloudAvailable;
+  final String? cloudIssue;
 
-  const FutbolManagerAppLoader({super.key, this.firebaseError});
+  const FutbolManagerAppLoader({
+    super.key,
+    required this.cloudAvailable,
+    this.cloudIssue,
+  });
 
   @override
   Widget build(BuildContext context) {
-    // Si Firebase falló, mostrar ErrorApp inmediatamente
-    if (firebaseError != null) {
-      return ErrorApp(
-        error: firebaseError!,
-        isFirebaseError: true,
-        // C2-FIX: "Reintentar" reinicia la inicialización completa
-        onRetry: _restartApp,
-      );
-    }
-
+    // FIX-OFFLINE-FALLBACK: un fallo de Firebase ya NO bloquea la app; se
+    // degrada a modo offline (ver _initFirebase). ErrorApp queda reservado
+    // para fallos del DataManager, que sí impiden jugar.
     return MaterialApp(
       title: 'Futbol Manager',
       debugShowCheckedModeBanner: false,
@@ -116,7 +124,11 @@ class FutbolManagerAppLoader extends StatelessWidget {
 
           if (snapshot.connectionState == ConnectionState.done &&
               snapshot.hasData) {
-            return FutbolManagerApp(dataManager: snapshot.data!);
+            return FutbolManagerApp(
+              dataManager: snapshot.data!,
+              cloudAvailable: cloudAvailable,
+              cloudIssue: cloudIssue,
+            );
           }
 
           // Loading screen
@@ -170,11 +182,13 @@ class FutbolManagerAppLoader extends StatelessWidget {
   }
 
   /// C2-FIX: reinicia la app completa (usado por el botón Reintentar de ErrorApp).
-  /// Limpia el error anterior para que el reintento pueda recuperarse de verdad
-  /// (antes _firebaseError nunca se reseteaba y el reintento mostraba el error
-  /// viejo para siempre aunque Firebase ya funcionara).
+  /// Limpia los errores anteriores para que el reintento pueda recuperarse de
+  /// verdad. FIX-OFFLINE-FALLBACK: también re-evalúa la disponibilidad de la
+  /// nube (FirebaseConfig cachea su decisión, hay que invalidarla).
   static void _restartApp() {
-    _firebaseError = null;
+    _cloudAvailable = false;
+    _cloudIssue = null;
+    FirebaseConfig.resetCache();
     main();
   }
 }
@@ -182,7 +196,20 @@ class FutbolManagerAppLoader extends StatelessWidget {
 class FutbolManagerApp extends StatefulWidget {
   final DataManager dataManager;
 
-  const FutbolManagerApp({super.key, required this.dataManager});
+  /// FIX-OFFLINE-FALLBACK: false cuando la nube no está disponible
+  /// (sin configurar, plataforma sin soporte o error de inicialización).
+  /// Default true para que los tests que montan este widget directamente
+  /// no vean banners/avisos offline.
+  final bool cloudAvailable;
+
+  final String? cloudIssue;
+
+  const FutbolManagerApp({
+    super.key,
+    required this.dataManager,
+    this.cloudAvailable = true,
+    this.cloudIssue,
+  });
 
   // ignore: library_private_types_in_public_api
   static _FutbolManagerAppState of(BuildContext context) =>
@@ -305,6 +332,7 @@ class _FutbolManagerAppState extends State<FutbolManagerApp> {
   bool get hasSession => _authStateManager.hasSession;
   models.Team? get selectedTeam => _selectedTeam;
   bool get hasTeamSelected => _hasTeamSelected;
+  bool get cloudAvailable => widget.cloudAvailable;
 
   Future<void> continueAsGuest() async {
     _authStateManager.continueAsGuest();
@@ -349,6 +377,13 @@ class _FutbolManagerAppState extends State<FutbolManagerApp> {
     Future<UserCredential?> Function() action,
     String email,
   ) async {
+    // FIX-OFFLINE-FALLBACK: sin nube no tiene sentido intentar el login
+    // (fallaría con un error de red confuso). Mensaje claro + invitado.
+    if (!widget.cloudAvailable) {
+      return 'La nube no está disponible en esta instalación '
+          '(sin configurar o sin conexión). Puedes jugar como invitado: '
+          'tu progreso se guarda en este dispositivo.';
+    }
     try {
       final credential = await action();
       final user = credential?.user;

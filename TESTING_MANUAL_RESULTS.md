@@ -83,18 +83,23 @@ Cada una de estas vistas tiene test de renderizado + interacción:
 
 ---
 
-## ☁️ HABILITAR LOGIN EN FIREBASE (bloqueo externo, 2 minutos)
+## ☁️ CONFIGURAR FIREBASE (bloqueo externo)
 
-El código ya está listo. Falta un click en la consola:
+Guía completa paso a paso en **[docs/FIREBASE_SETUP.md](docs/FIREBASE_SETUP.md)**.
 
-1. Abrir https://console.firebase.google.com → tu proyecto
-2. Menú lateral: **Authentication → Sign-in method**
-3. **Add new provider → Email/Password → Enable → Save**
-4. (Opcional, para backups multi-dispositivo) **Firestore Database**: si no
-   existe, crear en modo production; las reglas deben permitir
-   `users/{uid}/**` solo al dueño autenticado.
+Resumen del estado actual (FIX-OFFLINE-FALLBACK, 2026-08-21):
+- Con credenciales placeholder, la app arranca igual en **modo
+  offline/invitado** y muestra un aviso no bloqueante en la pantalla de
+  inicio. El login cloud y la sync quedan deshabilitados con mensajes claros.
+- Para activar la nube: pegar credenciales reales en
+  `lib/data/firebase/firebase_config.dart` + habilitar Email/Password en la
+  consola (ver guía). No se requiere ningún cambio de código adicional.
 
-Sin este paso el botón "Entrar" devolverá error de red/proveedor.
+Pasos mínimos en consola cuando toque:
+1. https://console.firebase.google.com → tu proyecto
+2. **Authentication → Sign-in method → Email/Password → Enable**
+3. (Opcional, backups multi-dispositivo) crear **Firestore Database** con
+   reglas que permitan `users/{uid}/**` solo al dueño autenticado.
 
 ---
 

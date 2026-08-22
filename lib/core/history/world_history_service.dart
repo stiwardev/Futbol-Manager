@@ -311,13 +311,10 @@ class WorldHistoryService {
     }
   }
 
-  /// Get most successful team (by titles)
-  ///
-  /// CRITICAL FIX P2.4: Complete TODO - Implement title counting
-  /// F3-FIX: implementado de verdad — cuenta campeonatos registrados en la
+  /// Get most successful team (by titles), contando campeonatos reales de la
   /// tabla `seasonHistory` (que `processSeasonEnd` rellena cada temporada).
-  /// Antes era un stub: `titleCount` siempre 0 → siempre devolvía `teams.first`
-  /// con valor 0, sin importar el historial real.
+  /// Si aún no hay campeonatos registrados, devuelve al líder actual como
+  /// "equipo más exitoso" provisional.
   Future<TeamRecord?> getMostSuccessfulTeam(String leagueId) async {
     try {
       // Get all teams in league

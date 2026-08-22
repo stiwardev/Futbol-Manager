@@ -123,6 +123,49 @@ class _AuthStartScreenState extends State<AuthStartScreen> {
     return const SizedBox.shrink();
   }
 
+  /// FIX-OFFLINE-FALLBACK: aviso no bloqueante cuando la nube no está
+  /// disponible (sin configurar, plataforma sin soporte o sin conexión).
+  Widget _offlineBanner(BuildContext context, Color textS) {
+    final app = FutbolManagerApp.maybeOf(context);
+    if (app == null || app.cloudAvailable) return const SizedBox.shrink();
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 16),
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+        decoration: BoxDecoration(
+          color: AppColors.primary.withValues(alpha: 0.12),
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(
+            color: AppColors.primary.withValues(alpha: 0.4),
+            width: 1,
+          ),
+        ),
+        child: Row(
+          children: [
+            const Icon(
+              Icons.cloud_off_rounded,
+              size: 18,
+              color: AppColors.primary,
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Text(
+                'Modo sin conexión: la nube no está configurada en esta '
+                'instalación. Puedes jugar como invitado; tu progreso se '
+                'guarda en este dispositivo.',
+                style: TextStyle(
+                  fontSize: 12,
+                  color: textS,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
   Widget _heroSection(BuildContext context) {
     return Column(
       children: [
@@ -505,6 +548,14 @@ class _AuthStartScreenState extends State<AuthStartScreen> {
                                 children: [
                                   _header(context),
                                   const SizedBox(height: 28),
+                                  // El propio banner lleva su padding y se
+                                  // reduce a cero si la nube está disponible.
+                                  Padding(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 8,
+                                    ),
+                                    child: _offlineBanner(context, textS),
+                                  ),
                                   Padding(
                                     padding: const EdgeInsets.symmetric(
                                       horizontal: 8,
