@@ -104,10 +104,9 @@ class ErrorApp extends StatelessWidget {
                         ),
                         const SizedBox(height: 8),
                         ...([
-                          '• Verifica tu conexión a internet',
                           '• Reinicia la aplicación',
-                          '• Limpia el caché y datos de la app',
-                          '• Verifica tu versión de Flutter',
+                          '• Libera espacio de almacenamiento del dispositivo',
+                          '• Reinstala la aplicación si el problema persiste',
                         ]).map(
                           (suggestion) => Padding(
                             padding: const EdgeInsets.only(bottom: 4),

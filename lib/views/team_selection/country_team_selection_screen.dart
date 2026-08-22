@@ -444,8 +444,8 @@ class _CountryTeamSelectionScreenState
                           // FIX-AUDIT-VIS-3: mensaje amigable; el detalle
                           // técnico queda en el log (debugPrint de arriba).
                           content: const Text(
-                            'No se pudo crear la carrera. Comprueba tu '
-                            'conexión e inténtalo de nuevo.',
+                            'No se pudo crear la carrera. Inténtalo de '
+                            'nuevo; si persiste, reinicia la aplicación.',
                           ),
                           actions: [
                             TextButton(

@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/ui/fm_top_bar.dart';
 import '../account/account_screen.dart';
-import '../backups/cloud_backups_screen.dart';
 
 class SettingsScreen extends StatelessWidget {
   const SettingsScreen({super.key});
@@ -52,7 +51,7 @@ class SettingsScreen extends StatelessWidget {
                         ),
                       ),
                       subtitle: Text(
-                        'Inicio de sesión para backups',
+                        'Sesión local y datos de partida',
                         style: TextStyle(color: AppColors.textS(context)),
                       ),
                       trailing: Icon(
@@ -60,38 +59,6 @@ class SettingsScreen extends StatelessWidget {
                         color: AppColors.textS(context),
                       ),
                       onTap: () => _open(context, const AccountScreen()),
-                    ),
-                  ),
-                  const SizedBox(height: 12),
-
-                  // Backups
-                  Material(
-                    color: surf,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(14),
-                      side: BorderSide(color: border),
-                    ),
-                    child: ListTile(
-                      leading: const Icon(
-                        Icons.cloud_rounded,
-                        color: AppColors.primary,
-                      ),
-                      title: Text(
-                        'Backups en la nube',
-                        style: TextStyle(
-                          fontWeight: FontWeight.w800,
-                          color: textP,
-                        ),
-                      ),
-                      subtitle: Text(
-                        'Guardar / restaurar partida',
-                        style: TextStyle(color: AppColors.textS(context)),
-                      ),
-                      trailing: Icon(
-                        Icons.chevron_right_rounded,
-                        color: AppColors.textS(context),
-                      ),
-                      onTap: () => _open(context, const CloudBackupsScreen()),
                     ),
                   ),
                   const SizedBox(height: 12),

@@ -17,29 +17,11 @@ class AuthStateManager extends ChangeNotifier {
   AuthSession? get session => _session;
   bool get hasSession => _session != null;
   bool get isGuest => _session?.isGuest ?? false;
-  String? get email => _session?.email;
-  String get sessionLabel => _session?.label ?? 'No autenticado';
+  String get sessionLabel => _session?.label ?? 'No iniciada';
 
-  /// Inicia sesión como invitado
+  /// Inicia sesión en modo local (único modo disponible)
   void continueAsGuest() {
     _updateSession(const AuthSession.guest(), 'continueAsGuest');
-  }
-
-  /// Inicia sesión con email
-  void signInWithEmail(String? email) {
-    if (email == null || email.isEmpty) {
-      AppLogger.error('Email vacío en signInWithEmail', code: 'EMPTY_EMAIL');
-      return;
-    }
-    _updateSession(AuthSession.email(email), 'signInWithEmail(email=$email)');
-  }
-
-  /// Inicia sesión con Google
-  void signInWithGoogle({String? email}) {
-    _updateSession(
-      AuthSession.google(email: email),
-      'signInWithGoogle(email=$email)',
-    );
   }
 
   /// Cierra sesión
@@ -60,8 +42,6 @@ class AuthStateManager extends ChangeNotifier {
       reason: reason,
       oldProvider: oldSession?.label,
       newProvider: newSession?.label,
-      oldEmail: oldSession?.email,
-      newEmail: newSession?.email,
     );
 
     // Notificar a todos los listeners

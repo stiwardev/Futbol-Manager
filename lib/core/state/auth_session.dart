@@ -1,27 +1,10 @@
-enum AuthProviderType {
-  guest,
-  email,
-  google,
-}
-
+/// OFFLINE-ONLY: sesión local única. Antes soportaba proveedores
+/// email/google de Firebase Auth; desde su eliminación solo existe el modo
+/// local (progreso guardado en este dispositivo).
 class AuthSession {
-  final AuthProviderType provider;
-  final String? email;
+  const AuthSession.guest();
 
-  const AuthSession.guest() : provider = AuthProviderType.guest, email = null;
-  const AuthSession.email(this.email) : provider = AuthProviderType.email;
-  const AuthSession.google({this.email}) : provider = AuthProviderType.google;
+  bool get isGuest => true;
 
-  bool get isGuest => provider == AuthProviderType.guest;
-
-  String get label {
-    switch (provider) {
-      case AuthProviderType.guest:
-        return 'Invitado';
-      case AuthProviderType.email:
-        return 'Email';
-      case AuthProviderType.google:
-        return 'Google';
-    }
-  }
+  String get label => 'Modo local';
 }

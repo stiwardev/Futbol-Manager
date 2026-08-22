@@ -66,11 +66,8 @@ import 'package:futbol_manager/views/account/account_screen.dart';
 import 'package:futbol_manager/views/dynamics/team_dynamics_screen.dart';
 import 'package:futbol_manager/views/match/match_simulation_screen.dart';
 import 'package:futbol_manager/views/training/training_schedule_screen.dart';
-import 'package:futbol_manager/views/season/season_end_screen.dart';
-import 'package:futbol_manager/views/team_selection/team_selection_screen.dart';
-import 'package:futbol_manager/views/backups/backup_slots_screen.dart';
-import 'package:futbol_manager/views/backups/cloud_backups_screen.dart';
-import 'package:futbol_manager/models/transfer_type.dart';
+  import 'package:futbol_manager/views/season/season_end_screen.dart';
+  import 'package:futbol_manager/models/transfer_type.dart';
 import 'package:futbol_manager/data/local/database.dart' as db;
 import 'package:drift/drift.dart' as drift;
 
@@ -1143,69 +1140,9 @@ void main() {
     });
 
     // ═══════════════════════════════════════════════════════════════════════
-    // TEST 17k: Backup Slots Screen
+    // OFFLINE-ONLY: los tests 17k/17l/17m (Backup Slots, Cloud Backups y la
+    // vista antigua TeamSelectionScreen) se eliminaron junto con Firebase.
     // ═══════════════════════════════════════════════════════════════════════
-
-    testWidgets('✅ Backup Slots Screen - debe mostrar los slots', (
-      WidgetTester tester,
-    ) async {
-      print('\n🧪 Testing: Backup Slots Screen');
-
-      await tester.pumpWidget(
-        wrapWithProviders(const BackupSlotsScreen(selectedSlot: 1)),
-      );
-      await pumpForRender(tester);
-
-      expect(find.byType(BackupSlotsScreen), findsOneWidget);
-      // Debe mostrar 3 slots
-      expect(find.text('1'), findsWidgets);
-      expect(find.text('2'), findsWidgets);
-      expect(find.text('3'), findsWidgets);
-
-      print('✅ Backup Slots Screen - OK');
-
-      await cleanupWidgetTree(tester);
-    });
-
-    // ═══════════════════════════════════════════════════════════════════════
-    // TEST 17l: Cloud Backups Screen
-    // ═══════════════════════════════════════════════════════════════════════
-
-    testWidgets('✅ Cloud Backups Screen - debe renderizar sin errores', (
-      WidgetTester tester,
-    ) async {
-      print('\n🧪 Testing: Cloud Backups Screen');
-
-      await tester.pumpWidget(wrapWithProviders(const CloudBackupsScreen()));
-      await pumpForRender(tester);
-
-      expect(find.byType(CloudBackupsScreen), findsOneWidget);
-
-      print('✅ Cloud Backups Screen - OK');
-
-      await cleanupWidgetTree(tester);
-    });
-
-    // ═══════════════════════════════════════════════════════════════════════
-    // TEST 17m: Team Selection Screen
-    // ═══════════════════════════════════════════════════════════════════════
-
-    testWidgets('✅ Team Selection Screen - debe mostrar lista de equipos', (
-      WidgetTester tester,
-    ) async {
-      print('\n🧪 Testing: Team Selection Screen');
-
-      await tester.pumpWidget(
-        MaterialApp(theme: ThemeData.dark(), home: const TeamSelectionScreen()),
-      );
-      await pumpForRender(tester);
-
-      expect(find.byType(TeamSelectionScreen), findsOneWidget);
-
-      print('✅ Team Selection Screen - OK');
-
-      await cleanupWidgetTree(tester);
-    });
 
     // ═══════════════════════════════════════════════════════════════════════
     // TEST 17n: Squad Screen - abrir detalle de jugador al tocar

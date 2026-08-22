@@ -1,4 +1,3 @@
-import 'package:drift/drift.dart' show Variable;
 import 'package:flutter/material.dart';
 import 'local/database.dart' as db;
 import 'firebase/firebase_service.dart';
@@ -78,25 +77,18 @@ class DataManager {
     _database = _testMode ? db.AppDatabase.freshMemory() : db.AppDatabase();
 
     if (!_testMode) {
-      // Initialize Firebase service
+      // Initialize local identity service (id de usuario persistente)
       _firebaseService = FirebaseService();
 
-      // Ensure there is always a local user id available (guest fallback)
+      // Ensure there is always a local user id available
       await _firebaseService.ensureGuestUserId();
 
-      // Initialize sync service
-      _syncService = SyncService(
-        database: _database,
-        firebaseService: _firebaseService,
-      );
+      _syncService = SyncService();
     } else {
-      // Test mode: initialize Firebase service in test mode
+      // Test mode: ids deterministas para tests
       _firebaseService = FirebaseService(testMode: true);
       await _firebaseService.ensureGuestUserId();
-      _syncService = SyncService.test(
-        database: _database,
-        firebaseService: _firebaseService,
-      );
+      _syncService = SyncService.test();
     }
 
     // Initialize repositories
@@ -300,76 +292,6 @@ class DataManager {
   SyncService get syncService {
     _checkInitialized();
     return _syncService;
-  }
-
-  // ── Account migration ─────────────────────────────────────────────────────
-
-  /// AUTH-FIX: reasigna todas las filas locales del usuario invitado al uid de
-  /// Firebase recién autenticado. Sin esto, al loguearse [localUserId] pasa a
-  /// ser el uid y toda la carrera del invitado "desaparece" (todas las tablas
-  /// se filtran por user_id). Descubre dinámicamente las tablas con columna
-  /// user_id vía sqlite_master + PRAGMA, así no hay que mantener una lista.
-  Future<int> migrateGuestDataToUser(String newUserId) async {
-    _checkInitialized();
-    if (_testMode) return 0;
-
-    final oldUserId = _firebaseService.localUserId;
-    if (oldUserId == null || oldUserId.isEmpty || oldUserId == newUserId) {
-      return 0;
-    }
-
-    final migratedRows =
-        await migrateUserData(_database, oldUserId, newUserId);
-    debugPrint(
-      '✅ Migración guest→cuenta: $migratedRows filas '
-      '($oldUserId → $newUserId)',
-    );
-    return migratedRows;
-  }
-
-  /// Reasigna las filas de [oldUserId] a [newUserId] en todas las tablas que
-  /// tengan columna user_id, y marca los datos como pendientes de sync.
-  /// Estático y con BD explícita para poder testearlo sin Firebase.
-  static Future<int> migrateUserData(
-    db.AppDatabase database,
-    String oldUserId,
-    String newUserId,
-  ) async {
-    var migratedRows = 0;
-    await database.transaction(() async {
-      final tables = await database
-          .customSelect(
-            "SELECT name FROM sqlite_master WHERE type = 'table' "
-            "AND name NOT LIKE 'sqlite_%' AND name NOT LIKE 'drift_%' "
-            "AND name NOT LIKE 'room_%'",
-          )
-          .get();
-
-      for (final row in tables) {
-        final tableName = row.data['name'] as String;
-        final columns = await database
-            .customSelect('PRAGMA table_info("$tableName")')
-            .get();
-        final columnNames = columns.map((c) => c.data['name']).toSet();
-        if (!columnNames.contains('user_id')) continue;
-
-        migratedRows += await database.customUpdate(
-          'UPDATE "$tableName" SET user_id = ? WHERE user_id = ?',
-          variables: [
-            Variable.withString(newUserId),
-            Variable.withString(oldUserId),
-          ],
-        );
-
-        if (columnNames.contains('is_synced')) {
-          await database.customUpdate(
-            'UPDATE "$tableName" SET is_synced = 0 WHERE user_id = ?',
-            variables: [Variable.withString(newUserId)],
-          );
-        }
-      }
-    });
-    return migratedRows;
   }
 
   PlayerRepository get playerRepository {

@@ -8,6 +8,7 @@ import 'core/state/auth_session.dart';
 import 'core/state/auth_state_manager.dart';
 import 'views/main_navigation_screen.dart';
 import 'views/auth/auth_start_screen.dart';
+import 'views/team_selection/country_team_selection_screen.dart';
 import 'views/error_app.dart';
 import 'data/data_manager.dart';
 import 'models/models.dart' as models;
@@ -275,7 +276,29 @@ class _FutbolManagerAppState extends State<FutbolManagerApp> {
   void setSelectedTeam(models.Team team) {
     setState(() {
       _selectedTeam = team;
+      // BUGFIX: antes no se marcaba el flag y hasTeamSelected quedaba false
+      // hasta el próximo _checkUserProfile; cualquier re-evaluación de las
+      // rutas mandaba de vuelta a la pantalla de bienvenida con partida activa.
+      _hasTeamSelected = true;
     });
+  }
+
+  /// OFFLINE-ONLY: borra TODOS los datos locales de partida (SQLite) y
+  /// reinicia el estado en memoria para empezar una carrera desde cero.
+  /// El mundo (equipos/jugadores) se re-semea desde assets al crearla.
+  Future<void> startNewCareer() async {
+    await widget.dataManager.database.clearAllData();
+    if (!mounted) return;
+    setState(() {
+      _hasTeamSelected = false;
+      _selectedTeam = null;
+    });
+    await Navigator.of(context).pushAndRemoveUntil<void>(
+      MaterialPageRoute(
+        builder: (context) => const CountryTeamSelectionScreen(),
+      ),
+      (route) => false,
+    );
   }
 
   /// OFFLINE-ONLY: "cerrar sesión" = reiniciar al estado inicial local

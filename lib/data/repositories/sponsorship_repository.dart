@@ -117,16 +117,4 @@ class SponsorshipRepository {
       await _syncService.syncAll();
     }
   }
-
-  Future<db.Sponsorship?> getUnsyncedSponsorship() =>
-      (_database.select(_database.sponsorships)
-            ..where((t) => t.isSynced.equals(false))
-            ..limit(1))
-          .getSingleOrNull();
-
-  Future<void> markSponsorshipSynced(String id) async {
-    await (_database.update(_database.sponsorships)
-          ..where((t) => t.id.equals(id)))
-        .write(const db.SponsorshipsCompanion(isSynced: drift.Value(true)));
-  }
 }

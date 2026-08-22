@@ -5,7 +5,6 @@ import '../../core/ui/fm_card.dart';
 import '../../core/ui/fm_top_bar.dart';
 import '../../core/state/auth_session.dart';
 import '../../core/state/auth_state_manager.dart';
-import '../auth/auth_start_screen.dart';
 import '../../main.dart';
 
 class AccountScreen extends StatefulWidget {
@@ -16,41 +15,53 @@ class AccountScreen extends StatefulWidget {
 }
 
 class _AccountScreenState extends State<AccountScreen> {
-  void _openAuthStart() {
-    Navigator.of(context).pushAndRemoveUntil(
-      MaterialPageRoute(builder: (_) => const AuthStartScreen()),
-      (route) => false,
+  /// OFFLINE-ONLY: confirmación antes de borrar la partida local completa.
+  Future<void> _confirmNewCareer(
+    BuildContext context,
+    dynamic appState,
+  ) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (d) => AlertDialog(
+        backgroundColor: AppColors.surface(d),
+        title: const Text('¿Empezar nueva partida?'),
+        content: const Text(
+          'Se borrará TODA tu partida actual (equipo, jugadores, finanzas, '
+          'clasificación y progreso). Esta acción no se puede deshacer.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(d, false),
+            child: const Text('Cancelar'),
+          ),
+          ElevatedButton(
+            style: ElevatedButton.styleFrom(
+              backgroundColor: AppColors.red,
+              foregroundColor: Colors.white,
+            ),
+            onPressed: () => Navigator.pop(d, true),
+            child: const Text('Borrar y empezar'),
+          ),
+        ],
+      ),
     );
-  }
-
-  void _toast(String msg) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(msg), behavior: SnackBarBehavior.floating),
-    );
+    if (confirmed != true || !context.mounted) return;
+    await appState.startNewCareer();
   }
 
   String _sessionTitle(AuthSession? session) {
     if (session == null) return 'Sin sesión';
-    if (session.isGuest) return 'Invitado';
-    if (session.provider == AuthProviderType.google) return 'Google';
-    return 'Email';
+    return 'Modo local';
   }
 
   String _sessionSubtitle(AuthSession? session) {
     if (session == null) return 'Aún no has empezado a jugar.';
-    if (session.isGuest) {
-      return 'Juegas en modo local. Tu progreso se guarda en este dispositivo.';
-    }
-    return session.email?.isNotEmpty == true
-        ? session.email!
-        : 'Sesión iniciada';
+    return 'Tu progreso se guarda en este dispositivo.';
   }
 
   @override
   Widget build(BuildContext context) {
     final bg = AppColors.background(context);
-    final surf = AppColors.surface(context);
-    final border = AppColors.div(context);
     final textP = AppColors.textP(context);
     final textS = AppColors.textS(context);
 
@@ -59,20 +70,15 @@ class _AccountScreenState extends State<AccountScreen> {
     final session = authState?.session;
     final hasSession = authState?.hasSession ?? false;
 
-    // Acceder a FutbolManagerApp para signOut() que también limpia el equipo
+    // Acceder a FutbolManagerApp para startNewCareer (borra datos locales)
     final appState = FutbolManagerApp.maybeOf(context);
 
-    final isConnected = hasSession && (session?.isGuest == false);
-    final statusLabel = isConnected ? 'Conectado' : 'Modo local';
+    final statusLabel = 'Modo local';
     final statusHint = 'Tu progreso se guarda en este dispositivo.';
 
-    final statusChipBg = isConnected
-        ? AppColors.green.withValues(alpha: 0.14)
-        : AppColors.purple.withValues(alpha: 0.14);
-    final statusChipBorder = isConnected
-        ? AppColors.green.withValues(alpha: 0.35)
-        : AppColors.purple.withValues(alpha: 0.35);
-    final statusChipText = isConnected ? AppColors.green : AppColors.purple;
+    final statusChipBg = AppColors.purple.withValues(alpha: 0.14);
+    final statusChipBorder = AppColors.purple.withValues(alpha: 0.35);
+    final statusChipText = AppColors.purple;
 
     return Scaffold(
       backgroundColor: bg,
@@ -164,7 +170,7 @@ class _AccountScreenState extends State<AccountScreen> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          'SESIÓN',
+                          'DATOS',
                           style: TextStyle(
                             fontSize: 18,
                             fontWeight: FontWeight.w800,
@@ -184,12 +190,10 @@ class _AccountScreenState extends State<AccountScreen> {
                                 borderRadius: BorderRadius.circular(12),
                               ),
                               child: Icon(
-                                session?.isGuest == true
+                                hasSession
                                     ? Icons.person_outline_rounded
-                                    : Icons.verified_user_rounded,
-                                color: session?.isGuest == true
-                                    ? textS
-                                    : AppColors.primary,
+                                    : Icons.person_off_outlined,
+                                color: hasSession ? textS : textS,
                               ),
                             ),
                             const SizedBox(width: 12),
@@ -220,75 +224,35 @@ class _AccountScreenState extends State<AccountScreen> {
                           ],
                         ),
                         const SizedBox(height: 12),
-                        Row(
-                          children: [
-                            Expanded(
-                              child: OutlinedButton(
-                                onPressed: appState == null
-                                    ? null
-                                    : () {
-                                        if (hasSession) {
-                                          appState.signOut();
-                                        }
-                                        _openAuthStart();
-                                      },
-                                style: OutlinedButton.styleFrom(
-                                  foregroundColor: textP,
-                                  side: BorderSide(color: border),
-                                  padding: const EdgeInsets.symmetric(
-                                    vertical: 14,
-                                  ),
-                                  shape: RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(12),
-                                  ),
-                                  backgroundColor: surf,
-                                ),
-                                child: Text(
-                                  hasSession ? 'Cerrar sesión' : 'Inicio',
-                                  style: TextStyle(
-                                    fontSize: 13,
-                                    fontWeight: FontWeight.w800,
-                                  ),
-                                ),
+                        SizedBox(
+                          width: double.infinity,
+                          child: ElevatedButton.icon(
+                            onPressed: appState == null
+                                ? null
+                                : () => _confirmNewCareer(context, appState),
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: AppColors.primary,
+                              foregroundColor: Colors.white,
+                              padding: const EdgeInsets.symmetric(
+                                vertical: 14,
+                              ),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(12),
+                              ),
+                              elevation: 3,
+                              shadowColor: AppColors.primary.withValues(
+                                alpha: 0.35,
                               ),
                             ),
-                            const SizedBox(width: 12),
-                            Expanded(
-                              flex: 2,
-                              child: ElevatedButton(
-                                onPressed: appState == null
-                                    ? null
-                                    : () {
-                                        _toast(
-                                          'Cambia de cuenta desde la pantalla inicial.',
-                                        );
-                                        appState.signOut();
-                                        _openAuthStart();
-                                      },
-                                style: ElevatedButton.styleFrom(
-                                  backgroundColor: AppColors.primary,
-                                  foregroundColor: Colors.white,
-                                  padding: const EdgeInsets.symmetric(
-                                    vertical: 14,
-                                  ),
-                                  shape: RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(12),
-                                  ),
-                                  elevation: 3,
-                                  shadowColor: AppColors.primary.withValues(
-                                    alpha: 0.35,
-                                  ),
-                                ),
-                                child: const Text(
-                                  'Cambiar cuenta',
-                                  style: TextStyle(
-                                    fontSize: 13,
-                                    fontWeight: FontWeight.w900,
-                                  ),
-                                ),
+                            icon: const Icon(Icons.restart_alt_rounded),
+                            label: const Text(
+                              'Empezar nueva partida',
+                              style: TextStyle(
+                                fontSize: 13,
+                                fontWeight: FontWeight.w900,
                               ),
                             ),
-                          ],
+                          ),
                         ),
                       ],
                     ),
@@ -311,7 +275,7 @@ class _AccountScreenState extends State<AccountScreen> {
                         ),
                         const SizedBox(height: 8),
                         Text(
-                          'Esta pantalla gestiona tu sesión local. Para empezar de nuevo o cambiar de equipo, usa la pantalla inicial (se abre al cerrar sesión).',
+                          'Tu partida se guarda automáticamente en este dispositivo. "Empezar nueva partida" borra todo el progreso actual y te devuelve a la selección de equipo.',
                           style: TextStyle(
                             fontSize: 12,
                             color: textS,

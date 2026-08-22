@@ -1573,163 +1573,17 @@ class AppDatabase extends _$AppDatabase {
       (delete(playerRelationships)..where((t) => t.id.equals(id))).go();
 
   // ── Sync Helpers ───────────────────────────────────────────────────────────
+  // OFFLINE-ONLY: del antiguo bloque de helpers de sync cloud solo sobrevive
+  // [markTacticUnsynced] porque la UI de tácticas lo sigue usando para
+  // invalidar cachés internas. El resto (getUnsynced*/mark*Synced) se eliminó
+  // junto con Firebase.
 
-  /// BUG25-FIX: filtra por userId. Antes devolvía jugadores de TODAS las
-  /// carreras locales y el sync podía mezclar plantillas entre cuentas.
-  Future<List<Player>> getUnsyncedPlayers(String userId) =>
-      (select(players)
-            ..where((t) => t.userId.equals(userId) & t.isSynced.equals(false)))
-          .get();
-
-  /// SYNC-FIX-3: escribe SOLO el flag isSynced. Antes releía la fila y la
-  /// reescribía COMPLETA (toCompanion(true)) fuera del lock: si otro flujo
-  /// (desarrollo semanal, stats de partido) actualizó al jugador entre la
-  /// subida del snapshot y esta escritura, se pisaba con datos obsoletos.
-  ///
-  /// [snapshotUpdatedAt]: timestamp de la fila cuando se serializó para
-  /// subir. Si la fila cambió después (updatedAt más nuevo), NO se marca
-  /// sincronizada: quedará sucia y subirá en el próximo syncAll.
-  Future<void> markPlayerSynced(String id, {DateTime? snapshotUpdatedAt}) async {
-    if (snapshotUpdatedAt != null) {
-      final current = await getPlayerIncludingDeleted(id);
-      if (current == null) return;
-      if (current.updatedAt.isAfter(snapshotUpdatedAt)) {
-        return; // Cambió durante la subida → sigue sucio, se re-subirá.
-      }
-    }
-    await (update(players)..where((t) => t.id.equals(id))).write(
-      const PlayersCompanion(isSynced: Value(true)),
-    );
-  }
-
-  Future<GameState?> getUnsyncedGameState(String userId) =>
-      (select(gameStates)
-            ..where((t) => t.userId.equals(userId) & t.isSynced.equals(false))
-            ..limit(1))
-          .getSingleOrNull();
-
-  Future<void> markGameStateSynced(String id) async {
-    final gs = await (select(
-      gameStates,
-    )..where((t) => t.id.equals(id))).getSingleOrNull();
-    if (gs == null) return;
-    await (update(gameStates)..where((t) => t.id.equals(id))).write(
-      const GameStatesCompanion(isSynced: Value(true)),
-    );
-  }
-
-  Future<UserProfile?> getUnsyncedUserProfile(String userId) =>
-      (select(userProfiles)
-            ..where((t) => t.userId.equals(userId) & t.isSynced.equals(false))
-            ..limit(1))
-          .getSingleOrNull();
-
-  Future<void> markUserProfileSynced(String id) async {
-    await (update(userProfiles)..where((t) => t.id.equals(id))).write(
-      const UserProfilesCompanion(isSynced: Value(true)),
-    );
-  }
-
-  // ── Sync Helpers (SYNC-15: tácticas, instalaciones, objetivos, transacciones)
-
-  Future<List<Tactic>> getUnsyncedTactics(String userId) =>
-      (select(tactics)
-            ..where((t) => t.userId.equals(userId) & t.isSynced.equals(false)))
-          .get();
-
-  /// Todas las tácticas del usuario (para forcePushAll / backup completo).
-  Future<List<Tactic>> getAllTactics(String userId) =>
-      (select(tactics)..where((t) => t.userId.equals(userId))).get();
-
-  Future<void> markTacticSynced(String id) async {
-    await (update(tactics)..where((t) => t.id.equals(id))).write(
-      const TacticsCompanion(isSynced: Value(true)),
-    );
-  }
-
-  /// SYNC-FIX-2: marca la táctica como sucia cuando cambia su ALINEACIÓN.
-  /// Antes ningún método de posiciones tocaba isSynced → las posiciones
-  /// nuevas nunca subían al cloud y la fase de descarga las reemplazaba con
-  /// la alineación obsoleta embebida en el doc remoto. Bump de updatedAt para
-  /// que el LWW de la descarga nunca considere el doc cloud más nuevo.
+  /// Marca la táctica como modificada (bump de updatedAt).
   Future<void> markTacticUnsynced(String id) async {
     await (update(tactics)..where((t) => t.id.equals(id))).write(
       TacticsCompanion(isSynced: const Value(false), updatedAt: Value(DateTime.now())),
     );
   }
-
-  Future<Tactic?> getTacticById(String id) =>
-      (select(tactics)..where((t) => t.id.equals(id))).getSingleOrNull();
-
-  Future<List<PlayerPosition>> getPlayerPositionsForTactic(String tacticId) =>
-      (select(playerPositions)
-            ..where((t) => t.tacticId.equals(tacticId)))
-          .get();
-
-  Future<int> deletePlayerPositionsForTactic(String tacticId) =>
-      (delete(playerPositions)..where((t) => t.tacticId.equals(tacticId))).go();
-
-  Future<List<Facility>> getUnsyncedFacilities(String userId) =>
-      (select(facilities)
-            ..where((t) => t.userId.equals(userId) & t.isSynced.equals(false)))
-          .get();
-
-  Future<List<Facility>> getAllFacilities(String userId) =>
-      (select(facilities)..where((t) => t.userId.equals(userId))).get();
-
-  Future<void> markFacilitySynced(String id) async {
-    await (update(facilities)..where((t) => t.id.equals(id))).write(
-      const FacilitiesCompanion(isSynced: Value(true)),
-    );
-  }
-
-  Future<Facility?> getFacilityById(String id) =>
-      (select(facilities)..where((t) => t.id.equals(id))).getSingleOrNull();
-
-  Future<List<Objective>> getUnsyncedObjectives(String userId) =>
-      (select(objectives)
-            ..where((t) => t.userId.equals(userId) & t.isSynced.equals(false)))
-          .get();
-
-  Future<List<Objective>> getAllObjectives(String userId) =>
-      (select(objectives)..where((t) => t.userId.equals(userId))).get();
-
-  Future<void> markObjectiveSynced(String id) async {
-    await (update(objectives)..where((t) => t.id.equals(id))).write(
-      const ObjectivesCompanion(isSynced: Value(true)),
-    );
-  }
-
-  Future<Objective?> getObjectiveById(String id) =>
-      (select(objectives)..where((t) => t.id.equals(id))).getSingleOrNull();
-
-  /// Las transacciones son un ledger append-only: solo interesa saber si ya
-  /// existen en el cloud (no hay conflicto que resolver).
-  Future<List<Transaction>> getUnsyncedTransactions(String userId) =>
-      (select(transactions)
-            ..where((t) => t.userId.equals(userId) & t.isSynced.equals(false)))
-          .get();
-
-  Future<List<Transaction>> getAllTransactionsForUser(String userId) =>
-      (select(transactions)..where((t) => t.userId.equals(userId))).get();
-
-  Future<void> markTransactionSynced(String id) async {
-    await (update(transactions)..where((t) => t.id.equals(id))).write(
-      const TransactionsCompanion(isSynced: Value(true)),
-    );
-  }
-
-  Future<Transaction?> getTransactionById(String id) =>
-      (select(transactions)..where((t) => t.id.equals(id))).getSingleOrNull();
-
-  /// Stub: no SyncQueue table – returns empty list.
-  Future<List<SyncQueueData>> getPendingSyncItems() async => [];
-
-  /// Stub: no-op since there's no SyncQueue table.
-  Future<void> removeSyncQueueItem(String id) async {}
-
-  /// Stub: no-op since there's no SyncQueue table.
-  Future<void> incrementSyncRetry(String id) async {}
 
   // ── TrainingWeeks ──────────────────────────────────────────────────────────
 
@@ -1797,27 +1651,5 @@ class AppDatabase extends _$AppDatabase {
     // userId+season y la temporada inicial está hardcodeada).
     await delete(youthPromotions).go();
   }
-}
-
-// ── SyncQueueData ─────────────────────────────────────────────────────────────
-// Simple data class used by SyncService to represent a pending sync operation.
-// (No corresponding Drift table – operations are queued in memory only.)
-
-class SyncQueueData {
-  final String id;
-  final String entityType;
-  final String entityId;
-  final String operation;
-  final String data;
-  final int retryCount;
-
-  const SyncQueueData({
-    required this.id,
-    required this.entityType,
-    required this.entityId,
-    required this.operation,
-    required this.data,
-    this.retryCount = 0,
-  });
 }
 

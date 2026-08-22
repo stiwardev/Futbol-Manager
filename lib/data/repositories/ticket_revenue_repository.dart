@@ -126,18 +126,4 @@ class TicketRevenueRepository {
       await _syncService.syncAll();
     }
   }
-
-  Future<db.TicketRevenueConfig?> getUnsyncedConfig() =>
-      (_database.select(_database.ticketRevenueConfigs)
-            ..where((t) => t.isSynced.equals(false))
-            ..limit(1))
-          .getSingleOrNull();
-
-  Future<void> markConfigSynced(String id) async {
-    await (_database.update(
-      _database.ticketRevenueConfigs,
-    )..where((t) => t.id.equals(id))).write(
-      const db.TicketRevenueConfigsCompanion(isSynced: drift.Value(true)),
-    );
-  }
 }
