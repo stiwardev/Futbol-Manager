@@ -175,8 +175,13 @@ class FutbolManagerAppLoader extends StatelessWidget {
       debugPrint('✅ DataManager inicializado correctamente');
       return dataManager;
     } catch (e, stackTrace) {
-      debugPrint('❌ Error inicializando DataManager: $e');
-      debugPrint('Stack trace: $stackTrace');
+      // FIX-LOG: visible también en release antes del rethrow a ErrorApp.
+      AppLogger.error(
+        'Error inicializando DataManager',
+        exception: e,
+        stackTrace: stackTrace,
+        code: 'DATA_MANAGER_INIT_FAIL',
+      );
       rethrow; // Propagar el error para que se muestre en ErrorApp
     }
   }
@@ -308,7 +313,12 @@ class _FutbolManagerAppState extends State<FutbolManagerApp> {
         }
       }
     } catch (e) {
-      debugPrint('⚠️ Error checking team: $e');
+      // FIX-LOG: visible también en release (antes solo debugPrint).
+      AppLogger.error(
+        'Hidratación de perfil: fallo al comprobar equipo del usuario',
+        exception: e,
+        code: 'TEAM_CHECK_FAIL',
+      );
     }
 
     // No valid team found
@@ -404,10 +414,17 @@ class _FutbolManagerAppState extends State<FutbolManagerApp> {
       }
       return null;
     } on FirebaseAuthException catch (e) {
-      debugPrint('Error de autenticación (${e.code}): ${e.message}');
+      // FIX-LOG: visible también en release.
+      AppLogger.warning(
+        'Auth: error de autenticación (${e.code}): ${e.message}',
+      );
       return _authErrorMessage(e);
     } catch (e) {
-      debugPrint('Error autenticando: $e');
+      AppLogger.error(
+        'Auth: error autenticando usuario',
+        exception: e,
+        code: 'AUTH_SIGNIN_FAIL',
+      );
       return 'No hay conexión con el servidor. Intenta más tarde.';
     }
   }

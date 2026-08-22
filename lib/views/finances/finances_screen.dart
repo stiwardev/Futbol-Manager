@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../core/constants/game_constants.dart';
+import '../../core/logging/app_logger.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/navigation/fm_main_nav.dart';
 import '../../core/ui/fm_bottom_nav_bar.dart';
@@ -1867,7 +1868,13 @@ class _FinancesScreenState extends State<FinancesScreen> {
                 } else {
                   expiryLabel = endDate.substring(0, 7).replaceAll('-', '/');
                 }
-              } catch (_) {}
+              } catch (e) {
+                // FIX-LOG: fecha de expiración inválida en el contrato; la UI
+                // muestra la etiqueta por defecto, pero conviene rastrearlo.
+                AppLogger.warning(
+                  'finances: endDate de contrato no parseable "$endDate": $e',
+                );
+              }
             }
             final monthlyK = (e.contract.salaryWeekly * 52 / 12 / 1000).round();
             return Container(

@@ -3,6 +3,7 @@ import 'dart:math';
 import 'package:flutter/gestures.dart' show PointerDeviceKind;
 import 'package:flutter/material.dart';
 import '../../core/services/game_clock.dart';
+import '../../core/logging/app_logger.dart';
 
 import '../../core/theme/app_colors.dart';
 import '../../core/ui/fm_top_bar.dart';
@@ -1538,8 +1539,12 @@ class _MarketScreenState extends State<MarketScreen>
           salary: salary,
         );
       }
-    } catch (_) {
-      // silently fail – UI will show what's available
+    } catch (e) {
+      // FIX-LOG: la UI muestra los agentes libres disponibles, pero conviene
+      // rastrear fallos del generador (antes se tragaba en silencio).
+      AppLogger.warning(
+        'market: generación de agentes libres falló: $e',
+      );
     }
 
     if (mounted) setState(() => _generatingFreeAgents = false);

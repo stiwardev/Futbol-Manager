@@ -4,6 +4,7 @@ import '../../data/repositories/player_repository.dart';
 import '../../data/repositories/facilities_repository.dart';
 import '../../data/repositories/game_state_repository.dart';
 import '../../data/local/database.dart' as db;
+import '../logging/app_logger.dart';
 import '../utils/market_values.dart';
 import '../utils/position_helper.dart';
 
@@ -901,9 +902,13 @@ class YouthAcademyManager {
           playerName: player.name,
         );
       }
-    } catch (_) {
+    } catch (e) {
       // Non-critical: el objetivo puede quedar desfasado, pero la promoción
       // nunca debe fallar por el tracking.
+      AppLogger.warning(
+        'youth_academy: tracking de promoción de ${prospect.playerId} '
+        'falló (promoción continúa): $e',
+      );
     }
 
     // Eliminar de cantera

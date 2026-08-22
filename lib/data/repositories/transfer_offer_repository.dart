@@ -1,4 +1,5 @@
 import '../local/database.dart' as db;
+import '../../core/logging/app_logger.dart';
 import '../firebase/firebase_service.dart';
 import '../sync/sync_service.dart';
 import 'package:drift/drift.dart' as drift;
@@ -324,8 +325,12 @@ class TransferOfferRepository {
       if (exceptOfferId != null && offer.id == exceptOfferId) continue;
       try {
         await respondToIncomingOffer(offer.id, response: 'rejected');
-      } catch (_) {
+      } catch (e) {
         // No bloquear la venta si una oferta hermana no se puede rechazar
+        AppLogger.warning(
+          'transfer_offers: no se pudo rechazar oferta ${offer.id} '
+          'al vender $playerId: $e',
+        );
       }
     }
   }

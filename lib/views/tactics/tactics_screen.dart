@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
+import '../../core/logging/app_logger.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/ui/fm_top_bar.dart';
 import '../../core/utils/position_helper.dart';
@@ -381,7 +382,12 @@ class _TacticsScreenState extends State<TacticsScreen> {
       await _loadActiveTactic();
       await _loadPlayersForTactics();
     } catch (e) {
-      // Error caught but handled silently with loading state
+      // FIX-LOG: antes se tragaba el error y solo quedaba el estado de carga.
+      AppLogger.error(
+        'tactics: carga inicial de tácticas falló',
+        exception: e,
+        code: 'TACTICS_INIT_FAIL',
+      );
     } finally {
       if (mounted) {
         setState(() {

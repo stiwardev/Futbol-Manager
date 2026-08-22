@@ -4,6 +4,7 @@ import '../../data/data_manager.dart';
 import '../../data/local/database.dart' as db;
 import '../ai/ai_manager.dart';
 import '../concurrency/operation_lock.dart';
+import '../logging/app_logger.dart';
 import '../services/news_generator_service.dart';
 
 /// Gestor de IA para equipos CPU
@@ -334,7 +335,14 @@ class TeamAIManager {
       try {
         userTeamId =
             (await _dataManager.gameStateRepository.getGameState())?.teamId;
-      } catch (_) {}
+      } catch (e) {
+        // FIX-LOG: sin GameState la IA no puede excluir al equipo del usuario;
+        // se continúa con el fallback (posible venta cruzada al usuario).
+        AppLogger.warning(
+          'team_ai_manager: no se pudo leer GameState para excluir al '
+          'equipo del usuario de la venta: $e',
+        );
+      }
 
       db.Team? buyer;
       for (final candidate in allTeams) {

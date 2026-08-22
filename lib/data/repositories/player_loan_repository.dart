@@ -1,4 +1,5 @@
 import '../local/database.dart' as db;
+import '../../core/logging/app_logger.dart';
 import '../firebase/firebase_service.dart';
 import '../sync/sync_service.dart';
 import 'player_repository.dart';
@@ -106,8 +107,12 @@ class PlayerLoanRepository {
         await (_database.update(
           _database.playerLoans,
         )..where((tbl) => tbl.id.equals(loan.id))).write(updated);
-      } catch (_) {
+      } catch (e) {
         // Best-effort: do not block season rollover.
+        AppLogger.warning(
+          'player_loans: no se pudo finalizar préstamo ${loan.id} '
+          '(rollover continúa): $e',
+        );
       }
     }
 

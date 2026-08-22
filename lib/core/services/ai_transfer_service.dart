@@ -3,6 +3,7 @@ import 'package:flutter/foundation.dart';
 import '../../data/data_manager.dart';
 import '../../data/local/database.dart' as db;
 import '../ai/ai_manager.dart';
+import '../logging/app_logger.dart';
 import '../market/transfer_bidding_engine.dart';
 import '../models/player_personality.dart';
 import '../scouting/scouting_service.dart' as scout;
@@ -962,7 +963,13 @@ class AITransferService implements TransferService {
     try {
       userTeamId =
           (await _dataManager.gameStateRepository.getGameState())?.teamId;
-    } catch (_) {}
+    } catch (e) {
+      // FIX-LOG: sin GameState no se puede excluir al usuario de la guerra
+      // de pujas (riesgo F9); se continúa con el resto de equipos.
+      AppLogger.warning(
+        'ai_transfer_service: no se pudo leer GameState (guerra pujas): $e',
+      );
+    }
 
     for (final team in allTeams) {
       if (team.id == excludeTeamId) continue;

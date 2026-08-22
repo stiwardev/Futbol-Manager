@@ -86,8 +86,11 @@ class _InfrastructureScreenState extends State<InfrastructureScreen> {
           sync: false,
         );
       }
-    } catch (_) {
+    } catch (e) {
       // No interrumpir la pantalla si falla el seed
+      AppLogger.warning(
+        'infrastructure: seed de instalaciones falló (pantalla continúa): $e',
+      );
     }
   }
 

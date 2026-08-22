@@ -676,8 +676,11 @@ class PlayerRepository {
       final gs = await query.getSingleOrNull();
       final s = gs?.currentSeason;
       if (s != null && s.isNotEmpty) return s;
-    } catch (_) {
+    } catch (e) {
       // Sin partida legible: usar el default del GameClock.
+      AppLogger.info(
+        'player_repo: sin GameState legible, temporada por defecto: $e',
+      );
     }
     return '2024/2025';
   }

@@ -4,6 +4,7 @@ import 'dart:convert';
 
 import '../../models/models.dart';
 import '../../core/theme/app_colors.dart';
+import '../../core/logging/app_logger.dart';
 import '../../main.dart';
 import '../../data/data_manager.dart';
 import '../../core/services/fixture_generator.dart';
@@ -206,8 +207,12 @@ class _CountryTeamSelectionScreenState
                         return;
                       }
                     }
-                  } catch (_) {
+                  } catch (e) {
                     // Si no se puede leer el estado, continuar (primer arranque)
+                    AppLogger.info(
+                      'country_team_selection: sin GameState legible '
+                      '(primer arranque esperado): $e',
+                    );
                   }
                   if (!mounted) {
                     _creatingCareer = false; // FIX-AUDIT-C8
@@ -258,7 +263,14 @@ class _CountryTeamSelectionScreenState
                       } else if (navigator.canPop()) {
                         navigator.pop();
                       }
-                    } catch (_) {}
+                    } catch (e) {
+                      // FIX-LOG: fallo al cerrar el diálogo de carga; no debe
+                      // interrumpir el flujo, pero se rastrea para diagnóstico.
+                      AppLogger.warning(
+                        'country_team_selection: no se pudo cerrar diálogo '
+                        'de carga: $e',
+                      );
+                    }
                     loadingDialogContext = null;
                   }
 
