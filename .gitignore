@@ -86,3 +86,6 @@ test/golden/failures/
 **/Flutter/ephemeral/
 **/.plugin_symlinks/
 *.log
+
+# Artefacto del compilador dart2js del worker web (regenerable)
+web/drift_worker.js.deps

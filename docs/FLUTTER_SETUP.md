@@ -63,43 +63,22 @@ Desde C:\Users\USUARIO\Documents\Futbol Manager
    .\scripts\update_goldens.ps1
    .\scripts\run_all_tests_with_report.ps1
 
-## 5. Capturas para auditoria visual
+## 5. Limpieza recomendada
 
-Como no tengo Flutter en este entorno, te dejo el flujo para que generes las capturas que necesito ver:
-
-   # Capturar las 24 vistas en 4 tamanos de telefono:
-   flutter test test/golden/visual_overflow_emulator_test.dart
-
-   # Resultado en:
-   #   test/golden/goldens/
-   # Compara master vs test en:
-   #   test/golden/failures/
-
-## 6. Reportes de validacion ya generados
-
-El proyecto ya tiene reportes historicos en test/reports/:
-   - FULL_SYSTEM_VALIDATION_REPORT.md  (validacion 20/03/2026, dice PRODUCTION READY)
-   - full_test_report_*.txt            (logs de ejecucion)
-   - player_simulation_*.txt           (0 bugs, 0 UX issues, 0 perf issues)
-
-Si vuelves a correr los tests, comparas el resultado nuevo contra esos reportes.
-
-## 7. Limpieza recomendada
-
-Hay archivos pesados que puedes borrar de vez en cuando (se regeneran):
-   - build_output.log (660 KB)
-   - test_output.txt (1.4 MB)
-   - test_final_output.txt (1.4 MB)
+Hay archivos pesados que puedes borrar de vez en cuando (se regeneran solos):
    - build/ (carpeta entera)
-   - .dart_tool/ (carpeta entera, se regenera con flutter pub get)
+   - .dart_tool/ (se regenera con flutter pub get)
+   - windows/flutter/ephemeral/
+   - flutter_*.log
+
+Despues de borrar .dart_tool ejecuta flutter pub get antes de volver a compilar.
 
 NO borrar: pubspec.yaml, pubspec.lock, .git/, lib/, test/, android/, ios/, web/, scripts/
 
-## 8. Cuando termines una tanda de fixes
+## 6. Cuando termines una tanda de fixes
 
 1. flutter test test/golden/      # ver que no se rompio nada
 2. flutter run -d chrome           # smoke test rapido
-3. flutter test test/all_views_validation_test.dart   # validar las 24 vistas
+3. flutter test test/all_views_validation_test.dart   # validar todas las vistas
 4. flutter build apk --debug      # asegurar que compila
-5. Actualizar docs/VISUAL_AUDIT.md  (marcar bugs como arreglados)
 
