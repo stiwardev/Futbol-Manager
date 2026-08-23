@@ -1,22 +1,19 @@
 import '../local/database.dart' as db;
 import '../firebase/firebase_service.dart';
-import '../sync/sync_service.dart';
+import '../../core/concurrency/operation_lock.dart';
 import 'package:drift/drift.dart' as drift;
 import 'package:uuid/uuid.dart';
 
 class ContractRepository {
   final db.AppDatabase _database;
   final FirebaseService _firebaseService;
-  final SyncService _syncService;
   final _uuid = const Uuid();
 
   ContractRepository({
     required db.AppDatabase database,
     required FirebaseService firebaseService,
-    required SyncService syncService,
   }) : _database = database,
-       _firebaseService = firebaseService,
-       _syncService = syncService;
+       _firebaseService = firebaseService;
 
   // ── Create Contract ───────────────────────────────────────────────────────
 
@@ -55,7 +52,6 @@ class ContractRepository {
     );
 
     await _database.insertContract(contract);
-    await _syncService.syncAll();
 
     return contractId;
   }
@@ -68,11 +64,19 @@ class ContractRepository {
 
   // ── Get Contract By Player ────────────────────────────────────────────────
 
+  /// RENEW-FIX: tolerante a duplicados legacy. Antes usaba getSingleOrNull,
+  /// que LANZA si existen dos contratos activos para el mismo jugador (posible
+  /// con datos creados antes de que renewContract fuera transaccional) → la
+  /// renovación y cualquier lectura posterior fallaban permanentemente.
+  /// Ahora devuelve el más reciente de forma determinista.
   Future<db.Contract?> getContractByPlayer(String playerId) async {
-    return await (_database.select(_database.contracts)..where(
+    final rows = await (_database.select(_database.contracts)..where(
           (tbl) => tbl.playerId.equals(playerId) & tbl.status.equals('active'),
         ))
-        .getSingleOrNull();
+        .get();
+    if (rows.isEmpty) return null;
+    rows.sort((a, b) => b.createdAt.compareTo(a.createdAt));
+    return rows.first;
   }
 
   // ── Get All Contracts ─────────────────────────────────────────────────────
@@ -154,11 +158,17 @@ class ContractRepository {
     );
 
     await _database.updateContract(updated);
-    await _syncService.syncAll();
   }
 
   // ── Renew Contract ────────────────────────────────────────────────────────
 
+  /// RENEW-ATOMIC-FIX: expirar el contrato viejo y crear el nuevo ocurre en
+  /// UNA transacción y bajo lock por jugador. Antes eran dos escrituras
+  /// independientes sin lock ni atomicidad:
+  ///  - un cierre/crash entre ambas dejaba al jugador SIN contrato activo;
+  ///  - dos renovaciones concurrentes creaban DOS contratos activos, y
+  ///    getContractByPlayer (getSingleOrNull) lanzaba ante duplicados →
+  ///    renovaciones rotas permanentemente para ese jugador.
   Future<String> renewContract({
     required String playerId,
     required int salaryWeekly,
@@ -167,13 +177,10 @@ class ContractRepository {
     int bonusPerformance = 0,
     int? releaseClause,
   }) async {
-    // Terminate old contract
-    final oldContract = await getContractByPlayer(playerId);
-    if (oldContract != null) {
-      await updateContract(oldContract.id, status: 'expired');
-    }
+    final userId = _firebaseService.localUserId;
+    if (userId == null) throw Exception('No local user id available');
 
-    // Create new contract
+    final newContractId = _uuid.v4();
     final now = DateTime.now();
     final startDate = now.toIso8601String().substring(0, 10);
     final endDate = now
@@ -181,16 +188,51 @@ class ContractRepository {
         .toIso8601String()
         .substring(0, 10);
 
-    return await createContract(
-      playerId: playerId,
-      salaryWeekly: salaryWeekly,
-      bonusSignature: bonusSignature,
-      bonusPerformance: bonusPerformance,
-      durationYears: durationYears,
-      startDate: startDate,
-      endDate: endDate,
-      releaseClause: releaseClause,
-    );
+    await operationLock.acquire('contract_renew_$playerId', () async {
+      await _database.transaction(() async {
+        // 1. Expirar TODOS los contratos activos previos del jugador (get() +
+        //    bucle en vez de getSingleOrNull: si hay duplicados legacy se
+        //    sanea aquí mismo en lugar de romper).
+        final olds = await (_database.select(_database.contracts)..where(
+              (tbl) =>
+                  tbl.playerId.equals(playerId) & tbl.status.equals('active'),
+            ))
+            .get();
+        for (final old in olds) {
+          await (_database.update(_database.contracts)
+                ..where((t) => t.id.equals(old.id)))
+              .write(
+                db.ContractsCompanion(
+                  status: const drift.Value('expired'),
+                  updatedAt: drift.Value(now),
+                  isSynced: const drift.Value(false),
+                ),
+              );
+        }
+
+        // 2. Crear el nuevo contrato activo.
+        await _database.insertContract(
+          db.ContractsCompanion(
+            id: drift.Value(newContractId),
+            playerId: drift.Value(playerId),
+            userId: drift.Value(userId),
+            salaryWeekly: drift.Value(salaryWeekly),
+            bonusSignature: drift.Value(bonusSignature),
+            bonusPerformance: drift.Value(bonusPerformance.toString()),
+            durationYears: drift.Value(durationYears),
+            startDate: drift.Value(startDate),
+            endDate: drift.Value(endDate),
+            status: drift.Value('active'),
+            releaseClause: drift.Value(releaseClause),
+            createdAt: drift.Value(now),
+            updatedAt: drift.Value(now),
+            isSynced: const drift.Value(false),
+          ),
+        );
+      });
+    });
+
+    return newContractId;
   }
 
   // ── Terminate Contract ────────────────────────────────────────────────────
@@ -214,6 +256,5 @@ class ContractRepository {
 
   Future<void> deleteContract(String id) async {
     await _database.deleteContract(id);
-    await _syncService.syncAll();
   }
 }

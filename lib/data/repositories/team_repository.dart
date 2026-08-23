@@ -1,6 +1,5 @@
 import '../local/database.dart' as db;
 import '../firebase/firebase_service.dart';
-import '../sync/sync_service.dart';
 import 'package:drift/drift.dart' as drift;
 import 'package:uuid/uuid.dart';
 import 'package:flutter/material.dart';
@@ -11,15 +10,12 @@ import '../../core/concurrency/operation_lock.dart';
 
 class TeamRepository {
   final db.AppDatabase _database;
-  final SyncService _syncService;
   final _uuid = const Uuid();
 
   TeamRepository({
     required db.AppDatabase database,
     required FirebaseService firebaseService,
-    required SyncService syncService,
-  }) : _database = database,
-       _syncService = syncService;
+  }) : _database = database;
 
   // ── Create Team ───────────────────────────────────────────────────────────
 
@@ -52,7 +48,6 @@ class TeamRepository {
     );
 
     await _database.insertTeam(team);
-    await _syncService.syncAll();
 
     return teamId;
   }
@@ -166,7 +161,6 @@ class TeamRepository {
     );
 
     await _database.updateTeam(updated);
-    await _syncService.syncAll();
   }
 
   // ── Update Team Budget ────────────────────────────────────────────────────
@@ -220,7 +214,6 @@ class TeamRepository {
     );
 
     await _database.updateTeam(updated);
-    await _syncService.syncAll();
   }
 
   // ── Get All Teams As List ─────────────────────────────────────────────────
@@ -256,7 +249,6 @@ class TeamRepository {
     await (_database.update(
       _database.teams,
     )..where((tbl) => tbl.id.equals(id))).write(updated);
-    await _syncService.syncAll();
   }
 
   // ════════════════════════════════════════════════════════════════════════════

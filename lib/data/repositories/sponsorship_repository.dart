@@ -1,18 +1,14 @@
 import 'package:drift/drift.dart' as drift;
 import 'package:flutter/foundation.dart';
 import '../local/database.dart' as db;
-import '../sync/sync_service.dart';
 
 /// Repository for managing team sponsorships
 class SponsorshipRepository {
   final db.AppDatabase _database;
-  final SyncService? _syncService;
 
   SponsorshipRepository({
     required db.AppDatabase database,
-    SyncService? syncService,
-  }) : _database = database,
-       _syncService = syncService {
+  }) : _database = database {
     if (kDebugMode) {
       debugPrint('✓ SponsorshipRepository initialized');
     }
@@ -22,7 +18,6 @@ class SponsorshipRepository {
 
   Future<void> createSponsorship(db.SponsorshipsCompanion sponsorship) async {
     await _database.into(_database.sponsorships).insert(sponsorship);
-    await _syncIfAvailable();
   }
 
   // ── Read ───────────────────────────────────────────────────────────────────
@@ -91,7 +86,6 @@ class SponsorshipRepository {
     await (_database.update(
       _database.sponsorships,
     )..where((t) => t.id.equals(id))).write(updated);
-    await _syncIfAvailable();
   }
 
   // ── Delete ─────────────────────────────────────────────────────────────────
@@ -100,21 +94,11 @@ class SponsorshipRepository {
     await (_database.delete(
       _database.sponsorships,
     )..where((t) => t.id.equals(id))).go();
-    await _syncIfAvailable();
   }
 
   Future<void> deleteSponsorshipsByTeam(String teamId) async {
     await (_database.delete(
       _database.sponsorships,
     )..where((t) => t.teamId.equals(teamId))).go();
-    await _syncIfAvailable();
-  }
-
-  // ── Sync ───────────────────────────────────────────────────────────────────
-
-  Future<void> _syncIfAvailable() async {
-    if (_syncService != null) {
-      await _syncService.syncAll();
-    }
   }
 }

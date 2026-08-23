@@ -1,23 +1,19 @@
 import '../local/database.dart' as db;
 import '../../core/logging/app_logger.dart';
 import '../firebase/firebase_service.dart';
-import '../sync/sync_service.dart';
 import 'package:drift/drift.dart' as drift;
 import 'package:uuid/uuid.dart';
 
 class TacticsRepository {
   final db.AppDatabase _database;
   final FirebaseService _firebaseService;
-  final SyncService _syncService;
   final _uuid = const Uuid();
 
   TacticsRepository({
     required db.AppDatabase database,
     required FirebaseService firebaseService,
-    required SyncService syncService,
   }) : _database = database,
-       _firebaseService = firebaseService,
-       _syncService = syncService;
+       _firebaseService = firebaseService;
 
   // ── Create Tactic ─────────────────────────────────────────────────────────
 
@@ -57,7 +53,6 @@ class TacticsRepository {
     );
 
     await _database.insertTactic(tactic);
-    await _syncService.syncAll();
 
     return tacticId;
   }
@@ -185,7 +180,6 @@ class TacticsRepository {
     );
 
     await _database.updateTactic(updated);
-    await _syncService.syncAll();
   }
 
   // ── Set Active Tactic ─────────────────────────────────────────────────────
@@ -239,7 +233,6 @@ class TacticsRepository {
     // (antes no se hacía → las posiciones nuevas nunca subían y la descarga
     // reponía el XI obsoleto del cloud).
     await _database.markTacticUnsynced(tacticId);
-    await _syncService.syncAll();
   }
 
   // ── Get Player Positions ──────────────────────────────────────────────────
@@ -297,7 +290,6 @@ class TacticsRepository {
     await _database.updatePlayerPosition(updated);
     // SYNC-FIX-2: ver addPlayerPosition.
     await _database.markTacticUnsynced(existing.tacticId);
-    await _syncService.syncAll();
   }
 
   // ── Delete Player Position ────────────────────────────────────────────────
@@ -312,7 +304,6 @@ class TacticsRepository {
     if (existing != null) {
       await _database.markTacticUnsynced(existing.tacticId);
     }
-    await _syncService.syncAll();
   }
 
   // ── Watch Tactics (Stream) ────────────────────────────────────────────────
@@ -336,7 +327,6 @@ class TacticsRepository {
     }
 
     await _database.deleteTactic(id);
-    await _syncService.syncAll();
   }
   // ── Save Player Positions (Batch) ─────────────────────────────────────────
 
@@ -371,6 +361,5 @@ class TacticsRepository {
     // doc con la alineación VIEJA, y savePlayerPositions no marcaba sucio →
     // el XI guardado nunca subía y la descarga lo reponía con el viejo.
     await _database.markTacticUnsynced(tacticId);
-    await _syncService.syncAll();
   }
 }

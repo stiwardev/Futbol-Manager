@@ -5,16 +5,47 @@ import '../../core/utils/responsive.dart';
 import '../../data/data_manager.dart';
 import '../../data/local/database.dart' as db;
 
-class LeagueTableScreen extends StatelessWidget {
+class LeagueTableScreen extends StatefulWidget {
   final String? leagueId;
   final String? userTeamId;
 
   const LeagueTableScreen({super.key, this.leagueId, this.userTeamId});
 
   @override
+  State<LeagueTableScreen> createState() => _LeagueTableScreenState();
+}
+
+class _LeagueTableScreenState extends State<LeagueTableScreen> {
+  // TEAMS-MAP-CACHE-FIX: antes CADA fila de la tabla tenía su propio
+  // FutureBuilder(getTeam) inline (+ otro para el líder): cada emisión del
+  // stream de standings relanzaba N+1 consultas y las celdas parpadeaban a
+  // 'Cargando...'/'Team xxxx'. Ahora UNA consulta getTeamsByLeague se resuelve
+  // en un Map<String, Team> cacheado por leagueId y compartido por toda la
+  // pantalla.
+  String? _teamsCacheKey;
+  Future<Map<String, db.Team>>? _teamsMapFuture;
+
+  Future<Map<String, db.Team>> _resolveTeamsMap(
+    DataManager dataManager,
+    String leagueId,
+  ) {
+    if (_teamsCacheKey != leagueId) {
+      _teamsCacheKey = leagueId;
+      _teamsMapFuture = dataManager.teamRepository
+          .getTeamsByLeague(leagueId)
+          .then(
+            (teams) => {for (final t in teams) t.id: t},
+          );
+    }
+    return _teamsMapFuture!;
+  }
+
+  @override
   Widget build(BuildContext context) {
     final dataManager = DataManagerProvider.of(context);
     final isDark = Theme.of(context).brightness == Brightness.dark;
+    final leagueId = widget.leagueId;
+    final userTeamId = widget.userTeamId;
 
     final Color bg = AppColors.background(context);
     final Color surf = AppColors.surface(context);
@@ -275,14 +306,19 @@ class LeagueTableScreen extends StatelessWidget {
                                   // Team Name (loaded from Teams table)
                                   Expanded(
                                     flex: 3,
-                                    child: FutureBuilder<db.Team?>(
-                                      future: dataManager.teamRepository
-                                          .getTeam(standing.teamId),
+                                    child: FutureBuilder<Map<String, db.Team>>(
+                                      // TEAMS-MAP-CACHE-FIX: lookup local,
+                                      // sin consulta por fila.
+                                      future: _resolveTeamsMap(
+                                        dataManager,
+                                        effectiveLeagueId,
+                                      ),
                                       builder: (context, teamSnapshot) {
+                                        final team = teamSnapshot
+                                            .data?[standing.teamId];
                                         final teamName =
-                                            teamSnapshot.hasData &&
-                                                teamSnapshot.data != null
-                                            ? teamSnapshot.data!.name
+                                            teamSnapshot.hasData && team != null
+                                            ? team.name
                                             : 'Team ${standing.teamId.substring(0, 8)}';
 
                                         return Text(
@@ -455,13 +491,16 @@ class LeagueTableScreen extends StatelessWidget {
                                 }
 
                                 // Season has started, show leader
-                                return FutureBuilder<db.Team?>(
-                                  future: dataManager.teamRepository.getTeam(
-                                    sortedStandings.first.teamId,
+                                return FutureBuilder<Map<String, db.Team>>(
+                                  // TEAMS-MAP-CACHE-FIX: mismo mapa cacheado
+                                  // (una sola consulta para toda la pantalla).
+                                  future: _resolveTeamsMap(
+                                    dataManager,
+                                    effectiveLeagueId,
                                   ),
                                   builder: (context, teamSnapshot) {
-                                    // Error handling
-                                    final leaderTeam = teamSnapshot.data;
+                                    final leaderTeam = teamSnapshot
+                                        .data?[sortedStandings.first.teamId];
                                     final leaderName = teamSnapshot.hasError
                                         ? 'Error'
                                         : (leaderTeam?.name ?? 'Cargando...');

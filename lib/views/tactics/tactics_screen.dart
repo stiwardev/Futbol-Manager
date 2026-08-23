@@ -217,6 +217,14 @@ class _TacticsScreenState extends State<TacticsScreen> {
   bool _isLoading = true;
   bool _didLoad = false;
   Timer? _autoSaveTimer; // Timer cancelable para auto-guardado
+  // AUTOSAVE-FLUSH-FIX: referencia cacheada al DataManager y flag de cambios
+  // sin persistir. El debounce de 500ms se cancela en dispose(), así que
+  // ajustar sliders y salir inmediatamente (back) PERDÍA los cambios sin
+  // aviso. Ahora dispose lanza el guardado pendiente (fire-and-forget) usando
+  // la referencia cacheada: no puede usar context porque el widget ya está
+  // desmontado.
+  DataManager? _cachedDataManager;
+  bool _pendingAutosave = false;
 
   // Formations with positions (rotated 90° for horizontal pitch)
   // Solo formaciones base - la mentalidad ajusta las posiciones dinámicamente
@@ -365,13 +373,23 @@ class _TacticsScreenState extends State<TacticsScreen> {
 
   @override
   void dispose() {
+    // AUTOSAVE-FLUSH-FIX: si hay un auto-guardado pendiente (debounce aún
+    // vivo o fallido), persistirlo antes de morir. `unawaited` porque dispose
+    // es síncrono; _saveTacticChanges usa _cachedDataManager y todos sus
+    // toques de UI están protegidos con `mounted` (false aquí).
     _autoSaveTimer?.cancel();
+    if (_pendingAutosave && _cachedDataManager != null) {
+      unawaited(_saveTacticChanges());
+    }
     super.dispose();
   }
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
+    // AUTOSAVE-FLUSH-FIX: cachear el DataManager mientras el widget está
+    // montado para poder guardar desde dispose() sin context.
+    _cachedDataManager ??= DataManagerProvider.of(context);
     if (_didLoad) return;
     _didLoad = true;
     _initData();
@@ -456,7 +474,9 @@ class _TacticsScreenState extends State<TacticsScreen> {
   /// devolvía void y tragaba los fallos de validación, así que "Aplicar y
   /// Salir" cerraba la pantalla aunque no se hubiera guardado nada.
   Future<bool> _saveTacticChanges() async {
-    final dataManager = DataManagerProvider.of(context);
+    // AUTOSAVE-FLUSH-FIX: usar la referencia cacheada; si aún no existe
+    // (pantalla sin didChangeDependencies), resolverla desde el context.
+    final dataManager = _cachedDataManager ??= DataManagerProvider.of(context);
 
     // Validar portero y once completo
     if (!_hasValidGoalkeeper()) {
@@ -537,6 +557,8 @@ class _TacticsScreenState extends State<TacticsScreen> {
         tacticId,
         positions,
       );
+      // AUTOSAVE-FLUSH-FIX: guardado completado → no queda nada pendiente.
+      _pendingAutosave = false;
       return true;
     } catch (e) {
       if (mounted) {
@@ -781,6 +803,7 @@ class _TacticsScreenState extends State<TacticsScreen> {
     });
     // Auto-save after a short delay (debounce, cancelable)
     _autoSaveTimer?.cancel();
+    _pendingAutosave = true;
     _autoSaveTimer = Timer(const Duration(milliseconds: 500), () {
       if (mounted) _saveTacticChanges();
     });
@@ -1428,6 +1451,7 @@ class _TacticsScreenState extends State<TacticsScreen> {
 
     // Auto-save the changes
     _autoSaveTimer?.cancel();
+    _pendingAutosave = true;
     _autoSaveTimer = Timer(const Duration(milliseconds: 300), () {
       if (mounted) _saveTacticChanges();
     });

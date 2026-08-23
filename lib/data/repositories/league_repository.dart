@@ -2,22 +2,18 @@ import 'dart:developer' as developer;
 
 import '../local/database.dart' as db;
 import '../firebase/firebase_service.dart';
-import '../sync/sync_service.dart';
 import 'package:drift/drift.dart' as drift;
 import 'package:uuid/uuid.dart';
 import '../../core/engine/models/match_result.dart';
 
 class LeagueRepository {
   final db.AppDatabase _database;
-  final SyncService _syncService;
   final _uuid = const Uuid();
 
   LeagueRepository({
     required db.AppDatabase database,
     required FirebaseService firebaseService,
-    required SyncService syncService,
-  }) : _database = database,
-       _syncService = syncService;
+  }) : _database = database;
 
   // ── Create League Entry ───────────────────────────────────────────────────
 
@@ -57,7 +53,6 @@ class LeagueRepository {
     );
 
     await _database.insertLeague(league);
-    await _syncService.syncAll();
 
     return leagueId;
   }
@@ -183,7 +178,6 @@ class LeagueRepository {
     );
 
     await _database.updateLeague(updated);
-    if (!skipSync) await _syncService.syncAll();
   }
 
   // ── Update Match Result ───────────────────────────────────────────────────
@@ -334,7 +328,6 @@ class LeagueRepository {
     // Sync única fuera de la transacción (mismo contrato que antes: si el
     // llamador pidió skipSync, no sincronizamos).
     if (!skipSync) {
-      await _syncService.syncAll();
     }
   }
 
@@ -386,7 +379,6 @@ class LeagueRepository {
     );
 
     await _database.updateLeague(updated);
-    await _syncService.syncAll();
   }
 
   // ── Reset League ──────────────────────────────────────────────────────────
@@ -444,7 +436,6 @@ class LeagueRepository {
       );
     }
 
-    await _syncService.syncAll();
     developer.log('✅ Tabla de liga actualizada');
   }
 }

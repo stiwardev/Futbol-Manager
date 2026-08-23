@@ -11,6 +11,8 @@ import '../../core/utils/position_helper.dart';
 import '../../core/utils/market_values.dart';
 import '../../core/utils/responsive.dart';
 import '../../data/data_manager.dart';
+import '../../core/utils/transfer_windows.dart';
+import '../../core/ui/push_once.dart';
 import '../../data/local/database.dart' as db;
 import '../../core/services/scout_recommendation_service.dart';
 import '../../models/transfer_type.dart';
@@ -797,6 +799,12 @@ class _MarketScreenState extends State<MarketScreen>
   // recomendaciones (spinner + trabajo repetido). Se cachea por pantalla.
   Future<List<ScoutRecommendation>>? _scoutRecommendationsFuture;
 
+  // NOTA DE RENDIMIENTO (MARKET-SQL-FIX): las condiciones de mercado ya no
+  // se filtran en cliente sobre TODA la tabla; cada pestaña consulta en SQL
+  // solo lo que necesita (ver PlayerRepository.watchMarketPlayers /
+  // watchFreeAgents / watchPlayersByTeam). Los filtros interactivos
+  // (posición/búsqueda/orden) siguen en cliente por ser volátiles.
+
   // Tab controller para los modos de contratación
   late TabController _tabController;
 
@@ -817,37 +825,12 @@ class _MarketScreenState extends State<MarketScreen>
   /// Mantenerlo consistente con `TransferResponseService`.
   /// Ventana de verano: jornadas 1-8
   /// Ventana de invierno: jornadas 22-26
-  bool _isTransferWindowOpen(int? currentGameweek) {
-    if (currentGameweek == null) return false;
-
-    // Ventana de verano (inicio de temporada)
-    if (currentGameweek >= 1 && currentGameweek <= 8) return true;
-
-    // Ventana de invierno
-    if (currentGameweek >= 22 && currentGameweek <= 26) return true;
-
-    return false;
-  }
+  bool _isTransferWindowOpen(int? currentGameweek) =>
+      TransferWindows.isOpen(currentGameweek);
 
   /// Obtiene el nombre de la ventana actual o cuándo abre la siguiente
-  String _getTransferWindowStatus(int? currentGameweek) {
-    if (currentGameweek == null) return 'Mercado cerrado';
-
-    if (currentGameweek >= 1 && currentGameweek <= 8) {
-      return 'Ventana de verano abierta';
-    }
-    if (currentGameweek >= 22 && currentGameweek <= 26) {
-      return 'Ventana de invierno abierta';
-    }
-
-    // Mercado cerrado - mostrar cuándo abre
-    if (currentGameweek < 22) {
-      final gamesUntilWinter = 22 - currentGameweek;
-      return 'Mercado cerrado (abre en jornada 22, faltan $gamesUntilWinter)';
-    } else {
-      return 'Mercado cerrado (abre en próxima temporada)';
-    }
-  }
+  String _getTransferWindowStatus(int? currentGameweek) =>
+      TransferWindows.statusFor(currentGameweek);
 
   @override
   void dispose() {
@@ -1155,7 +1138,10 @@ class _MarketScreenState extends State<MarketScreen>
       builder: (context, gsSnap) {
         final userTeamId = gsSnap.data?.teamId;
         return StreamBuilder<List<db.Player>>(
-          stream: dataManager.playerRepository.watchPlayers(),
+          // MARKET-SQL-FIX: condiciones de mercado en SQL (ver repositorio).
+          stream: dataManager.playerRepository.watchMarketPlayers(
+            excludeTeamId: userTeamId ?? '',
+          ),
           builder: (context, snapshot) {
             if (snapshot.connectionState == ConnectionState.waiting) {
               return Center(
@@ -1163,7 +1149,7 @@ class _MarketScreenState extends State<MarketScreen>
               );
             }
 
-            var players = _filterPlayers(snapshot.data ?? [], userTeamId);
+            var players = _applyUiFilters(snapshot.data ?? []);
 
             if (players.isEmpty) {
               return _emptyState(textS);
@@ -1226,7 +1212,10 @@ class _MarketScreenState extends State<MarketScreen>
       builder: (context, gsSnap) {
         final userTeamId = gsSnap.data?.teamId;
         return StreamBuilder<List<db.Player>>(
-          stream: dataManager.playerRepository.watchPlayers(),
+          // MARKET-SQL-FIX: condiciones de mercado en SQL (ver repositorio).
+          stream: dataManager.playerRepository.watchMarketPlayers(
+            excludeTeamId: userTeamId ?? '',
+          ),
           builder: (context, snapshot) {
             if (snapshot.connectionState == ConnectionState.waiting) {
               return Center(
@@ -1234,7 +1223,7 @@ class _MarketScreenState extends State<MarketScreen>
               );
             }
 
-            var players = _filterPlayers(snapshot.data ?? [], userTeamId);
+            var players = _applyUiFilters(snapshot.data ?? []);
 
             if (players.isEmpty) {
               return _emptyState(textS);
@@ -1276,7 +1265,10 @@ class _MarketScreenState extends State<MarketScreen>
       builder: (context, gsSnap) {
         final userTeamId = gsSnap.data?.teamId;
         return StreamBuilder<List<db.Player>>(
-          stream: dataManager.playerRepository.watchPlayers(),
+          // MARKET-SQL-FIX: condiciones de mercado en SQL (ver repositorio).
+          stream: dataManager.playerRepository.watchMarketPlayers(
+            excludeTeamId: userTeamId ?? '',
+          ),
           builder: (context, snapshot) {
             if (snapshot.connectionState == ConnectionState.waiting) {
               return Center(
@@ -1288,10 +1280,7 @@ class _MarketScreenState extends State<MarketScreen>
             // (MER-15-FIX: el detalle ofrece préstamo a <=24 o rating<=75;
             // antes la pestaña solo mostraba <=23 → jugadores prestables
             // ocultos).
-            var players = _filterPlayers(
-              snapshot.data ?? [],
-              userTeamId,
-            )
+            var players = _applyUiFilters(snapshot.data ?? [])
                 .where((p) => p.age <= 24 || p.rating <= 75)
                 .toList();
 
@@ -1558,7 +1547,8 @@ class _MarketScreenState extends State<MarketScreen>
     final textS = AppColors.textS(context);
 
     return StreamBuilder<List<db.Player>>(
-      stream: dataManager.playerRepository.watchPlayers(),
+      // MARKET-SQL-FIX: agentes libres filtrados EN SQL.
+      stream: dataManager.playerRepository.watchFreeAgents(),
       builder: (context, snapshot) {
         if (snapshot.connectionState == ConnectionState.waiting) {
           return Center(
@@ -1566,15 +1556,9 @@ class _MarketScreenState extends State<MarketScreen>
           );
         }
 
-        // Todos los agentes libres en DB (antes de filtros)
-        final allFreeAgents = (snapshot.data ?? [])
-            .where(
-              (p) =>
-                  (p.teamId.isEmpty || p.teamId == 'free_agent') &&
-                  // Excluir retirados
-                  p.transferStatus != 'retired',
-            )
-            .toList();
+        // Agentes libres ya filtrados por la consulta (sin equipo o
+        // 'free_agent', excluyendo retirados).
+        final allFreeAgents = snapshot.data ?? [];
 
         // Rellenar pool si hace falta (post-frame para no interferir con build)
         if (allFreeAgents.length < 15 && !_generatingFreeAgents) {
@@ -1688,22 +1672,13 @@ class _MarketScreenState extends State<MarketScreen>
   // HELPER METHODS
   // ══════════════════════════════════════════════════════════════════════════
 
-  List<db.Player> _filterPlayers(List<db.Player> players, String? userTeamId) {
-    // Excluir jugadores del propio equipo y agentes libres (excepto en tab específico)
-    var filtered = players
-        .where(
-          (p) =>
-              p.teamId != userTeamId &&
-              p.teamId.isNotEmpty &&
-              p.teamId != 'free_agent' &&
-              // Excluir estados terminales: vendido o retirado
-              (p.transferStatus == null ||
-                  (p.transferStatus != 'completed' &&
-                      p.transferStatus != 'retired')),
-        )
-        .toList();
-
+  /// MARKET-SQL-FIX: solo filtros INTERACTIVOS en cliente (posición,
+  /// búsqueda, orden). Las condiciones de mercado (excluir propia plantilla,
+  /// libres, retirados y vendidos) viven ahora EN SQL — ver
+  /// [PlayerRepository.watchMarketPlayers].
+  List<db.Player> _applyUiFilters(List<db.Player> players) {
     // Filtro por posición
+    var filtered = players;
     if (_activeFilter > 0) {
       const posMap = ['', 'portero', 'defensa', 'medio', 'delantero'];
       final pos = posMap[_activeFilter];
@@ -2064,7 +2039,7 @@ class _MarketScreenState extends State<MarketScreen>
 
   /// Navega a la pantalla de detalle del jugador en el mercado
   Future<void> _navigateToPlayerDetail(db.Player player) async {
-    final result = await Navigator.push<bool>(
+    final result = await pushOnce<bool>(
       context,
       MaterialPageRoute(
         builder: (context) => PlayerMarketDetailScreen(player: player),
@@ -2372,7 +2347,8 @@ class _MarketScreenState extends State<MarketScreen>
           );
         }
         return StreamBuilder<List<db.Player>>(
-          stream: dataManager.playerRepository.watchPlayers(),
+          // MARKET-SQL-FIX: solo la plantilla del usuario, filtrada EN SQL.
+          stream: dataManager.playerRepository.watchPlayersByTeam(userTeamId),
           builder: (context, snapshot) {
             if (snapshot.connectionState == ConnectionState.waiting) {
               return Center(
@@ -2380,9 +2356,7 @@ class _MarketScreenState extends State<MarketScreen>
               );
             }
 
-            var players = (snapshot.data ?? [])
-                .where((p) => p.teamId == userTeamId)
-                .toList();
+            var players = snapshot.data ?? [];
 
             if (_activeFilter > 0) {
               const posMap = ['', 'portero', 'defensa', 'medio', 'delantero'];

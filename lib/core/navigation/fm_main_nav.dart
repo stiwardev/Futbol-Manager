@@ -53,8 +53,21 @@ class FmMainNav {
 
   static Future<void> onCenterTap(BuildContext context) async {
     if (_isNavigating) return;
+    // DOBLE-TAP-FIX: el guard ahora cubre TODA la operación, incluida la
+    // navegación final. Antes se liberaba en el finally de la preparación
+    // (tras cerrar el loading) pero el push de LiveMatchScreen/SeasonEndScreen
+    // ocurría después, separado por varios await: un segundo toque en esa
+    // ventana pasaba el guard, repetía todo el flujo y apilaba una SEGUNDA
+    // copia de la pantalla.
     _isNavigating = true;
+    try {
+      await _onCenterTapInner(context);
+    } finally {
+      _isNavigating = false;
+    }
+  }
 
+  static Future<void> _onCenterTapInner(BuildContext context) async {
     final rootNavigator = Navigator.of(context, rootNavigator: true);
     final dataManager = DataManagerProvider.of(context);
 
@@ -142,7 +155,6 @@ class FmMainNav {
     } finally {
       // Cerrar loading dialog una sola vez
       await closeLoadingDialog();
-      _isNavigating = false;
     }
 
     // Verificar mounted antes de cualquier operación con context

@@ -43,6 +43,12 @@ class Players extends Table {
   IntColumn get weightKg => integer().nullable()();
   IntColumn get goals => integer().withDefault(const Constant(0))();
   IntColumn get assists => integer().withDefault(const Constant(0))();
+  // SEASON-STATS-FIX (v11): acumuladores DE TEMPORADA. Antes el pichichi
+  // histórico y la importancia IA usaban goals/assists de CARRERA: sin reset
+  // estacional, desde la 2ª temporada los registros estaban inflados y todos
+  // acababan siendo "estrella". Se resetean a 0 en cada rollover.
+  IntColumn get seasonGoals => integer().withDefault(const Constant(0))();
+  IntColumn get seasonAssists => integer().withDefault(const Constant(0))();
   IntColumn get appearances => integer().withDefault(const Constant(0))();
   IntColumn get pace => integer().nullable()();
   IntColumn get shooting => integer().nullable()();
@@ -956,8 +962,24 @@ class AppDatabase extends _$AppDatabase {
     _memoryInstance = null;
   }
 
+  /// RESTART-FIX: olvida los singletons SIN volver a cerrarlos.
+  ///
+  /// DataManager.dispose() ya cierra la conexión antes de llamar aquí; este
+  /// método solo pone `_instance = null`, que es la parte crítica del reinicio
+  /// vía ErrorApp → Reintentar: sin él, el factory [AppDatabase] devolvía el
+  /// singleton YA CERRADO (con `_initialized=true`) y todas las queries
+  /// lanzaban "database closed" → bucle infinito de ErrorApp.
+  ///
+  /// Al quedar `_instance == null`, el siguiente `AppDatabase()` abre una
+  /// conexión NUEVA hacia el mismo fichero SQLite, así que el cierre tardío
+  /// de la conexión antigua no puede romper la app recién arrancada.
+  static void forgetInstances() {
+    _instance = null;
+    _memoryInstance = null;
+  }
+
   @override
-  int get schemaVersion => 10;
+  int get schemaVersion => 11;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -1107,8 +1129,58 @@ class AppDatabase extends _$AppDatabase {
           await m.createTable(youthPromotions);
         }
       }
+
+      // v11: SEASON-STATS-FIX — season_goals / season_assists en players.
+      // Acumuladores por temporada para pichichi histórico e importancia IA
+      // (antes se usaban los de carrera, sin reset: histórico corrupto).
+      if (from < 11) {
+        if (await _tableExists('players') &&
+            !await _columnExists('players', 'season_goals')) {
+          await m.addColumn(players, players.seasonGoals);
+        }
+        if (await _tableExists('players') &&
+            !await _columnExists('players', 'season_assists')) {
+          await m.addColumn(players, players.seasonAssists);
+        }
+      }
+    },
+    // SCHEMA-VALIDATION-FIX: validar el esquema real contra las definiciones
+    // Dart ANTES de abrir la BD. Las migraciones v2-v10 son defensivas (con
+    // guardas por tabla/columna), pero si una futura columna se añade a una
+    // definición sin su migración, sin esta validación el crash llegaba
+    // tarde, al azar y sin diagnóstico. Ahora falla en arranque con un error
+    // claro que ErrorApp muestra (y _initializeApp registra como
+    // DATA_MANAGER_INIT_FAIL).
+    beforeOpen: (details) async {
+      await _validateSchemaMatchesDefinitions();
     },
   );
+
+  /// SCHEMA-VALIDATION-FIX: comprueba que toda columna definida en Dart
+  /// exista físicamente en la BD. drift 2.31 no expone validateDatabaseSchema,
+  /// así que se compara PRAGMA table_info contra las columnas de cada tabla.
+  /// Las columnas EXTRA en BD se toleran (compatibilidad hacia delante); lo
+  /// que se detecta es lo peligroso: columnas esperadas ausentes.
+  Future<void> _validateSchemaMatchesDefinitions() async {
+    for (final table in allTables) {
+      final tableName = table.actualTableName;
+      final rows = await customSelect(
+        'PRAGMA table_info($tableName)',
+      ).get();
+      if (rows.isEmpty) continue; // Tabla inexistente: la maneja la migración.
+      final dbColumns = rows.map((r) => r.data['name'] as String).toSet();
+      final missing = table.$columns
+          .map((c) => c.name)
+          .where((name) => !dbColumns.contains(name))
+          .toList();
+      if (missing.isNotEmpty) {
+        throw StateError(
+          'Esquema de BD desactualizado: faltan columnas $missing en '
+          '"$tableName". Falta una migración a la versión $schemaVersion.',
+        );
+      }
+    }
+  }
 
   Future<bool> _tableExists(String tableName) async {
     final rows = await customSelect(
@@ -1607,49 +1679,61 @@ class AppDatabase extends _$AppDatabase {
 
   // ── Utilities ──────────────────────────────────────────────────────────────
 
+  /// CLEAR-ATOMIC-FIX: todas las eliminaciones van en UNA transacción. Antes
+  /// eran 36 DELETE autocommit secuenciales: un cierre/crash a mitad dejaba
+  /// una carrera híbrida corrupta (p. ej. teams borrados con players y
+  /// matches supervivientes) de la que "Empezar nueva partida" no podía
+  /// recuperar. Con la transacción, o se borra TODO o no se borra nada.
+  ///
+  /// Nota: las FKs declarativas del esquema siguen sin aplicarse (no se
+  /// activa PRAGMA foreign_keys) porque auditar todas las rutas
+  /// delete/insert existentes es un cambio aparte; la atomicidad de este
+  /// método ya elimina la ventana de corrupción que motivaba el riesgo.
   Future<void> clearAllData() async {
-    await delete(players).go();
-    await delete(teams).go();
-    await delete(gameStates).go();
-    await delete(transferOffers).go();
-    await delete(messages).go();
-    await delete(leagues).go();
-    await delete(matches).go();
-    await delete(matchEvents).go();
-    await delete(matchStats).go();
-    await delete(competitions).go();
-    await delete(contracts).go();
-    await delete(facilities).go();
-    await delete(objectives).go();
-    await delete(newsItems).go();
-    await delete(youthProspects).go();
-    await delete(tactics).go();
-    await delete(playerPositions).go();
-    await delete(transactions).go();
-    await delete(userProfiles).go();
-    await delete(playerSkills).go();
-    await delete(playerRelationships).go();
-    await delete(playerMorale).go();
-    await delete(teamMorale).go();
-    await delete(trainingWeeks).go();
-    await delete(trainingDays).go();
-    await delete(playerLoans).go();
-    await delete(seasonPlayerRatings).go();
-    await delete(sponsorships).go();
-    await delete(ticketRevenueConfigs).go();
-    // FM2-18-FIX: las 6 tablas que clearAllData no borraba (datos residuales
-    // entre partidas: leyendas, records, personalidades, informes, pujas).
-    await delete(scoutReports).go();
-    await delete(transferBids).go();
-    await delete(playerPersonalities).go();
-    await delete(seasonHistory).go();
-    await delete(clubLegends).go();
-    await delete(milestones).go();
-    // SYNC-FIX-CLEAR: youth_promotions (v10) no se borraba → al reiniciar
-    // carrera los objetivos de "promover N canteranos" contaban promociones
-    // de la partida anterior (countYouthPromotions filtra solo por
-    // userId+season y la temporada inicial está hardcodeada).
-    await delete(youthPromotions).go();
+    await transaction(() async {
+      await delete(players).go();
+      await delete(teams).go();
+      await delete(gameStates).go();
+      await delete(transferOffers).go();
+      await delete(messages).go();
+      await delete(leagues).go();
+      await delete(matches).go();
+      await delete(matchEvents).go();
+      await delete(matchStats).go();
+      await delete(competitions).go();
+      await delete(contracts).go();
+      await delete(facilities).go();
+      await delete(objectives).go();
+      await delete(newsItems).go();
+      await delete(youthProspects).go();
+      await delete(tactics).go();
+      await delete(playerPositions).go();
+      await delete(transactions).go();
+      await delete(userProfiles).go();
+      await delete(playerSkills).go();
+      await delete(playerRelationships).go();
+      await delete(playerMorale).go();
+      await delete(teamMorale).go();
+      await delete(trainingWeeks).go();
+      await delete(trainingDays).go();
+      await delete(playerLoans).go();
+      await delete(seasonPlayerRatings).go();
+      await delete(sponsorships).go();
+      await delete(ticketRevenueConfigs).go();
+      // FM2-18-FIX: las 6 tablas que clearAllData no borraba (datos residuales
+      // entre partidas: leyendas, records, personalidades, informes, pujas).
+      await delete(scoutReports).go();
+      await delete(transferBids).go();
+      await delete(playerPersonalities).go();
+      await delete(seasonHistory).go();
+      await delete(clubLegends).go();
+      await delete(milestones).go();
+      // SYNC-FIX-CLEAR: youth_promotions (v10) no se borraba → al reiniciar
+      // carrera los objetivos de "promover N canteranos" contaban promociones
+      // de la partida anterior (countYouthPromotions filtra solo por
+      // userId+season y la temporada inicial está hardcodeada).
+      await delete(youthPromotions).go();
+    });
   }
 }
 

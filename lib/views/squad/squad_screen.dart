@@ -23,8 +23,54 @@ class _SquadScreenState extends State<SquadScreen> {
   String _sortBy = 'Overall';
   bool _sortAscending = false;
 
+  // RANKING-FUTURE-CACHE-FIX: el FutureBuilder del ranking recibía un future
+  // NUEVO en cada build (cada emisión de cualquiera de sus dos streams
+  // anidados) → la consulta getLeagueTable se relanzaba y el valor parpadeaba
+  // ('--' mientras resuelve). Se cachea por (teamId, leagueId).
+  String? _rankingCacheKey;
+  Future<int>? _rankingFuture;
+
+  Future<int> _resolveRankingFuture(
+    DataManager dataManager,
+    String teamId,
+    String leagueId,
+  ) {
+    final key = '$teamId|$leagueId';
+    if (_rankingCacheKey != key) {
+      _rankingCacheKey = key;
+      _rankingFuture = _getTeamRanking(dataManager, teamId, leagueId);
+    }
+    return _rankingFuture!;
+  }
+
   // Servicio de cambios de rating
   final _ratingChangesService = PlayerRatingChangesService();
+
+  // STREAMS-CACHE-FIX: ambos streams se creaban INLINE en build → cualquier
+  // setState (filtro/orden del diálogo, toggle ascendente) recreaba las
+  // instancias, StreamBuilder se resuscribía y TODA la pantalla volvía a
+  // ConnectionState.waiting (spinner a pantalla completa en cada toque).
+  //  - GameState: UNA instancia por pantalla.
+  //  - Jugadores: UNA instancia por teamId (solo cambia al cambiar de carrera).
+  // Cada instancia alimenta exactamente UN StreamBuilder → seguro con streams
+  // de suscripción única de Drift.
+  Stream<db.GameState?>? _gameStateStream;
+  String? _playersStreamTeamId;
+  Stream<List<db.Player>>? _playersStream;
+
+  Stream<db.GameState?> _resolveGameStateStream(DataManager dataManager) =>
+      _gameStateStream ??= dataManager.gameStateRepository.watchGameState();
+
+  Stream<List<db.Player>> _resolvePlayersStream(
+    DataManager dataManager,
+    String teamId,
+  ) {
+    if (_playersStreamTeamId != teamId) {
+      _playersStreamTeamId = teamId;
+      _playersStream = dataManager.playerRepository.watchPlayersByTeam(teamId);
+    }
+    return _playersStream!;
+  }
 
   Color get _bgDark => AppColors.background(context);
   Color get _surfaceDark => AppColors.surface(context);
@@ -37,11 +83,12 @@ class _SquadScreenState extends State<SquadScreen> {
     final dataManager = DataManagerProvider.of(context);
 
     return StreamBuilder<db.GameState?>(
-      stream: dataManager.gameStateRepository.watchGameState(),
+      stream: _resolveGameStateStream(dataManager),
       builder: (context, gsSnapshot) {
         final gameState = gsSnapshot.data;
         return StreamBuilder<List<db.Player>>(
-          stream: dataManager.playerRepository.watchPlayersByTeam(
+          stream: _resolvePlayersStream(
+            dataManager,
             gameState?.teamId ?? '',
           ),
           builder: (context, snapshot) {
@@ -456,7 +503,7 @@ class _SquadScreenState extends State<SquadScreen> {
               children: [
                 // Ranking desde la clasificación (async)
                 FutureBuilder<int>(
-                  future: _getTeamRanking(
+                  future: _resolveRankingFuture(
                     dataManager,
                     gameState?.teamId ?? '',
                     gameState?.leagueId ?? '',
@@ -1039,7 +1086,14 @@ class _SquadScreenState extends State<SquadScreen> {
   void _showFilterDialog() {
     showDialog(
       context: context,
-      builder: (BuildContext context) {
+      builder: (BuildContext dialogContext) {
+        // FILTER-DIALOG-FIX: el diálogo es una ruta overlay INDEPENDIENTE del
+        // State de la pantalla. Los setState de _buildFilterOption/
+        // _buildSortOption/SwitchListTile reconstruían la pantalla DEBAJO pero
+        // no el diálogo: el check/color de la opción elegida no cambiaba
+        // hasta cerrar y reabrir. El StatefulBuilder interior reconstruye el
+        // contenido del diálogo en cada cambio (y el setState de pantalla
+        // sigue aplicando el filtro a la lista en vivo).
         return AlertDialog(
           backgroundColor: AppColors.surface(context),
           title: Text(
@@ -1066,51 +1120,59 @@ class _SquadScreenState extends State<SquadScreen> {
                   ),
                 ),
                 const SizedBox(height: 8),
-                _buildFilterOption('Todos'),
-                _buildFilterOption('Portero'),
-                _buildFilterOption('Defensa'),
-                _buildFilterOption('Medio'),
-                _buildFilterOption('Delantero'),
-                const SizedBox(height: 16),
-                const Divider(),
-                const SizedBox(height: 8),
-                // Sección de Ordenar
-                Text(
-                  'ORDENAR POR',
-                  style: TextStyle(
-                    color: AppColors.textS(context),
-                    fontSize: 12,
-                    fontWeight: FontWeight.w600,
-                    letterSpacing: 0.5,
+                StatefulBuilder(
+                  builder: (context, setDialogState) => Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      _buildFilterOption('Todos', setDialogState),
+                      _buildFilterOption('Portero', setDialogState),
+                      _buildFilterOption('Defensa', setDialogState),
+                      _buildFilterOption('Medio', setDialogState),
+                      _buildFilterOption('Delantero', setDialogState),
+                      const SizedBox(height: 16),
+                      const Divider(),
+                      const SizedBox(height: 8),
+                      Text(
+                        'ORDENAR POR',
+                        style: TextStyle(
+                          color: AppColors.textS(context),
+                          fontSize: 12,
+                          fontWeight: FontWeight.w600,
+                          letterSpacing: 0.5,
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      _buildSortOption('Overall', setDialogState),
+                      _buildSortOption('Nombre', setDialogState),
+                      _buildSortOption('Edad', setDialogState),
+                      _buildSortOption('Valor', setDialogState),
+                      const SizedBox(height: 8),
+                      SwitchListTile(
+                        contentPadding: EdgeInsets.zero,
+                        title: Text(
+                          'Orden ascendente',
+                          style: TextStyle(
+                            color: AppColors.textP(context),
+                            fontSize: 14,
+                          ),
+                        ),
+                        value: _sortAscending,
+                        onChanged: (value) {
+                          setState(() => _sortAscending = value);
+                          setDialogState(() {});
+                        },
+                        activeThumbColor: AppColors.primary,
+                      ),
+                    ],
                   ),
-                ),
-                const SizedBox(height: 8),
-                _buildSortOption('Overall'),
-                _buildSortOption('Nombre'),
-                _buildSortOption('Edad'),
-                _buildSortOption('Valor'),
-                const SizedBox(height: 8),
-                SwitchListTile(
-                  contentPadding: EdgeInsets.zero,
-                  title: Text(
-                    'Orden ascendente',
-                    style: TextStyle(
-                      color: AppColors.textP(context),
-                      fontSize: 14,
-                    ),
-                  ),
-                  value: _sortAscending,
-                  onChanged: (value) {
-                    setState(() => _sortAscending = value);
-                  },
-                  activeThumbColor: AppColors.primary,
                 ),
               ],
             ),
           ),
           actions: [
             TextButton(
-              onPressed: () => Navigator.pop(context),
+              onPressed: () => Navigator.pop(dialogContext),
               child: const Text('CERRAR'),
             ),
           ],
@@ -1119,7 +1181,7 @@ class _SquadScreenState extends State<SquadScreen> {
     );
   }
 
-  Widget _buildFilterOption(String position) {
+  Widget _buildFilterOption(String position, StateSetter setDialogState) {
     final isSelected = _filterPosition == position;
     return ListTile(
       contentPadding: EdgeInsets.zero,
@@ -1136,11 +1198,12 @@ class _SquadScreenState extends State<SquadScreen> {
           : null,
       onTap: () {
         setState(() => _filterPosition = position);
+        setDialogState(() {});
       },
     );
   }
 
-  Widget _buildSortOption(String sortType) {
+  Widget _buildSortOption(String sortType, StateSetter setDialogState) {
     final isSelected = _sortBy == sortType;
     return ListTile(
       contentPadding: EdgeInsets.zero,
@@ -1157,6 +1220,7 @@ class _SquadScreenState extends State<SquadScreen> {
           : null,
       onTap: () {
         setState(() => _sortBy = sortType);
+        setDialogState(() {});
       },
     );
   }

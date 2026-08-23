@@ -1,20 +1,16 @@
 import '../local/database.dart' as db;
 import '../firebase/firebase_service.dart';
-import '../sync/sync_service.dart';
 import 'package:drift/drift.dart' as drift;
 import 'package:uuid/uuid.dart';
 
 class CompetitionRepository {
   final db.AppDatabase _database;
-  final SyncService _syncService;
   final _uuid = const Uuid();
 
   CompetitionRepository({
     required db.AppDatabase database,
     required FirebaseService firebaseService,
-    required SyncService syncService,
-  }) : _database = database,
-       _syncService = syncService;
+  }) : _database = database;
 
   // ── Create Competition ────────────────────────────────────────────────────
 
@@ -39,7 +35,6 @@ class CompetitionRepository {
     );
 
     await _database.insertCompetition(competition);
-    await _syncService.syncAll();
 
     return competitionId;
   }
@@ -74,7 +69,6 @@ class CompetitionRepository {
 
     await _database.insertCompetition(competition);
     if (triggerSync) {
-      await _syncService.syncAll();
     }
   }
 
@@ -132,7 +126,6 @@ class CompetitionRepository {
     );
 
     await _database.updateCompetition(updated);
-    await _syncService.syncAll();
   }
 
   // ── Advance Season ────────────────────────────────────────────────────────
@@ -165,6 +158,5 @@ class CompetitionRepository {
 
   Future<void> deleteCompetition(String id) async {
     await _database.deleteCompetition(id);
-    await _syncService.syncAll();
   }
 }

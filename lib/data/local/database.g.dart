@@ -1252,6 +1252,30 @@ class $PlayersTable extends Players with TableInfo<$PlayersTable, Player> {
     requiredDuringInsert: false,
     defaultValue: const Constant(0),
   );
+  static const VerificationMeta _seasonGoalsMeta = const VerificationMeta(
+    'seasonGoals',
+  );
+  @override
+  late final GeneratedColumn<int> seasonGoals = GeneratedColumn<int>(
+    'season_goals',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _seasonAssistsMeta = const VerificationMeta(
+    'seasonAssists',
+  );
+  @override
+  late final GeneratedColumn<int> seasonAssists = GeneratedColumn<int>(
+    'season_assists',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
   static const VerificationMeta _appearancesMeta = const VerificationMeta(
     'appearances',
   );
@@ -1596,6 +1620,8 @@ class $PlayersTable extends Players with TableInfo<$PlayersTable, Player> {
     weightKg,
     goals,
     assists,
+    seasonGoals,
+    seasonAssists,
     appearances,
     pace,
     shooting,
@@ -1894,6 +1920,24 @@ class $PlayersTable extends Players with TableInfo<$PlayersTable, Player> {
       context.handle(
         _assistsMeta,
         assists.isAcceptableOrUnknown(data['assists']!, _assistsMeta),
+      );
+    }
+    if (data.containsKey('season_goals')) {
+      context.handle(
+        _seasonGoalsMeta,
+        seasonGoals.isAcceptableOrUnknown(
+          data['season_goals']!,
+          _seasonGoalsMeta,
+        ),
+      );
+    }
+    if (data.containsKey('season_assists')) {
+      context.handle(
+        _seasonAssistsMeta,
+        seasonAssists.isAcceptableOrUnknown(
+          data['season_assists']!,
+          _seasonAssistsMeta,
+        ),
       );
     }
     if (data.containsKey('appearances')) {
@@ -2231,6 +2275,14 @@ class $PlayersTable extends Players with TableInfo<$PlayersTable, Player> {
         DriftSqlType.int,
         data['${effectivePrefix}assists'],
       )!,
+      seasonGoals: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}season_goals'],
+      )!,
+      seasonAssists: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}season_assists'],
+      )!,
       appearances: attachedDatabase.typeMapping.read(
         DriftSqlType.int,
         data['${effectivePrefix}appearances'],
@@ -2387,6 +2439,8 @@ class Player extends DataClass implements Insertable<Player> {
   final int? weightKg;
   final int goals;
   final int assists;
+  final int seasonGoals;
+  final int seasonAssists;
   final int appearances;
   final int? pace;
   final int? shooting;
@@ -2450,6 +2504,8 @@ class Player extends DataClass implements Insertable<Player> {
     this.weightKg,
     required this.goals,
     required this.assists,
+    required this.seasonGoals,
+    required this.seasonAssists,
     required this.appearances,
     this.pace,
     this.shooting,
@@ -2550,6 +2606,8 @@ class Player extends DataClass implements Insertable<Player> {
     }
     map['goals'] = Variable<int>(goals);
     map['assists'] = Variable<int>(assists);
+    map['season_goals'] = Variable<int>(seasonGoals);
+    map['season_assists'] = Variable<int>(seasonAssists);
     map['appearances'] = Variable<int>(appearances);
     if (!nullToAbsent || pace != null) {
       map['pace'] = Variable<int>(pace);
@@ -2697,6 +2755,8 @@ class Player extends DataClass implements Insertable<Player> {
           : Value(weightKg),
       goals: Value(goals),
       assists: Value(assists),
+      seasonGoals: Value(seasonGoals),
+      seasonAssists: Value(seasonAssists),
       appearances: Value(appearances),
       pace: pace == null && nullToAbsent ? const Value.absent() : Value(pace),
       shooting: shooting == null && nullToAbsent
@@ -2816,6 +2876,8 @@ class Player extends DataClass implements Insertable<Player> {
       weightKg: serializer.fromJson<int?>(json['weightKg']),
       goals: serializer.fromJson<int>(json['goals']),
       assists: serializer.fromJson<int>(json['assists']),
+      seasonGoals: serializer.fromJson<int>(json['seasonGoals']),
+      seasonAssists: serializer.fromJson<int>(json['seasonAssists']),
       appearances: serializer.fromJson<int>(json['appearances']),
       pace: serializer.fromJson<int?>(json['pace']),
       shooting: serializer.fromJson<int?>(json['shooting']),
@@ -2884,6 +2946,8 @@ class Player extends DataClass implements Insertable<Player> {
       'weightKg': serializer.toJson<int?>(weightKg),
       'goals': serializer.toJson<int>(goals),
       'assists': serializer.toJson<int>(assists),
+      'seasonGoals': serializer.toJson<int>(seasonGoals),
+      'seasonAssists': serializer.toJson<int>(seasonAssists),
       'appearances': serializer.toJson<int>(appearances),
       'pace': serializer.toJson<int?>(pace),
       'shooting': serializer.toJson<int?>(shooting),
@@ -2950,6 +3014,8 @@ class Player extends DataClass implements Insertable<Player> {
     Value<int?> weightKg = const Value.absent(),
     int? goals,
     int? assists,
+    int? seasonGoals,
+    int? seasonAssists,
     int? appearances,
     Value<int?> pace = const Value.absent(),
     Value<int?> shooting = const Value.absent(),
@@ -3025,6 +3091,8 @@ class Player extends DataClass implements Insertable<Player> {
     weightKg: weightKg.present ? weightKg.value : this.weightKg,
     goals: goals ?? this.goals,
     assists: assists ?? this.assists,
+    seasonGoals: seasonGoals ?? this.seasonGoals,
+    seasonAssists: seasonAssists ?? this.seasonAssists,
     appearances: appearances ?? this.appearances,
     pace: pace.present ? pace.value : this.pace,
     shooting: shooting.present ? shooting.value : this.shooting,
@@ -3120,6 +3188,12 @@ class Player extends DataClass implements Insertable<Player> {
       weightKg: data.weightKg.present ? data.weightKg.value : this.weightKg,
       goals: data.goals.present ? data.goals.value : this.goals,
       assists: data.assists.present ? data.assists.value : this.assists,
+      seasonGoals: data.seasonGoals.present
+          ? data.seasonGoals.value
+          : this.seasonGoals,
+      seasonAssists: data.seasonAssists.present
+          ? data.seasonAssists.value
+          : this.seasonAssists,
       appearances: data.appearances.present
           ? data.appearances.value
           : this.appearances,
@@ -3202,6 +3276,8 @@ class Player extends DataClass implements Insertable<Player> {
           ..write('weightKg: $weightKg, ')
           ..write('goals: $goals, ')
           ..write('assists: $assists, ')
+          ..write('seasonGoals: $seasonGoals, ')
+          ..write('seasonAssists: $seasonAssists, ')
           ..write('appearances: $appearances, ')
           ..write('pace: $pace, ')
           ..write('shooting: $shooting, ')
@@ -3270,6 +3346,8 @@ class Player extends DataClass implements Insertable<Player> {
     weightKg,
     goals,
     assists,
+    seasonGoals,
+    seasonAssists,
     appearances,
     pace,
     shooting,
@@ -3337,6 +3415,8 @@ class Player extends DataClass implements Insertable<Player> {
           other.weightKg == this.weightKg &&
           other.goals == this.goals &&
           other.assists == this.assists &&
+          other.seasonGoals == this.seasonGoals &&
+          other.seasonAssists == this.seasonAssists &&
           other.appearances == this.appearances &&
           other.pace == this.pace &&
           other.shooting == this.shooting &&
@@ -3402,6 +3482,8 @@ class PlayersCompanion extends UpdateCompanion<Player> {
   final Value<int?> weightKg;
   final Value<int> goals;
   final Value<int> assists;
+  final Value<int> seasonGoals;
+  final Value<int> seasonAssists;
   final Value<int> appearances;
   final Value<int?> pace;
   final Value<int?> shooting;
@@ -3466,6 +3548,8 @@ class PlayersCompanion extends UpdateCompanion<Player> {
     this.weightKg = const Value.absent(),
     this.goals = const Value.absent(),
     this.assists = const Value.absent(),
+    this.seasonGoals = const Value.absent(),
+    this.seasonAssists = const Value.absent(),
     this.appearances = const Value.absent(),
     this.pace = const Value.absent(),
     this.shooting = const Value.absent(),
@@ -3531,6 +3615,8 @@ class PlayersCompanion extends UpdateCompanion<Player> {
     this.weightKg = const Value.absent(),
     this.goals = const Value.absent(),
     this.assists = const Value.absent(),
+    this.seasonGoals = const Value.absent(),
+    this.seasonAssists = const Value.absent(),
     this.appearances = const Value.absent(),
     this.pace = const Value.absent(),
     this.shooting = const Value.absent(),
@@ -3605,6 +3691,8 @@ class PlayersCompanion extends UpdateCompanion<Player> {
     Expression<int>? weightKg,
     Expression<int>? goals,
     Expression<int>? assists,
+    Expression<int>? seasonGoals,
+    Expression<int>? seasonAssists,
     Expression<int>? appearances,
     Expression<int>? pace,
     Expression<int>? shooting,
@@ -3672,6 +3760,8 @@ class PlayersCompanion extends UpdateCompanion<Player> {
       if (weightKg != null) 'weight_kg': weightKg,
       if (goals != null) 'goals': goals,
       if (assists != null) 'assists': assists,
+      if (seasonGoals != null) 'season_goals': seasonGoals,
+      if (seasonAssists != null) 'season_assists': seasonAssists,
       if (appearances != null) 'appearances': appearances,
       if (pace != null) 'pace': pace,
       if (shooting != null) 'shooting': shooting,
@@ -3739,6 +3829,8 @@ class PlayersCompanion extends UpdateCompanion<Player> {
     Value<int?>? weightKg,
     Value<int>? goals,
     Value<int>? assists,
+    Value<int>? seasonGoals,
+    Value<int>? seasonAssists,
     Value<int>? appearances,
     Value<int?>? pace,
     Value<int?>? shooting,
@@ -3805,6 +3897,8 @@ class PlayersCompanion extends UpdateCompanion<Player> {
       weightKg: weightKg ?? this.weightKg,
       goals: goals ?? this.goals,
       assists: assists ?? this.assists,
+      seasonGoals: seasonGoals ?? this.seasonGoals,
+      seasonAssists: seasonAssists ?? this.seasonAssists,
       appearances: appearances ?? this.appearances,
       pace: pace ?? this.pace,
       shooting: shooting ?? this.shooting,
@@ -3944,6 +4038,12 @@ class PlayersCompanion extends UpdateCompanion<Player> {
     if (assists.present) {
       map['assists'] = Variable<int>(assists.value);
     }
+    if (seasonGoals.present) {
+      map['season_goals'] = Variable<int>(seasonGoals.value);
+    }
+    if (seasonAssists.present) {
+      map['season_assists'] = Variable<int>(seasonAssists.value);
+    }
     if (appearances.present) {
       map['appearances'] = Variable<int>(appearances.value);
     }
@@ -4071,6 +4171,8 @@ class PlayersCompanion extends UpdateCompanion<Player> {
           ..write('weightKg: $weightKg, ')
           ..write('goals: $goals, ')
           ..write('assists: $assists, ')
+          ..write('seasonGoals: $seasonGoals, ')
+          ..write('seasonAssists: $seasonAssists, ')
           ..write('appearances: $appearances, ')
           ..write('pace: $pace, ')
           ..write('shooting: $shooting, ')
@@ -31293,6 +31395,8 @@ typedef $$PlayersTableCreateCompanionBuilder =
       Value<int?> weightKg,
       Value<int> goals,
       Value<int> assists,
+      Value<int> seasonGoals,
+      Value<int> seasonAssists,
       Value<int> appearances,
       Value<int?> pace,
       Value<int?> shooting,
@@ -31359,6 +31463,8 @@ typedef $$PlayersTableUpdateCompanionBuilder =
       Value<int?> weightKg,
       Value<int> goals,
       Value<int> assists,
+      Value<int> seasonGoals,
+      Value<int> seasonAssists,
       Value<int> appearances,
       Value<int?> pace,
       Value<int?> shooting,
@@ -31602,6 +31708,16 @@ class $$PlayersTableFilterComposer
 
   ColumnFilters<int> get assists => $composableBuilder(
     column: $table.assists,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get seasonGoals => $composableBuilder(
+    column: $table.seasonGoals,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get seasonAssists => $composableBuilder(
+    column: $table.seasonAssists,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -31968,6 +32084,16 @@ class $$PlayersTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<int> get seasonGoals => $composableBuilder(
+    column: $table.seasonGoals,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get seasonAssists => $composableBuilder(
+    column: $table.seasonAssists,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<int> get appearances => $composableBuilder(
     column: $table.appearances,
     builder: (column) => ColumnOrderings(column),
@@ -32270,6 +32396,16 @@ class $$PlayersTableAnnotationComposer
   GeneratedColumn<int> get assists =>
       $composableBuilder(column: $table.assists, builder: (column) => column);
 
+  GeneratedColumn<int> get seasonGoals => $composableBuilder(
+    column: $table.seasonGoals,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get seasonAssists => $composableBuilder(
+    column: $table.seasonAssists,
+    builder: (column) => column,
+  );
+
   GeneratedColumn<int> get appearances => $composableBuilder(
     column: $table.appearances,
     builder: (column) => column,
@@ -32479,6 +32615,8 @@ class $$PlayersTableTableManager
                 Value<int?> weightKg = const Value.absent(),
                 Value<int> goals = const Value.absent(),
                 Value<int> assists = const Value.absent(),
+                Value<int> seasonGoals = const Value.absent(),
+                Value<int> seasonAssists = const Value.absent(),
                 Value<int> appearances = const Value.absent(),
                 Value<int?> pace = const Value.absent(),
                 Value<int?> shooting = const Value.absent(),
@@ -32543,6 +32681,8 @@ class $$PlayersTableTableManager
                 weightKg: weightKg,
                 goals: goals,
                 assists: assists,
+                seasonGoals: seasonGoals,
+                seasonAssists: seasonAssists,
                 appearances: appearances,
                 pace: pace,
                 shooting: shooting,
@@ -32609,6 +32749,8 @@ class $$PlayersTableTableManager
                 Value<int?> weightKg = const Value.absent(),
                 Value<int> goals = const Value.absent(),
                 Value<int> assists = const Value.absent(),
+                Value<int> seasonGoals = const Value.absent(),
+                Value<int> seasonAssists = const Value.absent(),
                 Value<int> appearances = const Value.absent(),
                 Value<int?> pace = const Value.absent(),
                 Value<int?> shooting = const Value.absent(),
@@ -32673,6 +32815,8 @@ class $$PlayersTableTableManager
                 weightKg: weightKg,
                 goals: goals,
                 assists: assists,
+                seasonGoals: seasonGoals,
+                seasonAssists: seasonAssists,
                 appearances: appearances,
                 pace: pace,
                 shooting: shooting,

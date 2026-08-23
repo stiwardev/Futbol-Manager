@@ -1,6 +1,5 @@
 import '../local/database.dart' as db;
 import '../firebase/firebase_service.dart';
-import '../sync/sync_service.dart';
 import 'package:drift/drift.dart' as drift;
 import 'package:uuid/uuid.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -8,7 +7,6 @@ import 'package:shared_preferences/shared_preferences.dart';
 class UserProfileRepository {
   final db.AppDatabase _database;
   final FirebaseService _firebaseService;
-  final SyncService _syncService;
   final _uuid = const Uuid();
 
   static const String _guestUserIdKey = 'guest_user_id';
@@ -16,10 +14,8 @@ class UserProfileRepository {
   UserProfileRepository({
     required db.AppDatabase database,
     required FirebaseService firebaseService,
-    required SyncService syncService,
   }) : _database = database,
-       _firebaseService = firebaseService,
-       _syncService = syncService;
+       _firebaseService = firebaseService;
 
   // ── Get or Create Local User ID ───────────────────────────────────────────
 
@@ -84,10 +80,6 @@ class UserProfileRepository {
       await _database.updateUserProfile(profile);
     }
 
-    // Trigger sync only if requested AND user is logged in to Firebase
-    if (triggerSync && _firebaseService.currentUserId != null) {
-      await _syncService.syncUserProfile();
-    }
   }
 
   // ── Update Selected Team ──────────────────────────────────────────────────
@@ -114,6 +106,5 @@ class UserProfileRepository {
   // ── Sync User Profile ─────────────────────────────────────────────────────
 
   Future<void> syncUserProfile() async {
-    await _syncService.syncUserProfile();
   }
 }

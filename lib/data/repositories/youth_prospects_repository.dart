@@ -1,22 +1,18 @@
 import '../local/database.dart' as db;
 import '../firebase/firebase_service.dart';
-import '../sync/sync_service.dart';
 import 'package:drift/drift.dart' as drift;
 import 'package:uuid/uuid.dart';
 
 class YouthProspectsRepository {
   final db.AppDatabase _database;
   final FirebaseService _firebaseService;
-  final SyncService _syncService;
   final _uuid = const Uuid();
 
   YouthProspectsRepository({
     required db.AppDatabase database,
     required FirebaseService firebaseService,
-    required SyncService syncService,
   }) : _database = database,
-       _firebaseService = firebaseService,
-       _syncService = syncService;
+       _firebaseService = firebaseService;
 
   // ── Create Youth Prospect ─────────────────────────────────────────────────
 
@@ -67,7 +63,6 @@ class YouthProspectsRepository {
     );
 
     await _database.insertYouthProspect(prospect);
-    await _syncService.syncAll();
 
     return prospectId;
   }
@@ -183,7 +178,6 @@ class YouthProspectsRepository {
     );
 
     await _database.updateYouthProspect(updated);
-    await _syncService.syncAll();
   }
 
   // ── Update Development Progress ───────────────────────────────────────────
@@ -221,6 +215,5 @@ class YouthProspectsRepository {
 
   Future<void> deleteYouthProspect(String id) async {
     await _database.deleteYouthProspect(id);
-    await _syncService.syncAll();
   }
 }

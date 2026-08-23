@@ -328,49 +328,65 @@ class FinancialEngine implements FinancialSystem {
     }
   }
 
-  /// Vende jugadores automáticamente para recuperar dinero
-  /// Prioriza jugadores: jóvenes con bajo rating, o veteranos
+  /// Libera jugadores automáticamente en crisis financiera para AHORRAR
+  /// NÓMINA.
+  ///
+  /// CRISIS-SALE-FIX: antes se acreditaba el 30% del valor de mercado como
+  /// ingreso aunque NO EXISTE COMPRADOR (el jugador solo se liberaba como
+  /// agente libre): cada crisis "imprimía" dinero de la nada — el mismo
+  /// anti-patrón eliminado en TeamAIManager (F3-12-FIX). Ahora la venta
+  /// forzada NO genera ingreso alguno (retorna 0): el único alivio real es
+  /// dejar de pagar salarios, que processWeeklyFinances refleja la semana
+  /// siguiente. La selección sigue priorizando a quienes más alivian la
+  /// nómina: veteranos con bajo rating y jóvenes con bajo potencial.
+  /// CRISIS-CONTRACT-FIX: además termina su contrato activo (antes quedaba
+  /// un contrato huérfano que _restoreSalaries podía reutilizar).
   Future<int> _forcedPlayerSales(String teamId, int targetMoney) async {
-    int recoveredMillions = 0;
     try {
       final players = await _dataManager.playerRepository.getPlayersByTeam(
         teamId,
       );
 
-      // FIN-05-FIX: antes este método solo sumaba a una variable local y
-      // hacía debugPrint — no vendía a nadie ni recuperaba dinero (la crisis
-      // financiera prometía ventas forzadas que nunca ocurrían). Ahora se
-      // libera al jugador, se acumula el 30% de su valor y se registra el
-      // ingreso contable.
-      int recoveredEuros = 0;
+      // Selección por AHORRO DE NÓMINA (no por "ingreso" ficticio): ~38
+      // semanas restantes de temporada como aproximación del ahorro.
+      int salarySavingsEuros = 0;
+      final targetEuros = targetMoney * 1000000;
       final toSell = <db.Player>[];
 
       // Prioridad 1: Veteranos con bajo rating
       for (final player
           in players.where((p) => p.age > 32 && p.rating < 70)) {
         toSell.add(player);
-        recoveredEuros += (player.marketValue * 0.3).round();
-        if (recoveredEuros >= targetMoney * 1000000) break;
+        salarySavingsEuros += player.salary * 38;
+        if (salarySavingsEuros >= targetEuros) break;
       }
 
       // Prioridad 2: Jóvenes con bajo potencial
-      if (recoveredEuros < targetMoney * 1000000) {
+      if (salarySavingsEuros < targetEuros) {
         for (final player in players.where(
           (p) => p.age < 26 && (p.potential ?? 0) < 70,
         )) {
           toSell.add(player);
-          recoveredEuros += (player.marketValue * 0.3).round();
-          if (recoveredEuros >= targetMoney * 1000000) break;
+          salarySavingsEuros += player.salary * 38;
+          if (salarySavingsEuros >= targetEuros) break;
         }
       }
 
       for (final player in toSell) {
-        final feeEuros = (player.marketValue * 0.3).round();
-        // FIN-A4-FIX: sin mínimo de 1M — antes un suplente de €300k
-        // "recuperaba" 1M (redondeo + clamp) y cada crisis imprimía dinero.
-        // Si el 30% no llega al millón, se recupera 0 (el jugador aun así se
-        // libera para ahorrar su nómina).
-        final feeM = (feeEuros / 1000000).round().clamp(0, 999).toInt();
+        // CRISIS-CONTRACT-FIX: terminar contrato activo antes de liberar.
+        try {
+          final contract = await _dataManager.contractRepository
+              .getContractByPlayer(player.id);
+          if (contract != null) {
+            await _dataManager.contractRepository.terminateContract(
+              contract.id,
+            );
+          }
+        } catch (e) {
+          debugPrint(
+            '  ⚠️ No se pudo terminar contrato de ${player.name}: $e',
+          );
+        }
         // Liberar al jugador (agente libre disponible)
         await _dataManager.playerRepository.updatePlayer(
           player.id,
@@ -378,32 +394,21 @@ class FinancialEngine implements FinancialSystem {
           clearTeamId: true,
           transferStatus: 'available',
         );
-        // FIN-A2-FIX: NO acreditar a budgetMillions (invisible e inutilizable
-        // para el usuario). El dinero se acumula y processWeeklyFinances lo
-        // suma a fundsMillions (los fondos que el usuario realmente gasta).
-        recoveredMillions += feeM;
-        // Asiento contable (solo si hubo ingreso real)
-        if (feeM > 0) {
-          await _dataManager.transactionRepository.createTransaction(
-            type: 'income',
-            category: 'forced_sale',
-            amount: feeM.toDouble(),
-            description: 'Venta forzada de ${player.name} (crisis financiera)',
-            transactionDate: await _gameNow(),
-          );
-        }
         debugPrint(
-          '  💸 Sold ${player.name} (age ${player.age}) for €${feeM}M (cost cutting)',
+          '  📤 Released ${player.name} '
+          '(age ${player.age}, ahorro €${player.salary}/sem — cost cutting)',
         );
       }
 
       debugPrint(
-        '💰 Forced sales realized €${recoveredMillions}M to recover from debt',
+        '💰 Forced sales: ${toSell.length} jugadores liberados '
+        '(ahorro nómina estimado €${(salarySavingsEuros / 1000000).toStringAsFixed(1)}M/temporada). '
+        'Ingreso: €0 (sin comprador real no hay venta).',
       );
     } catch (e) {
       debugPrint('Error in forced player sales: $e');
     }
-    return recoveredMillions;
+    return 0;
   }
 
   /// Calcula ingresos por partidos (taquilla)

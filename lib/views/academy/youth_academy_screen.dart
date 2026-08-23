@@ -247,6 +247,10 @@ class _YouthAcademyScreenState extends State<YouthAcademyScreen> {
     final gameState = await dataManager.gameStateRepository.getGameState();
 
     if (gameState == null) {
+      // SCOUT-FLAG-FIX: resetear el flag ANTES de salir (los returns tempranos
+      // previos al try/finally no lo tocaban: el botón quedaba en "Buscando..."
+      // deshabilitado PARA SIEMPRE hasta reentrar a la pantalla).
+      if (mounted) setState(() => _scouting = false);
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
@@ -271,6 +275,8 @@ class _YouthAcademyScreenState extends State<YouthAcademyScreen> {
 
     // Verificar fondos suficientes
     if (gameState.fundsMillions < costMillions) {
+      // SCOUT-FLAG-FIX: igual que arriba — resetear antes de salir.
+      if (mounted) setState(() => _scouting = false);
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
@@ -1829,17 +1835,10 @@ class _YouthAcademyScreenState extends State<YouthAcademyScreen> {
       return;
     }
 
-    if (!context.mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(
-          '🎯 $trainingName: +$totalProgressBonus% progreso$affinityMsg$ratingMsg',
-        ),
-        backgroundColor: AppColors.primary,
-        behavior: SnackBarBehavior.floating,
-      ),
-    );
-
+    // TRAINING-PERSIST-FIRST-FIX: persistir PRIMERO y celebrar DESPUÉS. Antes
+    // el snackbar de éxito se mostraba ANTES de las escrituras y el catch
+    // solo hacía debugPrint: si fallaba la persistencia, el usuario pagaba
+    // €1M, veía "🎯 +X% progreso" y NADA se aplicaba, sin aviso de error.
     try {
       // FIX-AUDIT-A2e: delta atómico bajo lock (antes absoluto desde snapshot).
       await dataManager.gameStateRepository.adjustFunds(-trainingCostMillions);
@@ -1855,9 +1854,30 @@ class _YouthAcademyScreenState extends State<YouthAcademyScreen> {
         );
       }
       debugPrint('✅ Entrenamiento aplicado exitosamente');
+
+      if (!context.mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            '🎯 $trainingName: +$totalProgressBonus% progreso$affinityMsg$ratingMsg',
+          ),
+          backgroundColor: AppColors.primary,
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
     } catch (e, stack) {
       debugPrint('❌ Error actualizando progreso: $e');
       debugPrint('📚 Stack: $stack');
+      if (!context.mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            '❌ El entrenamiento no pudo aplicarse: $e',
+          ),
+          backgroundColor: AppColors.red,
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
     }
   }
 

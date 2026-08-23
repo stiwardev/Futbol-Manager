@@ -1,7 +1,6 @@
 import '../local/database.dart' as db;
 import '../../core/logging/app_logger.dart';
 import '../firebase/firebase_service.dart';
-import '../sync/sync_service.dart';
 import 'player_repository.dart';
 
 import 'package:drift/drift.dart' as drift;
@@ -10,18 +9,15 @@ import 'package:uuid/uuid.dart';
 class PlayerLoanRepository {
   final db.AppDatabase _database;
   final FirebaseService _firebaseService;
-  final SyncService _syncService;
   final PlayerRepository _playerRepo;
   final _uuid = const Uuid();
 
   PlayerLoanRepository({
     required db.AppDatabase database,
     required FirebaseService firebaseService,
-    required SyncService syncService,
     required PlayerRepository playerRepo,
   }) : _database = database,
        _firebaseService = firebaseService,
-       _syncService = syncService,
        _playerRepo = playerRepo;
 
   Future<String> createLoan({
@@ -55,7 +51,6 @@ class PlayerLoanRepository {
     );
 
     await _database.into(_database.playerLoans).insert(loan);
-    await _syncService.syncAll();
 
     return id;
   }
@@ -84,17 +79,46 @@ class PlayerLoanRepository {
         .get();
   }
 
+  /// LOAN-GUARD-FIX: TODOS los préstamos activos del mundo, en UNA consulta.
+  /// Para construir sets de "jugadores cedidos" usados por retiros,
+  /// expiración de contratos y mercado IA sin lanzar una query por jugador.
+  Future<List<db.PlayerLoan>> getActiveLoans() async {
+    final userId = _firebaseService.localUserId;
+    if (userId == null) return [];
+
+    return await (_database.select(_database.playerLoans)
+          ..where((t) => t.isActive.equals(true))
+          ..where((t) => t.userId.equals(userId)))
+        .get();
+  }
+
   Future<void> returnLoansEndingInSeason(String season) async {
     final loans = await getLoansEndingInSeason(season);
     if (loans.isEmpty) return;
 
     for (final loan in loans) {
       try {
-        await _playerRepo.updatePlayer(
-          loan.playerId,
-          teamId: loan.fromTeamId,
-          salary: loan.originalSalary,
-        );
+        // LOAN-RETURN-FIX: NO resucitar retirados. Antes se repone al jugador
+        // en fromTeamId sin comprobar nada: si el ciclo de vida ya lo había
+        // retirado (transferStatus='retired', teamId anulado), la devolución
+        // lo "resucitaba" en plantilla con estado retired (ocupaba hueco y
+        // podía alinearse). Ahora solo se restaura si sigue activo; en caso
+        // contrario el préstamo se cierra igual pero el jugador permanece
+        // retirado/agente libre.
+        final player = await _playerRepo.getPlayer(loan.playerId);
+        final isRetired = player?.transferStatus == 'retired';
+        if (!isRetired) {
+          await _playerRepo.updatePlayer(
+            loan.playerId,
+            teamId: loan.fromTeamId,
+            salary: loan.originalSalary,
+          );
+        } else {
+          AppLogger.warning(
+            'player_loans: préstamo ${loan.id} cerrado SIN restaurar a '
+            '${loan.playerId} (jugador retirado durante la cesión)',
+          );
+        }
 
         // Soft delete the loan: mark as inactive with deletion timestamp
         final updated = db.PlayerLoansCompanion(
@@ -116,6 +140,5 @@ class PlayerLoanRepository {
       }
     }
 
-    await _syncService.syncAll();
   }
 }

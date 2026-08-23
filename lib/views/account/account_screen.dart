@@ -15,6 +15,11 @@ class AccountScreen extends StatefulWidget {
 }
 
 class _AccountScreenState extends State<AccountScreen> {
+  // NEW-CAREER-GUARD-FIX: "Empezar nueva partida" es una acción destructiva
+  // (borra TODA la partida). Antes corría sin guard: un segundo tap durante
+  // el await podía lanzar un segundo borrado/navegación concurrente.
+  bool _newCareerInProgress = false;
+
   /// OFFLINE-ONLY: confirmación antes de borrar la partida local completa.
   Future<void> _confirmNewCareer(
     BuildContext context,
@@ -46,7 +51,13 @@ class _AccountScreenState extends State<AccountScreen> {
       ),
     );
     if (confirmed != true || !context.mounted) return;
-    await appState.startNewCareer();
+    if (_newCareerInProgress) return;
+    _newCareerInProgress = true;
+    try {
+      await appState.startNewCareer();
+    } finally {
+      _newCareerInProgress = false;
+    }
   }
 
   String _sessionTitle(AuthSession? session) {

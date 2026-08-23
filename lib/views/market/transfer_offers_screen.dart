@@ -1020,6 +1020,11 @@ class _NegotiateDialogState extends State<_NegotiateDialog> {
   late int _minOffer;
   late int _maxOffer;
 
+  // SEND-GUARD-FIX: anti doble-tap + feedback de error. Antes el botón
+  // disparaba dos awaits sin flag ni catch: doble tap duplicaba la
+  // actualización y un fallo de BD dejaba el diálogo abierto sin aviso.
+  bool _isSending = false;
+
   @override
   void initState() {
     super.initState();
@@ -1125,31 +1130,55 @@ class _NegotiateDialogState extends State<_NegotiateDialog> {
           child: const Text('Cancelar'),
         ),
         ElevatedButton(
-          onPressed: () async {
-            await widget.dataManager.transferOfferRepository
-                .updateTransferOffer(
-                  widget.offer.id,
-                  transferFee: _newOffer.round(),
-                  status: 'pending',
-                  matchesProcessed: 0, // TIMEOUT-FIX: resetear ventana de timeout
-                );
+          onPressed: _isSending
+              ? null
+              : () async {
+                  if (_isSending) return;
+                  _isSending = true;
+                  if (mounted) setState(() {});
+                  try {
+                    await widget.dataManager.transferOfferRepository
+                        .updateTransferOffer(
+                          widget.offer.id,
+                          transferFee: _newOffer.round(),
+                          status: 'pending',
+                          matchesProcessed:
+                              0, // TIMEOUT-FIX: resetear ventana de timeout
+                        );
 
-            // Resetear respuesta del club para que vuelva a evaluar
-            await widget.dataManager.transferOfferRepository.updateClubResponse(
-              widget.offer.id,
-              response: 'pending',
-            );
+                    // Resetear respuesta del club para que vuelva a evaluar
+                    await widget
+                        .dataManager.transferOfferRepository
+                        .updateClubResponse(
+                          widget.offer.id,
+                          response: 'pending',
+                        );
 
-            if (!context.mounted) return;
-            Navigator.pop(context);
-            ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(
-                content: Text('✅ Nueva oferta enviada: €${_newOffer.round()}M'),
-                backgroundColor: AppColors.green,
-                behavior: SnackBarBehavior.floating,
-              ),
-            );
-          },
+                    if (!context.mounted) return;
+                    Navigator.pop(context);
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(
+                        content: Text(
+                          '✅ Nueva oferta enviada: €${_newOffer.round()}M',
+                        ),
+                        backgroundColor: AppColors.green,
+                        behavior: SnackBarBehavior.floating,
+                      ),
+                    );
+                  } catch (e) {
+                    if (!context.mounted) return;
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(
+                        content: Text('❌ No se pudo enviar la oferta: $e'),
+                        backgroundColor: AppColors.red,
+                        behavior: SnackBarBehavior.floating,
+                      ),
+                    );
+                  } finally {
+                    _isSending = false;
+                    if (mounted) setState(() {});
+                  }
+                },
           style: ElevatedButton.styleFrom(
             backgroundColor: AppColors.primary,
             foregroundColor: Colors.white,

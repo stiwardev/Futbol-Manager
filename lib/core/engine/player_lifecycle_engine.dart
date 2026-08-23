@@ -47,12 +47,23 @@ class PlayerLifecycleEngine {
       );
       final totalPopulation = allPlayers.length;
 
+      // LOAN-GUARD-FIX: jugadores cedidos no se retiran desde aquí. Su
+      // destino se resuelve al devolverse el préstamo (returnLoansEndingIn
+      // Season corre ANTES que este método en el rollover); retirar a un
+      // cedido generaba un "retirado jugando en otro club" y, con la
+      // devolución posterior, una resurrección en plantilla.
+      final activeLoans = await _dataManager.playerLoanRepository
+          .getActiveLoans();
+      final loanedPlayerIds = {for (final l in activeLoans) l.playerId};
+
       developer.log('🔍 Procesando retiros: $totalPopulation jugadores');
 
       for (final player in allPlayers) {
         // RET-FIX: saltar a los ya retirados (teamId=null + 'retired'). Antes
         // se re-evaluaban cada temporada → re-retiro con noticia duplicada.
         if (player.transferStatus == 'retired') continue;
+        // LOAN-GUARD-FIX: saltar cedidos.
+        if (loanedPlayerIds.contains(player.id)) continue;
 
         final shouldRetire = _shouldPlayerRetire(player, totalPopulation);
 
@@ -205,6 +216,20 @@ class PlayerLifecycleEngine {
   /// Expira un contrato y convierte al jugador en agente libre
   Future<void> _expireContract(db.Contract contract) async {
     try {
+      // LOAN-GUARD-FIX: no expirar contratos de jugadores CEIDOS. El jugador
+      // juega en otro club: convertirlo en agente libre desde el club
+      // cedente rompía la cesión (agente libre que sigue jugando de cedido).
+      // Su contrato se revisa la temporada en que vuelva.
+      final loans = await _dataManager.playerLoanRepository
+          .getActiveLoansForPlayer(contract.playerId);
+      if (loans.isNotEmpty) {
+        developer.log(
+          '⏭️ Contrato ${contract.id} NO expirado: jugador cedido '
+          '(${contract.playerId})',
+        );
+        return;
+      }
+
       // 1. Marcar contrato como expirado
       await _dataManager.contractRepository.updateContract(
         contract.id,
@@ -625,16 +650,19 @@ class PlayerLifecycleEngine {
           .where((p) => leagueTeamIds.contains(p.teamId))
           .toList();
       if (leaguePlayers.isNotEmpty) {
+        // SEASON-STATS-FIX: pichichi por goles DE TEMPORADA (season_goals,
+        // v11), no de carrera. Antes usaba goals acumulados: desde la 2ª
+        // temporada el registro histórico quedaba inflado/corrupto.
         final topScorer = leaguePlayers.reduce(
-          (a, b) => a.goals > b.goals ? a : b,
+          (a, b) => a.seasonGoals > b.seasonGoals ? a : b,
         );
-        if (topScorer.goals > 0) {
+        if (topScorer.seasonGoals > 0) {
           await historyService.recordTopScorer(
             season: currentSeason,
             leagueId: leagueId,
             playerId: topScorer.id,
             playerName: topScorer.name,
-            goals: topScorer.goals,
+            goals: topScorer.seasonGoals,
           );
         }
 

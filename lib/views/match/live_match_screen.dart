@@ -57,6 +57,14 @@ class _LiveMatchScreenState extends State<LiveMatchScreen> {
   // protege el doble avance en TimeManager; el doble-tap aquí hacía doble pop
   // que cerraba la pantalla).
   bool _isContinuing = false;
+  // SOFTLOCK-FIX: mensaje de error persistente cuando _handleContinueAfterMatch
+  // no pudo procesar la jornada (advanceGameweek falló o gameState==null).
+  // Antes solo se mostraba un SnackBar efímero y se permitía salir con back:
+  // el partido ya estaba 'finished', getNextMatchForTeam no lo devolvía y el
+  // guard TEM-09 del FAB bloqueaba "Primero avanza la jornada" PARA SIEMPRE
+  // (partida injugable). Ahora el error bloquea la salida hasta que el
+  // reintento tenga éxito.
+  String? _advanceError;
   MatchState? _liveState;
   MatchResult? _finalResult;
   // Copia de los eventos del partido: saveMatchResult() llama a clearEvents()
@@ -100,7 +108,8 @@ class _LiveMatchScreenState extends State<LiveMatchScreen> {
   /// CONTINUAR → la jornada quedaba sin avanzar para siempre (soft-lock:
   /// el guard TEM-09 del FAB bloqueaba con "Primero avanza la jornada" sin
   /// existir ruta para hacerlo).
-  bool get _shouldBlockPop => _waitingForContinue || _isSimulating;
+  bool get _shouldBlockPop =>
+      _waitingForContinue || _isSimulating || _advanceError != null;
 
   void _onPopInvokedWithResult(bool didPop, dynamic result) {
     if (didPop) return;
@@ -108,7 +117,16 @@ class _LiveMatchScreenState extends State<LiveMatchScreen> {
     // procese la jornada (avance, finanzas, objetivos). Antes se reseteaba el
     // flag y se permitía salir saltándose ese procesamiento.
     if (!mounted) return;
-    if (_waitingForContinue) {
+    if (_advanceError != null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text(
+            'La jornada no pudo procesarse; pulsa REINTENTAR para recuperarla',
+          ),
+          duration: Duration(seconds: 2),
+        ),
+      );
+    } else if (_waitingForContinue) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text(
@@ -719,7 +737,16 @@ class _LiveMatchScreenState extends State<LiveMatchScreen> {
     if (!mounted) return;
 
     if (gameState == null) {
-      Navigator.of(context).popUntil((route) => route.isFirst);
+      // SOFTLOCK-FIX: antes se hacía popUntil(isFirst) en silencio, sin
+      // procesar nada (finanzas/objetivos/avance). Mismo resultado que el
+      // fallo de advanceGameweek: partido jugado + jornada congelada + FAB
+      // bloqueado para siempre. Ahora se muestra el error persistente con
+      // reintento en lugar de abandonar la pantalla sin feedback.
+      setState(() {
+        _advanceError =
+            'No se pudo leer el estado de la partida (gameState nulo). '
+            'La jornada NO fue procesada.';
+      });
       return;
     }
 
@@ -933,18 +960,21 @@ class _LiveMatchScreenState extends State<LiveMatchScreen> {
       // falló. Antes, el fallback (gameStateRepository.advanceGameweek) solo
       // incrementaba el contador: la jornada quedaba "saltada" — los partidos
       // CPU seguían 'scheduled' para siempre y finanzas/objetivos/tabla de esa
-      // semana nunca se procesaban. Ahora se informa y el usuario reintenta
-      // (el guard R4 se libera en el finally de TimeManager y su partido ya
-      // está jugado, así que el reintento pasa la validación).
+      // semana nunca se procesaban.
+      //
+      // SOFTLOCK-FIX: antes solo se mostraba un SnackBar efímero y el back
+      // quedaba habilitado (advanced=false → sin popUntil). Al salir, TEM-09
+      // bloqueaba el FAB para siempre porque el partido ya estaba 'finished'
+      // y la jornada no avanzó (soft-lock total). Ahora el error es un ESTADO
+      // persistente que bloquea la salida (_shouldBlockPop) y ofrece
+      // REINTENTAR (el guard R4 se libera en el finally de TimeManager y el
+      // partido ya está jugado, así que el reintento pasa la validación).
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            'Error al avanzar jornada: $e. Inténtalo de nuevo.',
-          ),
-          backgroundColor: DesignTokens.matchLive,
-        ),
-      );
+      setState(() {
+        _advanceError =
+            'Error al procesar la jornada. La jornada NO fue avanzada.\n\n'
+            'Detalles: $e';
+      });
     } finally {
       if (mounted) {
         Navigator.of(context, rootNavigator: true).pop();
@@ -976,8 +1006,11 @@ class _LiveMatchScreenState extends State<LiveMatchScreen> {
           backgroundColor: surf,
           // Cuando el usuario eligió "Estadísticas", quitamos el botón volver
           // para obligar a usar el botón Continuar que sí llama a _handleContinueAfterMatch()
-          automaticallyImplyLeading: !_waitingForContinue && !_isSimulating,
-          leading: (_waitingForContinue || _isSimulating)
+          // SOFTLOCK-FIX: también en estado de error de jornada (la salida sin
+          // procesar deja la partida atascada).
+          automaticallyImplyLeading:
+              !_waitingForContinue && !_isSimulating && _advanceError == null,
+          leading: (_waitingForContinue || _isSimulating || _advanceError != null)
               ? const SizedBox.shrink()
               : null,
           title: Text(
@@ -990,14 +1023,86 @@ class _LiveMatchScreenState extends State<LiveMatchScreen> {
             ? _buildLoadingState(primary)
             : _errorMessage != null
             ? _buildErrorState(textP, textS)
+            : _advanceError != null
+            ? _buildAdvanceErrorState(textP, textS)
             : _buildMatchContent(isDark, bg, surf, textP, textS, primary),
       ),
     );
   }
 
-  /// Loading state
-  Widget _buildLoadingState(Color primary) {
+  /// SOFTLOCK-FIX: estado de error persistente cuando la jornada no pudo
+  /// procesarse. Bloquea la salida (ver _shouldBlockPop) y ofrece reintento:
+  /// el partido ya está guardado como 'finished', así que salir sin avanzar
+  /// dejaba al FAB bloqueado con "Primero avanza la jornada" para siempre.
+  Widget _buildAdvanceErrorState(Color textP, Color textS) {
     return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(24),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(Icons.error_outline, size: 64, color: DesignTokens.matchLive),
+            SizedBox(height: r.s(16)),
+            Text(
+              'La jornada no pudo procesarse',
+              style: TextStyle(
+                fontSize: r.sp(18),
+                fontWeight: FontWeight.bold,
+                color: textP,
+              ),
+            ),
+            SizedBox(height: r.s(8)),
+            Text(
+              _advanceError!,
+              textAlign: TextAlign.center,
+              style: TextStyle(fontSize: r.sp(13), color: textS),
+            ),
+            SizedBox(height: r.s(24)),
+            ElevatedButton.icon(
+              onPressed: _isContinuing
+                  ? null
+                  : () async {
+                      // F3-08-FIX: guard anti doble-tap (mismo patrón que el
+                      // botón Continuar del diálogo de fin de partido).
+                      if (_isContinuing) return;
+                      _isContinuing = true;
+                      try {
+                        setState(() {
+                          _advanceError = null;
+                        });
+                        await _handleContinueAfterMatch();
+                      } finally {
+                        _isContinuing = false;
+                      }
+                    },
+              icon: const Icon(Icons.refresh_rounded, size: 20),
+              label: const Text('REINTENTAR'),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: AppColors.primary,
+                foregroundColor: Colors.white,
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 28,
+                  vertical: 14,
+                ),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(10),
+                ),
+              ),
+            ),
+            SizedBox(height: r.s(8)),
+            Text(
+              'No cierres la app hasta que la jornada se procese correctamente.',
+              textAlign: TextAlign.center,
+              style: TextStyle(fontSize: r.sp(12), color: textS),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  /// Loading state
+  Widget _buildLoadingState(Color primary) {    return Center(
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [

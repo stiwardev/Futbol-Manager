@@ -455,7 +455,9 @@ class WorldHistoryService {
           .toList();
       final topScorer = leaguePlayers.isEmpty
           ? null
-          : leaguePlayers.reduce((a, b) => a.goals > b.goals ? a : b);
+          // SEASON-STATS-FIX: pichichi por goles DE TEMPORADA (v11), no de
+          // carrera (los acumulados inflaban el resumen cada año).
+          : leaguePlayers.reduce((a, b) => a.seasonGoals > b.seasonGoals ? a : b);
 
       return SeasonSummary(
         season: season,
@@ -463,7 +465,7 @@ class WorldHistoryService {
         championTeamName: championName ?? 'Unknown',
         championPoints: champion?.points ?? 0,
         topScorerName: topScorer?.name ?? 'Unknown',
-        topScorerGoals: topScorer?.goals ?? 0,
+        topScorerGoals: topScorer?.seasonGoals ?? 0,
         // ENG-18-FIX: sum(team.played) y sum(team.goalsFor) cuentan cada
         // partido/gol DOS veces (una por equipo) → se divide entre 2.
         totalMatches: leagueTable.fold<int>(

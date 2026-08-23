@@ -1,6 +1,5 @@
-﻿import '../local/database.dart' as db;
+import '../local/database.dart' as db;
 import '../firebase/firebase_service.dart';
-import '../sync/sync_service.dart';
 import '../../models/player_model.dart';
 import 'package:drift/drift.dart' as drift;
 import 'package:uuid/uuid.dart';
@@ -11,22 +10,15 @@ import '../../core/services/game_clock.dart';
 class PlayerRepository {
   final db.AppDatabase _database;
   final FirebaseService? _firebaseService;
-  final SyncService? _syncService;
   final _uuid = const Uuid();
 
   PlayerRepository({
     required db.AppDatabase database,
     FirebaseService? firebaseService,
-    SyncService? syncService,
   }) : _database = database,
-       _firebaseService = firebaseService,
-       _syncService = syncService;
+       _firebaseService = firebaseService;
 
   // Helper for sync in test mode
-  Future<void> _syncIfAvailable() async {
-    await _syncService?.syncAll();
-  }
-
   // ── Get All Players ───────────────────────────────────────────────────────
 
   /// Gets all players with pagination support
@@ -185,7 +177,6 @@ class PlayerRepository {
         );
 
         // Trigger sync
-        await _syncIfAvailable();
       } catch (e, st) {
         AppLogger.error(
           'Error creating player',
@@ -387,7 +378,6 @@ class PlayerRepository {
           details: 'playerId: $id',
         );
 
-        await _syncIfAvailable();
       } catch (e, st) {
         AppLogger.error(
           'Error updating player',
@@ -441,7 +431,6 @@ class PlayerRepository {
           details: 'playerId: $id (soft delete)',
         );
 
-        await _syncIfAvailable();
       } catch (e, st) {
         AppLogger.error(
           'Error deleting player',
@@ -469,6 +458,48 @@ class PlayerRepository {
     return (_database.select(_database.players)
           ..where((tbl) => tbl.isActive.equals(true))
           ..where((tbl) => tbl.userId.equals(userId)))
+        .watch();
+  }
+
+  /// MARKET-SQL-FIX: jugadores COMPRABLES con las condiciones de mercado
+  /// aplicadas EN SQL. Antes el mercado hacía `watchPlayers()` (TODA la tabla:
+  /// miles de filas tras varias temporadas, incluidos retirados, vendidos y
+  /// la propia plantilla) ×4 pestañas y filtraba en cliente. Ahora la BD solo
+  /// emite lo realmente comprable; los filtros interactivos (posición,
+  /// búsqueda, orden) siguen en cliente por ser volátiles.
+  Stream<List<db.Player>> watchMarketPlayers({required String excludeTeamId}) {
+    final userId = _firebaseService?.localUserId;
+    if (userId == null) return Stream.value([]);
+
+    return (_database.select(_database.players)
+          ..where(
+            (tbl) =>
+                tbl.isActive.equals(true) &
+                tbl.userId.equals(userId) &
+                tbl.teamId.equals(excludeTeamId).not() &
+                tbl.teamId.equals('').not() &
+                tbl.teamId.equals('free_agent').not() &
+                (tbl.transferStatus.isNull() |
+                    (tbl.transferStatus.equals('completed').not() &
+                        tbl.transferStatus.equals('retired').not())),
+          ))
+        .watch();
+  }
+
+  /// MARKET-SQL-FIX: agentes libres disponibles (sin equipo o pseudo-equipo
+  /// 'free_agent', excluyendo retirados), filtrado EN SQL.
+  Stream<List<db.Player>> watchFreeAgents() {
+    final userId = _firebaseService?.localUserId;
+    if (userId == null) return Stream.value([]);
+
+    return (_database.select(_database.players)
+          ..where(
+            (tbl) =>
+                tbl.isActive.equals(true) &
+                tbl.userId.equals(userId) &
+                (tbl.teamId.equals('') | tbl.teamId.equals('free_agent')) &
+                tbl.transferStatus.equals('retired').not(),
+          ))
         .watch();
   }
 
@@ -888,7 +919,6 @@ class PlayerRepository {
   // ── Sync Players ──────────────────────────────────────────────────────────
 
   Future<void> syncPlayers() async {
-    await _syncIfAvailable();
   }
 
   // ════════════════════════════════════════════════════════════════════════════

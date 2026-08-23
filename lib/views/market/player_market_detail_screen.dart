@@ -4,6 +4,7 @@ import '../../core/services/game_clock.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/utils/position_helper.dart';
 import '../../data/data_manager.dart';
+import '../../core/utils/transfer_windows.dart';
 import '../../data/local/database.dart' as db;
 import '../../models/transfer_type.dart';
 import 'transfer_negotiation_screen.dart';
@@ -104,14 +105,10 @@ class _PlayerMarketDetailScreenState extends State<PlayerMarketDetailScreen> {
     return (_calculateMarketValue() * 1.5).round();
   }
 
-  // MER-02-FIX: misma regla de ventana que market_screen (verano GW 1-8,
-  // invierno GW 22-26). Antes comprar/negociar/prestar desde el detalle
-  // funcionaba con la ventana cerrada.
-  bool _isTransferWindowOpen(int? currentGameweek) {
-    if (currentGameweek == null) return false;
-    return (currentGameweek >= 1 && currentGameweek <= 8) ||
-        (currentGameweek >= 22 && currentGameweek <= 26);
-  }
+  // MER-02-FIX + TRANSFER-WINDOW-FIX: delega en el helper compartido
+  // (única fuente de verdad para verano GW 1-8, invierno GW 22-26).
+  bool _isTransferWindowOpen(int? currentGameweek) =>
+      TransferWindows.isOpen(currentGameweek);
 
   void _showTransferWindowClosed() {
     ScaffoldMessenger.of(context).showSnackBar(

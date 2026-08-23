@@ -64,7 +64,6 @@ import 'package:futbol_manager/views/news/club_news_feed_screen.dart';
 import 'package:futbol_manager/views/settings/settings_screen.dart';
 import 'package:futbol_manager/views/account/account_screen.dart';
 import 'package:futbol_manager/views/dynamics/team_dynamics_screen.dart';
-import 'package:futbol_manager/views/match/match_simulation_screen.dart';
 import 'package:futbol_manager/views/training/training_schedule_screen.dart';
   import 'package:futbol_manager/views/season/season_end_screen.dart';
   import 'package:futbol_manager/models/transfer_type.dart';
@@ -1059,23 +1058,10 @@ void main() {
     });
 
     // ═══════════════════════════════════════════════════════════════════════
-    // TEST 17h: Match Simulation Screen
+    // TEST 17h: Match Simulation Screen — ELIMINADO (DEAD-CODE-FIX)
+    // La pantalla fue borrada: nadie la instanciaba y su flujo no avanzaba
+    // la jornada. Ver live_match_screen.dart.
     // ═══════════════════════════════════════════════════════════════════════
-
-    testWidgets('✅ Match Simulation Screen - debe renderizar sin errores', (
-      WidgetTester tester,
-    ) async {
-      print('\n🧪 Testing: Match Simulation Screen');
-
-      await tester.pumpWidget(wrapWithProviders(const MatchSimulationScreen()));
-      await pumpForRender(tester);
-
-      expect(find.byType(MatchSimulationScreen), findsOneWidget);
-
-      print('✅ Match Simulation Screen - OK');
-
-      await cleanupWidgetTree(tester);
-    });
 
     // ═══════════════════════════════════════════════════════════════════════
     // TEST 17i: Training Schedule Screen

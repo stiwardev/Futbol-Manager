@@ -6,6 +6,7 @@ import '../ai/ai_manager.dart';
 import '../concurrency/operation_lock.dart';
 import '../logging/app_logger.dart';
 import '../services/news_generator_service.dart';
+import '../utils/transfer_windows.dart';
 
 /// Gestor de IA para equipos CPU
 ///
@@ -328,6 +329,24 @@ class TeamAIManager {
   ///    acredita importe alguno (el club solo ahorra su nómina).
   Future<bool> _sellPlayer(db.Team team, db.Player player) async {
     try {
+      // LOAN-GUARD-FIX: no vender jugadores CEIDOS. Antes no se consultaban
+      // préstamos activos: el club cedente vendía a un jugador que estaba
+      // jugando en otro equipo, y la devolución de fin de temporada pisaba
+      // la ficha del tercer club.
+      try {
+        final loans = await _dataManager.playerLoanRepository
+            .getActiveLoansForPlayer(player.id);
+        if (loans.isNotEmpty) {
+          debugPrint(
+            '   ⏭️ ${player.name} está cedido; venta cancelada',
+          );
+          return false;
+        }
+      } catch (e) {
+        // Si la lectura falla, continuamos (comportamiento previo al fix).
+        debugPrint('   ⚠️ Loan check failed (non-critical): $e');
+      }
+
       final salePrice = _calculateSalePrice(player);
       final allTeams = await _dataManager.teamRepository.getAllTeamsAsList();
 
@@ -365,6 +384,19 @@ class TeamAIManager {
         debugPrint(
           '   📤 ${team.name} libera a ${player.name} (sin comprador, €0)',
         );
+        // CONTRACT-FIX: terminar contrato activo (antes quedaba huérfano y
+        // _restoreSalaries podía reutilizarlo).
+        try {
+          final contract = await _dataManager.contractRepository
+              .getContractByPlayer(player.id);
+          if (contract != null) {
+            await _dataManager.contractRepository.terminateContract(
+              contract.id,
+            );
+          }
+        } catch (e) {
+          debugPrint('   ⚠️ No se pudo terminar contrato: $e');
+        }
         await _dataManager.playerRepository.updatePlayer(
           player.id,
           teamId: null,
@@ -396,6 +428,21 @@ class TeamAIManager {
       await operationLock.acquire(
         'transfer_${buyerId}_${player.id}',
         () async {
+          // BUDGET-RACE-FIX: re-validar presupuesto DENTRO del lock con
+          // lectura fresca. El check de candidatos corre fuera y le siguen
+          // varios awaits: dos ventas simultáneas al mismo comprador pasaban
+          // ambos checks y debitaban concurrentemente → presupuestos
+          // negativos. Si ya no alcanza, la venta se aborta.
+          final freshBuyer = await _dataManager.teamRepository.getTeam(
+            buyerId,
+          );
+          if (freshBuyer == null || freshBuyer.budgetMillions < salePrice) {
+            debugPrint(
+              '   ❌ ${buyerTeam.name} sin presupuesto para ${player.name} '
+              '(venta concurrente); abortando',
+            );
+            throw StateError('budget_insufficient');
+          }
           await _dataManager.teamRepository.adjustTeamBudget(buyerId, -salePrice);
           await _dataManager.teamRepository.adjustTeamBudget(team.id, salePrice);
           await _dataManager.playerRepository.updatePlayer(
@@ -613,13 +660,12 @@ class TeamAIManager {
   }
 
   /// Determina si estamos en ventana de fichajes
-  bool _isTransferWindow(int gameweek) {
-    // Ventanas de fichajes típicas:
-    // - Verano: jornadas 1-4
-    // - Invierno: jornadas 19-22
-    return (gameweek >= 1 && gameweek <= 4) ||
-        (gameweek >= 19 && gameweek <= 22);
-  }
+  ///
+  /// WINDOW-FIX: delega en el helper compartido [TransferWindows] (única
+  /// fuente de verdad). Antes tenía SU PROPIA regla (verano 1-4, invierno
+  /// 19-22) distinta de la del usuario y del resto del mercado: las ventas IA
+  /// ocurrían en jornadas en que el mercado del usuario seguía cerrado.
+  bool _isTransferWindow(int gameweek) => TransferWindows.isOpen(gameweek);
 
   /// Normaliza la posición del jugador a categorías principales
   String _normalizePosition(String position) {

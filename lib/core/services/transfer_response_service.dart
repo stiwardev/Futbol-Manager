@@ -1,6 +1,7 @@
 import 'dart:math';
 import 'dart:developer' as developer;
 import 'game_clock.dart';
+import '../utils/transfer_windows.dart';
 import '../../data/repositories/transfer_offer_repository.dart';
 import '../../data/repositories/messages_repository.dart';
 import '../../data/repositories/player_repository.dart';
@@ -794,7 +795,10 @@ class TransferResponseService {
     }
 
     // Estadísticas (goles + asistencias)
-    final contributions = player.goals + player.assists;
+    // SEASON-STATS-FIX: usar stats DE TEMPORADA (v11). Antes sumaba goles y
+    // asistencias de CARRERA sin reset: tras unas temporadas todos superaban
+    // el umbral de "estrella" y las evaluaciones IA quedaban sesgadas.
+    final contributions = player.seasonGoals + player.seasonAssists;
     if (contributions > 20) {
       importance += 0.3;
     } else if (contributions > 10) {
@@ -1142,15 +1146,11 @@ class TransferResponseService {
   /// Verifica si estamos en una ventana de contratación
   /// Verano: Semanas 1-8 de la temporada (julio-agosto)
   /// Invierno: Semanas 22-26 (enero)
-  bool _isInTransferWindow(int currentWeek) {
-    // Ventana de verano: primeras 8 semanas
-    if (currentWeek >= 1 && currentWeek <= 8) return true;
-
-    // Ventana de invierno: semanas 22-26
-    if (currentWeek >= 22 && currentWeek <= 26) return true;
-
-    return false;
-  }
+  ///
+  /// TRANSFER-WINDOW-FIX: delega en el helper compartido (única fuente de
+  /// verdad, antes duplicada aquí y en 4 pantallas del mercado).
+  bool _isInTransferWindow(int currentWeek) =>
+      TransferWindows.isOpen(currentWeek);
 
   // ═══════════════════════════════════════════════════════════════════════════
   // MENSAJES Y NOTIFICACIONES

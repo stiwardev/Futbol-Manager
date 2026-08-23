@@ -1,6 +1,5 @@
-﻿import '../local/database.dart' as db;
+import '../local/database.dart' as db;
 import '../firebase/firebase_service.dart';
-import '../sync/sync_service.dart';
 import 'package:drift/drift.dart' as drift;
 import 'package:uuid/uuid.dart';
 
@@ -13,21 +12,13 @@ import '../../core/concurrency/operation_lock.dart';
 class GameStateRepository {
   final db.AppDatabase _database;
   final FirebaseService _firebaseService;
-  final SyncService _syncService;
   final _uuid = const Uuid();
 
   GameStateRepository({
     required db.AppDatabase database,
     required FirebaseService firebaseService,
-    required SyncService syncService,
   }) : _database = database,
-       _firebaseService = firebaseService,
-       _syncService = syncService;
-
-  // Helper for sync
-  Future<void> _syncIfAvailable() async {
-    await _syncService.syncAll();
-  }
+       _firebaseService = firebaseService;
 
   // ── Get Game State ────────────────────────────────────────────────────────
 
@@ -204,10 +195,6 @@ class GameStateRepository {
           );
         }
 
-        // Trigger sync only if requested AND user is logged in to Firebase
-        if (triggerSync && _firebaseService.currentUserId != null) {
-          await _syncService.syncAll();
-        }
       } on GameBusinessException {
         // ✅ Ya está logueado por AppLogger.throw*
         rethrow;
@@ -227,6 +214,13 @@ class GameStateRepository {
   // ── Update Funds ──────────────────────────────────────────────────────────
 
   /// ✅ ACTUALIZADO: Ahora valida fondos ANTES de actualizar
+  ///
+  /// FUNDS-LOCK-FIX: la lectura `existing` y la validación ocurren ahora
+  /// DENTRO del lock sobre estado FRESCO. Antes se leía fuera del lock y se
+  /// pasaba el absoluto `newFunds` a _applyGameStateUpdate: dos flujos
+  /// concurrentes computaban sobre snapshots obsoletos y el último escritor
+  /// pisaba el ajuste del otro (pérdida/ganancia fantasma de dinero). Para
+  /// deltas usa [adjustFunds], que es la variante atómica recomendada.
   Future<void> updateFunds(int newFunds) async {
     try {
       final userId = _firebaseService.localUserId;
@@ -255,20 +249,33 @@ class GameStateRepository {
         return;
       }
 
-      // ✅ VALIDACIÓN PREVENTIVA ANTES de actualizar
-      BusinessValidator.validateFundsChange(
-        currentFunds: existing.fundsMillions,
-        newFunds: newFunds,
-      );
-      AppLogger.logValidationPassed(
-        validationType: 'FundsChange',
-        entity: existing.id,
-      );
+      // FUNDS-LOCK-FIX: validar y escribir con lectura FRESCA dentro del
+      // mismo lock (patrón DAT-13b de adjustFunds).
+      await operationLock.acquire('gamestate_update_$userId', () async {
+        final fresh = await _database.getGameState(userId) ?? existing;
 
-      // DAT-13-FIX: la escritura relee el estado FRESCO dentro del lock (antes
-      // la lectura era fuera del lock y el valor absoluto pisaba cambios
-      // concurrentes de energía/aprobación/fondos).
-      await _applyGameStateUpdate(fundsMillions: newFunds);
+        // ✅ VALIDACIÓN PREVENTIVA contra el estado más reciente
+        BusinessValidator.validateFundsChange(
+          currentFunds: fresh.fundsMillions,
+          newFunds: newFunds,
+        );
+        AppLogger.logValidationPassed(
+          validationType: 'FundsChange',
+          entity: fresh.id,
+        );
+
+        await _database.updateGameState(
+          db.GameStatesCompanion(
+            id: drift.Value(fresh.id),
+            userId: drift.Value(userId),
+            fundsMillions: drift.Value(newFunds),
+            createdAt: drift.Value(fresh.createdAt),
+            updatedAt: drift.Value(DateTime.now()),
+            isSynced: const drift.Value(false),
+            version: drift.Value(fresh.version + 1),
+          ),
+        );
+      });
     } on GameBusinessException {
       rethrow; // Ya logueado
     } catch (e, st) {
@@ -317,7 +324,6 @@ class GameStateRepository {
       );
     });
 
-    await _syncIfAvailable();
     return applied;
   }
 
@@ -411,7 +417,6 @@ class GameStateRepository {
       );
     });
 
-    await _syncIfAvailable();
   }
 
   // ── Watch Game State (Stream) ─────────────────────────────────────────────
@@ -428,7 +433,6 @@ class GameStateRepository {
   // ── Sync Game State ───────────────────────────────────────────────────────
 
   Future<void> syncGameState() async {
-    await _syncService.syncAll();
   }
 
   // ══════════════════════════════════════════════════════════════════════════
@@ -567,7 +571,6 @@ class GameStateRepository {
       );
     });
 
-    await _syncIfAvailable();
   }
 
   // ── Update Game State ─────────────────────────────────────────────────────
@@ -600,7 +603,6 @@ class GameStateRepository {
       );
 
       await _database.updateGameState(gameState);
-      await _syncIfAvailable();
     });
   }
 

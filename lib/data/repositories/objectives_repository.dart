@@ -1,7 +1,6 @@
 import '../../core/services/game_clock.dart';
 import '../local/database.dart' as db;
 import '../firebase/firebase_service.dart';
-import '../sync/sync_service.dart';
 import 'transaction_repository.dart';
 import 'package:drift/drift.dart' as drift;
 import 'package:uuid/uuid.dart';
@@ -10,23 +9,19 @@ import '../../core/concurrency/operation_lock.dart';
 class ObjectivesRepository {
   final db.AppDatabase _database;
   final FirebaseService _firebaseService;
-  final SyncService _syncService;
   final TransactionRepository _transactionRepository;
   final _uuid = const Uuid();
 
   ObjectivesRepository({
     required db.AppDatabase database,
     required FirebaseService firebaseService,
-    required SyncService syncService,
     TransactionRepository? transactionRepository,
   }) : _database = database,
        _firebaseService = firebaseService,
-       _syncService = syncService,
        _transactionRepository = transactionRepository ??
            TransactionRepository(
              database: database,
              firebaseService: firebaseService,
-             syncService: syncService,
            );
 
   // ── Create Objective ──────────────────────────────────────────────────────
@@ -70,7 +65,6 @@ class ObjectivesRepository {
     );
 
     await _database.insertObjective(objective);
-    await _syncService.syncAll();
 
     return objectiveId;
   }
@@ -169,7 +163,6 @@ class ObjectivesRepository {
     );
 
     await _database.updateObjective(updated);
-    await _syncService.syncAll();
   }
 
   // ── Update Progress ───────────────────────────────────────────────────────
@@ -221,7 +214,6 @@ class ObjectivesRepository {
 
   Future<void> deleteObjective(String id) async {
     await _database.deleteObjective(id);
-    await _syncService.syncAll();
   }
 
   // ── Delete Objectives By Season ──────────────────────────────────────────
@@ -234,7 +226,6 @@ class ObjectivesRepository {
           (tbl) => tbl.userId.equals(userId) & tbl.season.equals(season),
         ))
         .go();
-    await _syncService.syncAll();
   }
 
   // ── Claim Reward ───────────────────────────────────────────────────────────
@@ -350,7 +341,6 @@ class ObjectivesRepository {
         return rewardAmount;
       },
     ).then((rewardAmount) async {
-      await _syncService.syncAll();
       return rewardAmount;
     });
   }

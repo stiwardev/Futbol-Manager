@@ -137,6 +137,8 @@ class TestPlayerBuilder {
       appearances: 0,
       goals: 0,
       assists: 0,
+      seasonGoals: 0, // SEASON-STATS-FIX (v11)
+      seasonAssists: 0,
       userId: _userId,
       isSynced: false,
       createdAt: now,

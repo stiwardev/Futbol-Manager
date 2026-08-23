@@ -1,22 +1,18 @@
 import '../local/database.dart' as db;
 import '../firebase/firebase_service.dart';
-import '../sync/sync_service.dart';
 import 'package:drift/drift.dart' as drift;
 import 'package:uuid/uuid.dart';
 
 class TransactionRepository {
   final db.AppDatabase _database;
   final FirebaseService _firebaseService;
-  final SyncService _syncService;
   final _uuid = const Uuid();
 
   TransactionRepository({
     required db.AppDatabase database,
     required FirebaseService firebaseService,
-    required SyncService syncService,
   }) : _database = database,
-       _firebaseService = firebaseService,
-       _syncService = syncService;
+       _firebaseService = firebaseService;
 
   // ── Create Transaction ────────────────────────────────────────────────────
 
@@ -48,7 +44,6 @@ class TransactionRepository {
     );
 
     await _database.insertTransaction(transaction);
-    await _syncService.syncAll();
 
     return transactionId;
   }
@@ -164,6 +159,5 @@ class TransactionRepository {
 
   Future<void> deleteTransaction(String id) async {
     await _database.deleteTransaction(id);
-    await _syncService.syncAll();
   }
 }

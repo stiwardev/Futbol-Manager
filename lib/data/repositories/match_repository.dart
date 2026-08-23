@@ -1,7 +1,6 @@
-﻿import 'package:flutter/foundation.dart' show debugPrint;
+import 'package:flutter/foundation.dart' show debugPrint;
 import '../local/database.dart' as db;
 import '../firebase/firebase_service.dart';
-import '../sync/sync_service.dart';
 import 'package:drift/drift.dart' as drift;
 import 'package:uuid/uuid.dart';
 import '../../core/engine/models/match_result.dart';
@@ -40,16 +39,13 @@ class MatchSeed {
 class MatchRepository {
   final db.AppDatabase _database;
   final FirebaseService _firebaseService;
-  final SyncService _syncService;
   final _uuid = const Uuid();
 
   MatchRepository({
     required db.AppDatabase database,
     required FirebaseService firebaseService,
-    required SyncService syncService,
   }) : _database = database,
-       _firebaseService = firebaseService,
-       _syncService = syncService;
+       _firebaseService = firebaseService;
 
   // ── Create Match ──────────────────────────────────────────────────────────
 
@@ -108,9 +104,6 @@ class MatchRepository {
       );
 
       // Trigger sync only if user is logged in to Firebase
-      if (_firebaseService.currentUserId != null) {
-        await _syncService.syncAll();
-      }
 
       return matchId;
     } catch (e, st) {
@@ -422,9 +415,6 @@ class MatchRepository {
         details: 'matchId: $id',
       );
 
-      if (!skipSync && _firebaseService.currentUserId != null) {
-        await _syncService.syncAll();
-      }
     } catch (e, st) {
       AppLogger.error(
         'Error updating match',
@@ -473,9 +463,6 @@ class MatchRepository {
     );
 
     await _database.insertMatchEvent(event);
-    if (!skipSync && _firebaseService.currentUserId != null) {
-      await _syncService.syncAll();
-    }
   }
 
   // ── Get Match Events ──────────────────────────────────────────────────────
@@ -527,7 +514,6 @@ class MatchRepository {
 
       if (_firebaseService.currentUserId != null) {
         // ✅ Sync asíncronamente (await recomendado)
-        await _syncService.syncAll();
       }
     } catch (e, st) {
       AppLogger.error(
@@ -598,9 +584,6 @@ class MatchRepository {
         details: 'matchId: $matchId, teamSide: $teamSide',
       );
 
-      if (!skipSync && _firebaseService.currentUserId != null) {
-        await _syncService.syncAll();
-      }
     } catch (e, st) {
       AppLogger.error(
         'Error saving match stats',
@@ -680,9 +663,6 @@ class MatchRepository {
         details: 'matchId: $id (soft delete)',
       );
 
-      if (_firebaseService.currentUserId != null) {
-        await _syncService.syncAll();
-      }
     } catch (e, st) {
       AppLogger.error(
         'Error deleting match',
@@ -768,6 +748,19 @@ class MatchRepository {
                       tbl.matchId.equals(result.matchId) &
                       tbl.teamSide.equals('away'),
                 ))
+              .go();
+
+          // EVENTS-IDEMPOTENT-FIX: borrar TAMBIÉN los eventos previos de este
+          // partido antes de re-insertar. `onEventsBatch` persiste lotes en BD
+          // DURANTE la simulación (>100 eventos); si la app muere a mitad, el
+          // partido queda 'scheduled' (rejugable) pero con eventos huérfanos.
+          // Al rejugar, sin este borrado el timeline acumulaba los eventos del
+          // intento abortado mezclados con los nuevos (goles duplicados,
+          // cronología corrupta). Mismo patrón idempotente que las stats:
+          // result.events contiene SIEMPRE el historial completo del partido,
+          // así que borrar-todo-e-insertar-todo es seguro.
+          await (_database.delete(_database.matchEvents)
+                ..where((tbl) => tbl.matchId.equals(result.matchId)))
               .go();
 
           // 2. Guardar estadísticas del equipo local
@@ -859,9 +852,6 @@ class MatchRepository {
         // Final sync after all sub-operations.
         // FIX-AUDIT-H2.1: FUERA de la transacción (red dentro de una
         // transacción SQLite estira la ventana de lock/rollback por latencia).
-        if (_firebaseService.currentUserId != null) {
-          await _syncService.syncAll();
-        }
       } catch (e, st) {
         AppLogger.error(
           'Error saving match result',
@@ -930,6 +920,15 @@ class MatchRepository {
             appearances: drift.Value(p.appearances + 1),
             goals: drift.Value(p.goals + (goals[eventId] ?? 0)),
             assists: drift.Value(p.assists + (assists[eventId] ?? 0)),
+            // SEASON-STATS-FIX (v11): acumuladores de temporada en paralelo a
+            // los de carrera. El rollover los resetea; alimentan el pichichi
+            // histórico y la importancia IA sin inflarse entre temporadas.
+            seasonGoals: drift.Value(
+              p.seasonGoals + (goals[eventId] ?? 0),
+            ),
+            seasonAssists: drift.Value(
+              p.seasonAssists + (assists[eventId] ?? 0),
+            ),
             updatedAt: drift.Value(DateTime.now()),
             // DAT-11-FIX: marcar sucio y versionar (antes las stats de carrera
             // cambiaban localmente pero isSynced seguía true → nunca subían y

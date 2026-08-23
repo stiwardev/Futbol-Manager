@@ -1,22 +1,18 @@
 import '../local/database.dart' as db;
 import '../firebase/firebase_service.dart';
-import '../sync/sync_service.dart';
 import 'package:drift/drift.dart' as drift;
 import 'package:uuid/uuid.dart';
 
 class FacilitiesRepository {
   final db.AppDatabase _database;
   final FirebaseService _firebaseService;
-  final SyncService _syncService;
   final _uuid = const Uuid();
 
   FacilitiesRepository({
     required db.AppDatabase database,
     required FirebaseService firebaseService,
-    required SyncService syncService,
   }) : _database = database,
-       _firebaseService = firebaseService,
-       _syncService = syncService;
+       _firebaseService = firebaseService;
 
   // ── Create Facility ───────────────────────────────────────────────────────
 
@@ -60,7 +56,6 @@ class FacilitiesRepository {
     );
 
     await _database.insertFacility(facility);
-    if (sync) await _syncService.syncAll();
 
     return facilityId;
   }
@@ -139,7 +134,6 @@ class FacilitiesRepository {
     );
 
     await _database.updateFacility(updated);
-    await _syncService.syncAll();
   }
 
   // ── Start Upgrade ─────────────────────────────────────────────────────────
@@ -185,6 +179,5 @@ class FacilitiesRepository {
 
   Future<void> deleteFacility(String id) async {
     await _database.deleteFacility(id);
-    await _syncService.syncAll();
   }
 }

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/ui/fm_top_bar.dart';
 import '../../data/data_manager.dart';
+import '../../core/utils/transfer_windows.dart';
 import '../../data/local/database.dart' as db;
 import '../../models/transfer_type.dart';
 
@@ -32,6 +33,14 @@ class _TransferNegotiationScreenState extends State<TransferNegotiationScreen> {
 
   bool _isSubmitting = false;
 
+  // FUNDS-STREAM-CACHE-FIX: el StreamBuilder del resumen creaba
+  // watchGameState() INLINE en build. Como los sliders hacen setState en cada
+  // tick, cada movimiento recreaba el stream → resuscripción → snapshot sin
+  // datos → "Fondos actuales €0M" y "restante" en rojo parpadeando mientras
+  // se arrastra. Se cachea UNA instancia (StreamBuilder no se resuscribe si
+  // la instancia no cambia).
+  Stream<db.GameState?>? _gameStateStream;
+
   // Rangos de negociación
   late double _minTransferFee;
   late double _maxTransferFee;
@@ -42,6 +51,14 @@ class _TransferNegotiationScreenState extends State<TransferNegotiationScreen> {
   void initState() {
     super.initState();
     _initializeValues();
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _gameStateStream ??= DataManagerProvider.of(context)
+        .gameStateRepository
+        .watchGameState();
   }
 
   void _initializeValues() {
@@ -87,13 +104,10 @@ class _TransferNegotiationScreenState extends State<TransferNegotiationScreen> {
     return 25000;
   }
 
-  // MER-02-FIX: misma regla de ventana que market_screen (verano GW 1-8,
-  // invierno GW 22-26).
-  bool _isTransferWindowOpen(int? currentGameweek) {
-    if (currentGameweek == null) return false;
-    return (currentGameweek >= 1 && currentGameweek <= 8) ||
-        (currentGameweek >= 22 && currentGameweek <= 26);
-  }
+  // MER-02-FIX + TRANSFER-WINDOW-FIX: delega en el helper compartido
+  // (única fuente de verdad para verano GW 1-8, invierno GW 22-26).
+  bool _isTransferWindowOpen(int? currentGameweek) =>
+      TransferWindows.isOpen(currentGameweek);
 
   Future<void> _submitOffer() async {
     if (_isSubmitting) return;
@@ -1013,9 +1027,8 @@ class _TransferNegotiationScreenState extends State<TransferNegotiationScreen> {
         transferFeeMillions + (totalContractValue / 1000000).round();
 
     return StreamBuilder<db.GameState?>(
-      stream: DataManagerProvider.of(
-        context,
-      ).gameStateRepository.watchGameState(),
+      // FUNDS-STREAM-CACHE-FIX: usar la instancia cacheada (ver clase).
+      stream: _gameStateStream,
       builder: (context, snapshot) {
         final funds = snapshot.data?.fundsMillions ?? 0;
         final remainingFunds = funds - transferFeeMillions;

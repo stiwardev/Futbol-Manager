@@ -1,18 +1,14 @@
 import 'package:drift/drift.dart' as drift;
 import 'package:flutter/foundation.dart';
 import '../local/database.dart' as db;
-import '../sync/sync_service.dart';
 
 /// Repository for managing ticket revenue configurations per team
 class TicketRevenueRepository {
   final db.AppDatabase _database;
-  final SyncService? _syncService;
 
   TicketRevenueRepository({
     required db.AppDatabase database,
-    SyncService? syncService,
-  }) : _database = database,
-       _syncService = syncService {
+  }) : _database = database {
     if (kDebugMode) {
       debugPrint('✓ TicketRevenueRepository initialized');
     }
@@ -24,7 +20,6 @@ class TicketRevenueRepository {
     db.TicketRevenueConfigsCompanion config,
   ) async {
     await _database.into(_database.ticketRevenueConfigs).insert(config);
-    await _syncIfAvailable();
   }
 
   // ── Read ───────────────────────────────────────────────────────────────────
@@ -87,7 +82,6 @@ class TicketRevenueRepository {
     await (_database.update(
       _database.ticketRevenueConfigs,
     )..where((t) => t.id.equals(id))).write(updated);
-    await _syncIfAvailable();
   }
 
   Future<void> updateAttendanceRate(
@@ -109,21 +103,11 @@ class TicketRevenueRepository {
     await (_database.delete(
       _database.ticketRevenueConfigs,
     )..where((t) => t.id.equals(id))).go();
-    await _syncIfAvailable();
   }
 
   Future<void> deleteConfigByTeam(String teamId) async {
     await (_database.delete(
       _database.ticketRevenueConfigs,
     )..where((t) => t.teamId.equals(teamId))).go();
-    await _syncIfAvailable();
-  }
-
-  // ── Sync ───────────────────────────────────────────────────────────────────
-
-  Future<void> _syncIfAvailable() async {
-    if (_syncService != null) {
-      await _syncService.syncAll();
-    }
   }
 }

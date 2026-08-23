@@ -42,6 +42,11 @@ class AITransferService implements TransferService {
   final scout.ScoutingService _scoutingService;
   final Random _random = Random();
 
+  /// LOAN-GUARD-FIX: ids de jugadores con préstamo activo, cacheado por
+  /// búsqueda en [_findSuitablePlayers] (null = no se pudo leer; el guard se
+  /// desactiva para no bloquear el mercado).
+  Set<String>? _activeLoanPlayerIds;
+
   /// Creates a new AITransferService with dependency injection
   ///
   /// Parameters:
@@ -667,6 +672,20 @@ class AITransferService implements TransferService {
     required int minRating,
     bool preferYoung = false,
   }) async {
+    // LOAN-GUARD-FIX: cachear los préstamos activos UNA vez por búsqueda
+    // (una sola query en lugar de una por candidato).
+    try {
+      _activeLoanPlayerIds = {
+        for (final l
+            in await _dataManager.playerLoanRepository.getActiveLoans())
+          l.playerId,
+      };
+    } catch (e) {
+      // Sin préstamos legibles, no bloqueamos el mercado: solo perdemos el
+      // guard (mismo comportamiento que antes del fix).
+      _activeLoanPlayerIds = null;
+    }
+
     // Obtener todos los jugadores de otros equipos
     // H1-FIX: sin el límite alto, la IA solo veía el top-100 por rating y los
     // equipos modestos no encontraban refuerzos asequibles.
@@ -702,6 +721,14 @@ class AITransferService implements TransferService {
       // B10 tienen teamId='free_agent' + transferStatus='retired' y la IA no
       // puede ficharlos de todos modos).
       if (player.transferStatus == 'retired') return false;
+
+      // LOAN-GUARD-FIX: la IA no puede fichar a un jugador CEIDO. Antes no se
+      // consultaban préstamos activos: el club cedente perdía al jugador en
+      // la BD mientras la cesión seguía viva, y returnLoansEndingInSeason lo
+      // devolvía luego "pisando" la ficha del tercer club.
+      if (_activeLoanPlayerIds?.contains(player.id) ?? false) {
+        return false;
+      }
 
       // Filtrar por posición
       final playerPos = _normalizePosition(player.position);
@@ -881,6 +908,42 @@ class AITransferService implements TransferService {
       await operationLock.acquire(
         'transfer_${buyingTeam.id}_${decision.playerId}',
         () async {
+          // BUDGET-RACE-FIX: re-validar presupuesto DENTRO del lock con
+          // lectura fresca. Antes el check (línea ~841) corría fuera, seguido
+          // de varios awaits (personalidad/puja): dos compras simultáneas del
+          // mismo comprador pasaban ambos checks y debitaban concurrentemente
+          // → presupuestos negativos.
+          final freshBuyer = await _dataManager.teamRepository.getTeam(
+            buyingTeam.id,
+          );
+          if (freshBuyer == null ||
+              freshBuyer.budgetMillions < transferFee) {
+            debugPrint(
+              '   ❌ ${buyingTeam.name} ya no tiene presupuesto para '
+              '${player.name} (compra concurrente); abortando',
+            );
+            throw StateError('budget_insufficient');
+          }
+
+          // LOAN-GUARD-FIX (defensa en profundidad): por si el jugador fue
+          // cedido entre scouting y ejecución.
+          try {
+            final loans = await _dataManager.playerLoanRepository
+                .getActiveLoansForPlayer(player.id);
+            if (loans.isNotEmpty) {
+              debugPrint(
+                '   ❌ ${player.name} está cedido; compra cancelada',
+              );
+              throw StateError('player_on_loan');
+            }
+          } on StateError {
+            rethrow;
+          } catch (e) {
+            // Si la lectura de préstamos falla, continuamos (comportamiento
+            // previo al fix).
+            debugPrint('   ⚠️ Loan check failed (non-critical): $e');
+          }
+
           // 1. Actualizar presupuestos.
           // F3-07-FIX: deltas dentro del lock de presupuesto (antes valores
           // absolutos con snapshots posiblemente obsoletos tras los awaits

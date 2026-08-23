@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/ui/fm_top_bar.dart';
 import '../../data/data_manager.dart';
+import '../../core/utils/transfer_windows.dart';
 import '../../data/local/database.dart' as db;
 
 /// Screen showing offers from AI teams to buy the user's players.
@@ -430,13 +431,10 @@ class _OfferCard extends StatelessWidget {
     }
   }
 
-  // MER-02-FIX: misma regla de ventana que market_screen (verano GW 1-8,
-  // invierno GW 22-26).
-  bool _isTransferWindowOpen(int? currentGameweek) {
-    if (currentGameweek == null) return false;
-    return (currentGameweek >= 1 && currentGameweek <= 8) ||
-        (currentGameweek >= 22 && currentGameweek <= 26);
-  }
+  // MER-02-FIX + TRANSFER-WINDOW-FIX: delega en el helper compartido
+  // (única fuente de verdad para verano GW 1-8, invierno GW 22-26).
+  bool _isTransferWindowOpen(int? currentGameweek) =>
+      TransferWindows.isOpen(currentGameweek);
 
   Future<void> _accept(BuildContext ctx, db.Player player) async {
     // MER-02-FIX: no se pueden aceptar ofertas (vender) con la ventana
@@ -545,57 +543,66 @@ class _OfferCard extends StatelessWidget {
     }
 
     try {
-      // 1. Marcar oferta como aceptada
-      await dataManager.transferOfferRepository.respondToIncomingOffer(
-        offer.id,
-        response: 'accepted',
-      );
-
-      // C6-FIX: invalidar el resto de ofertas pendientes por el mismo jugador
-      try {
-        await dataManager.transferOfferRepository.rejectPendingOffersForPlayer(
-          offer.playerId,
-          exceptOfferId: offer.id,
+      // SALE-ATOMIC-FIX: toda la venta corre dentro de UNA transacción.
+      // Antes eran 5 escrituras autocommit encadenadas (oferta aceptada →
+      // hermanas rechazadas → fondos → asiento → movimiento del jugador):
+      // un fallo a mitad dejaba estados permanentes inválidos — p. ej.
+      // oferta "VENDIDO" + dinero cobrado pero jugador AÚN en plantilla
+      // (dinero gratis + historial corrupto). Con la transacción, o se vende
+      // entero o no se toca nada y el catch informa con la oferta pendiente.
+      await dataManager.database.transaction(() async {
+        // 1. Marcar oferta como aceptada
+        await dataManager.transferOfferRepository.respondToIncomingOffer(
+          offer.id,
+          response: 'accepted',
         );
-      } catch (e) {
-        // DAT-15-FIX: loguear el fallo (antes catch vacío → una venta doble
-        // podía quedar silenciosa).
-        debugPrint('⚠️ No se pudieron rechazar ofertas hermanas: $e');
-      }
 
-      // MER-17-FIX: acreditar fondos ANTES de mover al jugador (si el estado
-      // fallara después, la venta no quedaría sin cobro).
-      // FIX-AUDIT-A2b: delta atómico `adjustFunds` (lee y escribe bajo lock).
-      // Antes se computaba un ABSOLUTO desde un snapshot leído fuera del
-      // lock: una operación concurrente entre lectura y escritura quedaba
-      // SOBREESCRITA con el valor viejo (lost update de dinero).
-      await dataManager.gameStateRepository.adjustFunds(offer.transferFee);
+        // C6-FIX: invalidar el resto de ofertas pendientes por el mismo jugador
+        try {
+          await dataManager.transferOfferRepository.rejectPendingOffersForPlayer(
+            offer.playerId,
+            exceptOfferId: offer.id,
+          );
+        } catch (e) {
+          // DAT-15-FIX: loguear el fallo (antes catch vacío → una venta doble
+          // podía quedar silenciosa).
+          debugPrint('⚠️ No se pudieron rechazar ofertas hermanas: $e');
+        }
 
-      await dataManager.transactionRepository.createTransaction(
-        type: 'income',
-        category: 'transfer_income',
-        amount: offer.transferFee.toDouble(),
-        description: 'Venta de ${player.name} a ${offer.fromClubName}',
-        relatedEntityId: player.id,
-        transactionDate: DateTime.now(),
-      );
+        // MER-17-FIX: acreditar fondos ANTES de mover al jugador (si el estado
+        // fallara después, la venta no quedaría sin cobro).
+        // FIX-AUDIT-A2b: delta atómico `adjustFunds` (lee y escribe bajo lock).
+        // Antes se computaba un ABSOLUTO desde un snapshot leído fuera del
+        // lock: una operación concurrente entre lectura y escritura quedaba
+        // SOBREESCRITA con el valor viejo (lost update de dinero).
+        await dataManager.gameStateRepository.adjustFunds(offer.transferFee);
 
-      // 2. Transferir el jugador al equipo comprador
-      await dataManager.playerRepository.updatePlayer(
-        player.id,
-        teamId: offer.fromClubId,
-        transferStatus: 'completed',
-      );
-      final buyingTeam = await dataManager.teamRepository.getTeam(
-        offer.fromClubId,
-      );
-      if (buyingTeam != null) {
-        // F3-07-FIX: delta dentro del lock (antes valor absoluto con snapshot).
-        await dataManager.teamRepository.adjustTeamBudget(
-          buyingTeam.id,
-          -offer.transferFee,
+        await dataManager.transactionRepository.createTransaction(
+          type: 'income',
+          category: 'transfer_income',
+          amount: offer.transferFee.toDouble(),
+          description: 'Venta de ${player.name} a ${offer.fromClubName}',
+          relatedEntityId: player.id,
+          transactionDate: DateTime.now(),
         );
-      }
+
+        // 2. Transferir el jugador al equipo comprador
+        await dataManager.playerRepository.updatePlayer(
+          player.id,
+          teamId: offer.fromClubId,
+          transferStatus: 'completed',
+        );
+        final buyingTeam = await dataManager.teamRepository.getTeam(
+          offer.fromClubId,
+        );
+        if (buyingTeam != null) {
+          // F3-07-FIX: delta dentro del lock (antes valor absoluto con snapshot).
+          await dataManager.teamRepository.adjustTeamBudget(
+            buyingTeam.id,
+            -offer.transferFee,
+          );
+        }
+      });
 
       if (ctx.mounted) {
         ScaffoldMessenger.of(ctx).showSnackBar(

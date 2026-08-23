@@ -18,6 +18,7 @@ import '../league/league_table_screen.dart';
 import '../competitions/competitions_screen.dart';
 import '../training/training_schedule_screen.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import '../../core/ui/push_once.dart';
 
 class DashboardScreen extends StatefulWidget {
   const DashboardScreen({super.key});
@@ -43,6 +44,24 @@ class _DashboardScreenState extends State<DashboardScreen> {
   // estrellas de reputación y consulta repetida). Se cachea por teamId.
   String? _headerTeamId;
   Future<db.Team?>? _headerTeamFuture;
+
+  // FUTURES-CACHE-FIX: mismo antipatrón en la tarjeta de clasificación —
+  // getTeamsByLeague se creaba inline en build() dentro del StreamBuilder de
+  // standings: cada emisión de la tabla relanzaba la consulta y hacía
+  // parpadear los nombres ("---" mientras resuelve). Se cachea por leagueId.
+  String? _standingsLeagueId;
+  Future<List<db.Team>>? _standingsTeamsFuture;
+
+  Future<List<db.Team>>? _resolveStandingsTeamsFuture(String? leagueId) {
+    if (leagueId == null || leagueId.isEmpty) return null;
+    if (_standingsLeagueId != leagueId) {
+      _standingsLeagueId = leagueId;
+      _standingsTeamsFuture = DataManagerProvider.of(
+        context,
+      ).teamRepository.getTeamsByLeague(leagueId);
+    }
+    return _standingsTeamsFuture;
+  }
 
   Future<db.Team?>? _resolveHeaderTeamFuture(String? teamId) {
     if (teamId == null || teamId.isEmpty) return Future.value(null);
@@ -1098,7 +1117,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   iconData: Icons.person_outline_rounded,
                   iconColor: AppColors.blue,
                   bgIconData: Icons.groups_rounded,
-                  onTap: () => Navigator.push(
+                  onTap: () => pushOnce(
                     context,
                     MaterialPageRoute(builder: (_) => const SquadScreen()),
                   ),
@@ -1117,7 +1136,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                     iconData: Icons.dashboard_customize_rounded,
                     iconColor: AppColors.primary,
                     bgIconData: Icons.sports_soccer_rounded,
-                    onTap: () => Navigator.push(
+                    onTap: () => pushOnce(
                       context,
                       MaterialPageRoute(builder: (_) => const TacticsScreen()),
                     ),
@@ -1135,7 +1154,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   iconData: Icons.dashboard_customize_rounded,
                   iconColor: AppColors.primary,
                   bgIconData: Icons.sports_soccer_rounded,
-                  onTap: () => Navigator.push(
+                  onTap: () => pushOnce(
                     context,
                     MaterialPageRoute(builder: (_) => const TacticsScreen()),
                   ),
@@ -1182,7 +1201,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   iconData: Icons.shopping_cart_outlined,
                   iconColor: AppColors.green,
                   bgIconData: Icons.swap_horiz_rounded,
-                  onTap: () => Navigator.push(
+                  onTap: () => pushOnce(
                     context,
                     MaterialPageRoute(builder: (_) => const MarketScreen()),
                   ),
@@ -1351,7 +1370,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
         iconData: Icons.format_list_numbered_rounded,
         iconColor: AppColors.purple,
         bgIconData: Icons.emoji_events_rounded,
-        onTap: () => Navigator.push(
+        onTap: () => pushOnce(
           context,
           MaterialPageRoute(builder: (_) => const LeagueTableScreen()),
         ),
@@ -1405,7 +1424,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
           iconData: Icons.format_list_numbered_rounded,
           iconColor: AppColors.purple,
           bgIconData: Icons.emoji_events_rounded,
-          onTap: () => Navigator.push(
+          onTap: () => pushOnce(
             context,
             MaterialPageRoute(
               builder: (_) => LeagueTableScreen(
@@ -1451,7 +1470,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
               child: _buildQuickActionButtonContent(
                 Icons.account_balance_rounded,
                 'Finanzas',
-                () => Navigator.push(
+                () => pushOnce(
                   context,
                   MaterialPageRoute(builder: (_) => const FinancesScreen()),
                 ),
@@ -1462,7 +1481,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
               child: _buildQuickActionButtonContent(
                 Icons.stadium_rounded,
                 'Club',
-                () => Navigator.push(
+                () => pushOnce(
                   context,
                   MaterialPageRoute(builder: (_) => const ClubScreen()),
                 ),
@@ -1473,7 +1492,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
               child: _buildQuickActionButtonContent(
                 Icons.school_rounded,
                 'Cantera',
-                () => Navigator.push(
+                () => pushOnce(
                   context,
                   MaterialPageRoute(builder: (_) => const YouthAcademyScreen()),
                 ),
@@ -1488,7 +1507,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
               child: _buildQuickActionButtonContent(
                 Icons.fitness_center_rounded,
                 'Entrenamiento',
-                () => Navigator.push(
+                () => pushOnce(
                   context,
                   MaterialPageRoute(
                     builder: (_) => const TrainingScheduleScreen(),
@@ -1501,7 +1520,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
               child: _buildQuickActionButtonContent(
                 Icons.calendar_month_rounded,
                 'Calendario',
-                () => Navigator.push(
+                () => pushOnce(
                   context,
                   MaterialPageRoute(
                     builder: (_) => const SeasonCalendarScreen(),
@@ -1514,7 +1533,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
               child: _buildQuickActionButtonContent(
                 Icons.emoji_events_rounded,
                 'Competiciones',
-                () => Navigator.push(
+                () => pushOnce(
                   context,
                   MaterialPageRoute(builder: (_) => const CompetitionsScreen()),
                 ),
@@ -1525,7 +1544,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
               child: _buildQuickActionButtonContent(
                 Icons.check_circle_outline_rounded,
                 'Objetivos',
-                () => Navigator.push(
+                () => pushOnce(
                   context,
                   MaterialPageRoute(
                     builder: (_) => const SeasonObjectivesScreen(),
@@ -1635,7 +1654,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   );
                 }
                 return FutureBuilder<List<db.Team>>(
-                  future: dataManager.teamRepository.getTeamsByLeague(
+                  future: _resolveStandingsTeamsFuture(
                     gameState.leagueId ?? '',
                   ),
                   builder: (context, teamsSnap) {

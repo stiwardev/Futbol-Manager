@@ -24,6 +24,7 @@ import 'youth_academy_manager.dart';
 import 'ai_transfer_service.dart';
 import 'news_generator_service.dart';
 import 'gameweek_cache.dart';
+import '../utils/transfer_windows.dart';
 import '../../models/team_model.dart';
 
 /// Gestor de progresión temporal del juego
@@ -57,7 +58,13 @@ class TimeManager {
   // FIX-AUDIT: static — live_match_screen crea una instancia nueva de
   // TimeManager en cada "Continuar", así que como campo de instancia este
   // guard siempre estaba a null y nunca deduplicaba nada.
-  static int? _lastAIProcessedGameweek;
+  //
+  // AI-DEDUPE-RESET-FIX: la clave incluye la TEMPORADA. Antes era solo el
+  // número de jornada y sobrevivía a "Empezar nueva partida": una carrera
+  // nueva que alcanzaba la misma transición de jornada que dejó marcada la
+  // carrera anterior se saltaba TODO el procesamiento IA de esa jornada
+  // (tácticas, rotación y fichajes) en silencio.
+  static String? _lastAIProcessedKey;
 
   // Cache para la jornada actual (se limpia después de cada jornada)
   GameweekCache? _currentGameweekCache;
@@ -337,6 +344,35 @@ class TimeManager {
           onProgress?.call('Actualizando finanzas...');
           await _financialEngine.processWeeklyFinances(userTeamId);
 
+          // CPU-FINANCES-FIX: los equipos CPU ahora SÍ tienen economía
+          // semanal. Antes NUNCA pagaban nóminas ni cobraban ingresos: sus
+          // presupuestos solo subían con ventas (con mínimo €1M garantizado)
+          // → poder de compra creciente sin techo frente al usuario y cero
+          // consecuencias por plantillas carísimas.
+          //
+          // Modelo simple en UNA sentencia (rendimiento): ingreso semanal
+          // proporcional a la reputación (rep×0.02M ≈ taquilla/TV/patrocinio
+          // agregado) menos la nómina real de su plantilla activa. El suelo 0
+          // evita presupuestos negativos; equipos mal gestionados simplemente
+          // dejan de poder fichar.
+          try {
+            await _database.customStatement(
+              'UPDATE teams SET '
+              'budget_millions = CAST(MAX(0.0, '
+              '  budget_millions + (reputation * 0.02) - '
+              '  (COALESCE((SELECT SUM(salary) FROM players '
+              '             WHERE players.team_id = teams.id '
+              '             AND players.is_active = 1), 0) / 1000000.0)'
+              ') AS INTEGER), '
+              'version = version + 1 '
+              "WHERE is_active = 1 AND id != 'free_agent' AND id != ?",
+              [userTeamId],
+            );
+          } catch (e) {
+            // No bloquear la jornada por esto.
+            debugPrint('⚠️ CPU weekly finances failed: $e');
+          }
+
           // 4.5. Process transfer responses
           onProgress?.call('Procesando ofertas de transferencia...');
           await _transferResponseService.processOffersAfterMatch();
@@ -427,12 +463,15 @@ class TimeManager {
         final newGameweek = currentGameweek + 1;
         onProgress?.call('Equipos CPU tomando decisiones...');
 
-        if (_lastAIProcessedGameweek != newGameweek) {
+        // AI-DEDUPE-RESET-FIX: dedupe por (temporada, jornada).
+        final currentSeason = gameState.currentSeason ?? '';
+        final aiKey = '${currentSeason}_GW$newGameweek';
+        if (_lastAIProcessedKey != aiKey) {
           await _teamAIManager.processAllCPUTeams(
             currentGameweek: newGameweek,
             userTeamId: userTeamId,
           );
-          _lastAIProcessedGameweek = newGameweek;
+          _lastAIProcessedKey = aiKey;
           debugPrint('🤖 AI procesado para jornada $newGameweek');
         }
 
@@ -440,7 +479,12 @@ class TimeManager {
         // TEM-18-FIX: usar newGameweek (la jornada que EMPIEZA) en vez de
         // currentGameweek (la que se cierra) — antes los fichajes IA y las
         // ofertas al usuario se disparaban una jornada tarde.
-        if (newGameweek % 3 == 0) {
+        //
+        // WINDOW-GATE-FIX: la IA ahora respeta la MISMA ventana de
+        // transferencias que el usuario (TransferWindows). Antes fichaba y
+        // ofertaba todo el año mientras el usuario estaba bloqueado a GW 1-8
+        // y 22-26 → desbalance competitivo directo.
+        if (newGameweek % 3 == 0 && TransferWindows.isOpen(newGameweek)) {
           onProgress?.call('Equipos realizando contrataciones...');
           await _aiTransferService.processAITransfers();
 
@@ -448,8 +492,10 @@ class TimeManager {
             await _newsGenerator.generateRandomWorldNews();
           }
         }
-        // AI teams may send offers for user's players every 4 gameweeks
-        if (newGameweek % 4 == 0) {
+        // AI teams may send offers for user's players every 4 gameweeks.
+        // WINDOW-GATE-FIX: sin ofertas fuera de ventana (antes nacían para
+        // expirar sin poder responderse: buzón con ruido y promesa falsa).
+        if (newGameweek % 4 == 0 && TransferWindows.isOpen(newGameweek)) {
           await _aiTransferService.processAIOffersToUser();
         }
       } catch (e) {

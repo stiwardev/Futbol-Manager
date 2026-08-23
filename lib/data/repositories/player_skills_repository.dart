@@ -1,20 +1,16 @@
 import '../local/database.dart' as db;
 import '../firebase/firebase_service.dart';
-import '../sync/sync_service.dart';
 import 'package:drift/drift.dart' as drift;
 import 'package:uuid/uuid.dart';
 
 class PlayerSkillsRepository {
   final db.AppDatabase _database;
-  final SyncService _syncService;
   final _uuid = const Uuid();
 
   PlayerSkillsRepository({
     required db.AppDatabase database,
     required FirebaseService firebaseService,
-    required SyncService syncService,
-  }) : _database = database,
-       _syncService = syncService;
+  }) : _database = database;
 
   // ── Create Player Skills ──────────────────────────────────────────────────
 
@@ -73,7 +69,6 @@ class PlayerSkillsRepository {
     );
 
     await _database.insertPlayerSkills(skills);
-    await _syncService.syncAll();
 
     return skillsId;
   }
@@ -175,7 +170,6 @@ class PlayerSkillsRepository {
       );
 
       await _database.updatePlayerSkills(updated);
-      await _syncService.syncAll();
     }
   }
 
@@ -369,7 +363,6 @@ class PlayerSkillsRepository {
     final existing = await getPlayerSkills(playerId);
     if (existing != null) {
       await _database.deletePlayerSkills(existing.id);
-      await _syncService.syncAll();
     }
   }
 }

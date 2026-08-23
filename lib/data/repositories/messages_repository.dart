@@ -1,22 +1,18 @@
 import '../local/database.dart' as db;
 import '../firebase/firebase_service.dart';
-import '../sync/sync_service.dart';
 import 'package:drift/drift.dart' as drift;
 import 'package:uuid/uuid.dart';
 
 class MessagesRepository {
   final db.AppDatabase _database;
   final FirebaseService _firebaseService;
-  final SyncService _syncService;
   final _uuid = const Uuid();
 
   MessagesRepository({
     required db.AppDatabase database,
     required FirebaseService firebaseService,
-    required SyncService syncService,
   }) : _database = database,
-       _firebaseService = firebaseService,
-       _syncService = syncService;
+       _firebaseService = firebaseService;
 
   // ── Create Message ────────────────────────────────────────────────────────
 
@@ -60,7 +56,6 @@ class MessagesRepository {
     );
 
     await _database.insertMessage(message);
-    await _syncService.syncAll();
 
     return messageId;
   }
@@ -149,7 +144,6 @@ class MessagesRepository {
     );
 
     await _database.updateMessage(updated);
-    await _syncService.syncAll();
   }
 
   // ── Mark All As Read ──────────────────────────────────────────────────────
@@ -168,7 +162,6 @@ class MessagesRepository {
             isSynced: drift.Value(false),
           ),
         );
-    await _syncService.syncAll();
   }
 
   // ── Get Unread Count ──────────────────────────────────────────────────────
@@ -209,7 +202,6 @@ class MessagesRepository {
 
   Future<void> deleteMessage(String id) async {
     await _database.deleteMessage(id);
-    await _syncService.syncAll();
   }
 
   // ── Delete All Messages ───────────────────────────────────────────────────
@@ -229,7 +221,6 @@ class MessagesRepository {
       await _database.deleteMessage(message.id);
     }
     if (messages.isNotEmpty) {
-      await _syncService.syncAll();
     }
   }
 }

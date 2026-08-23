@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'local/database.dart' as db;
 import 'firebase/firebase_service.dart';
-import 'sync/sync_service.dart';
 import 'repositories/player_repository.dart';
 import 'repositories/game_state_repository.dart';
 import 'repositories/user_profile_repository.dart';
@@ -39,7 +38,6 @@ class DataManager {
 
   late db.AppDatabase _database;
   late FirebaseService _firebaseService;
-  late SyncService _syncService;
   late PlayerRepository _playerRepository;
   late GameStateRepository _gameStateRepository;
   late UserProfileRepository _userProfileRepository;
@@ -83,154 +81,126 @@ class DataManager {
       // Ensure there is always a local user id available
       await _firebaseService.ensureGuestUserId();
 
-      _syncService = SyncService();
     } else {
       // Test mode: ids deterministas para tests
       _firebaseService = FirebaseService(testMode: true);
       await _firebaseService.ensureGuestUserId();
-      _syncService = SyncService.test();
     }
 
     // Initialize repositories
     _playerRepository = PlayerRepository(
       database: _database,
       firebaseService: _testMode ? null : _firebaseService,
-      syncService: _testMode ? null : _syncService,
     );
 
     _gameStateRepository = GameStateRepository(
       database: _database,
       firebaseService: _firebaseService,
-      syncService: _syncService,
     );
 
     _userProfileRepository = UserProfileRepository(
       database: _database,
       firebaseService: _firebaseService,
-      syncService: _syncService,
     );
 
     _matchRepository = MatchRepository(
       database: _database,
       firebaseService: _firebaseService,
-      syncService: _syncService,
     );
 
     _tacticsRepository = TacticsRepository(
       database: _database,
       firebaseService: _firebaseService,
-      syncService: _syncService,
     );
 
     _teamRepository = TeamRepository(
       database: _database,
       firebaseService: _firebaseService,
-      syncService: _syncService,
     );
 
     _transactionRepository = TransactionRepository(
       database: _database,
       firebaseService: _firebaseService,
-      syncService: _syncService,
     );
 
     _facilitiesRepository = FacilitiesRepository(
       database: _database,
       firebaseService: _firebaseService,
-      syncService: _syncService,
     );
 
     _objectivesRepository = ObjectivesRepository(
       database: _database,
       firebaseService: _firebaseService,
-      syncService: _syncService,
     );
 
     _contractRepository = ContractRepository(
       database: _database,
       firebaseService: _firebaseService,
-      syncService: _syncService,
     );
 
     _transferOfferRepository = TransferOfferRepository(
       database: _database,
       firebaseService: _firebaseService,
-      syncService: _syncService,
     );
 
     _messagesRepository = MessagesRepository(
       database: _database,
       firebaseService: _firebaseService,
-      syncService: _syncService,
     );
 
     _newsRepository = NewsRepository(
       database: _database,
       firebaseService: _firebaseService,
-      syncService: _syncService,
     );
 
     _youthProspectsRepository = YouthProspectsRepository(
       database: _database,
       firebaseService: _firebaseService,
-      syncService: _syncService,
     );
 
     _leagueRepository = LeagueRepository(
       database: _database,
       firebaseService: _firebaseService,
-      syncService: _syncService,
     );
 
     _moraleRepository = MoraleRepository(
       database: _database,
       firebaseService: _firebaseService,
-      syncService: _syncService,
     );
 
     _competitionRepository = CompetitionRepository(
       database: _database,
       firebaseService: _firebaseService,
-      syncService: _syncService,
     );
 
     _playerSkillsRepository = PlayerSkillsRepository(
       database: _database,
       firebaseService: _firebaseService,
-      syncService: _syncService,
     );
 
     _playerRelationshipsRepository = PlayerRelationshipsRepository(
       database: _database,
       firebaseService: _firebaseService,
-      syncService: _syncService,
     );
 
     _playerLoanRepository = PlayerLoanRepository(
       database: _database,
       firebaseService: _firebaseService,
-      syncService: _syncService,
       playerRepo: _playerRepository,
     );
 
     _trainingWeekRepository = TrainingWeekRepository(
       database: _database,
       firebaseService: _firebaseService,
-      syncService: _syncService,
     );
 
     _sponsorshipRepository = SponsorshipRepository(
       database: _database,
-      syncService: _syncService,
     );
 
     _ticketRevenueRepository = TicketRevenueRepository(
       database: _database,
-      syncService: _syncService,
     );
-
-    // Start auto sync (every 5 minutes)
-    _syncService.startAutoSync(interval: const Duration(minutes: 5));
 
     // POS-FIX: normaliza posiciones mezcladas (FIFA vs español) heredadas de
     // saves previos. Idempotente y barato; ver [normalizePlayerPositionsOn].
@@ -287,11 +257,6 @@ class DataManager {
   FirebaseService get firebaseService {
     _checkInitialized();
     return _firebaseService;
-  }
-
-  SyncService get syncService {
-    _checkInitialized();
-    return _syncService;
   }
 
   PlayerRepository get playerRepository {
@@ -423,10 +388,18 @@ class DataManager {
   /// vuelo. Antes este método existía pero NADIE lo llamaba: la conexión
   /// SQLite, el temporizador de auto-sync y las suscripciones quedaban
   /// abiertos al desmontar el árbol de la app.
+  ///
+  /// RESTART-FIX: tras cerrar la BD se olvida el singleton de AppDatabase
+  /// (sin re-cerrarlo). Sin esto, tras ErrorApp → Reintentar el factory
+  /// devolvía la instancia YA CERRADA y todas las queries lanzaban
+  /// "database closed" → bucle infinito de ErrorApp.
   Future<void> dispose() async {
     _initialized = false;
-    _syncService.dispose();
-    await _database.close();
+    try {
+      await _database.close();
+    } finally {
+      db.AppDatabase.forgetInstances();
+    }
   }
 }
 

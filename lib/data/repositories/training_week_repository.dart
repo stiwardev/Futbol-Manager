@@ -1,22 +1,18 @@
 import '../local/database.dart' as db;
 import '../firebase/firebase_service.dart';
-import '../sync/sync_service.dart';
 import 'package:drift/drift.dart' as drift;
 import 'package:uuid/uuid.dart';
 
 class TrainingWeekRepository {
   final db.AppDatabase _database;
   final FirebaseService _firebaseService;
-  final SyncService _syncService;
   final _uuid = const Uuid();
 
   TrainingWeekRepository({
     required db.AppDatabase database,
     required FirebaseService firebaseService,
-    required SyncService syncService,
   }) : _database = database,
-       _firebaseService = firebaseService,
-       _syncService = syncService;
+       _firebaseService = firebaseService;
 
   // ── Save Training Week ────────────────────────────────────────────────────
 
@@ -43,7 +39,6 @@ class TrainingWeekRepository {
           isSynced: const drift.Value(false),
         ),
       );
-      await _syncService.syncAll();
       return existing.id;
     } else {
       // Create new
@@ -61,7 +56,6 @@ class TrainingWeekRepository {
       );
 
       await _database.into(_database.trainingWeeks).insert(trainingWeek);
-      await _syncService.syncAll();
       return trainingWeekId;
     }
   }
@@ -82,7 +76,6 @@ class TrainingWeekRepository {
         isSynced: const drift.Value(false),
       ),
     );
-    await _syncService.syncAll();
   }
 
   // ── Get Training Week ─────────────────────────────────────────────────────
@@ -147,7 +140,6 @@ class TrainingWeekRepository {
     await (_database.delete(
       _database.trainingWeeks,
     )..where((t) => t.id.equals(trainingWeekId))).go();
-    await _syncService.syncAll();
   }
 
   // ── Clear All Training Weeks ──────────────────────────────────────────────
@@ -159,6 +151,5 @@ class TrainingWeekRepository {
     await (_database.delete(
       _database.trainingWeeks,
     )..where((t) => t.userId.equals(userId) & t.teamId.equals(teamId))).go();
-    await _syncService.syncAll();
   }
 }

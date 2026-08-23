@@ -1,23 +1,19 @@
 import '../local/database.dart' as db;
 import '../../core/logging/app_logger.dart';
 import '../firebase/firebase_service.dart';
-import '../sync/sync_service.dart';
 import 'package:drift/drift.dart' as drift;
 import 'package:uuid/uuid.dart';
 
 class TransferOfferRepository {
   final db.AppDatabase _database;
   final FirebaseService _firebaseService;
-  final SyncService _syncService;
   final _uuid = const Uuid();
 
   TransferOfferRepository({
     required db.AppDatabase database,
     required FirebaseService firebaseService,
-    required SyncService syncService,
   }) : _database = database,
-       _firebaseService = firebaseService,
-       _syncService = syncService;
+       _firebaseService = firebaseService;
 
   // ── Create Transfer Offer ─────────────────────────────────────────────────
 
@@ -77,7 +73,6 @@ class TransferOfferRepository {
     );
 
     await _database.insertTransferOffer(offer);
-    await _syncService.syncAll();
 
     return offerId;
   }
@@ -205,7 +200,6 @@ class TransferOfferRepository {
     );
 
     await _database.updateTransferOffer(updated);
-    await _syncService.syncAll();
   }
 
   // ── Accept Offer ──────────────────────────────────────────────────────────
@@ -296,7 +290,6 @@ class TransferOfferRepository {
     );
 
     await _database.updateTransferOffer(updated);
-    await _syncService.syncAll();
   }
 
   // ── Reject Sibling Offers (C6) ────────────────────────────────────────────
@@ -351,7 +344,6 @@ class TransferOfferRepository {
     );
 
     await _database.updateTransferOffer(updated);
-    await _syncService.syncAll();
   }
 
   // ── Get Offers Waiting Club Response ──────────────────────────────────────
@@ -458,6 +450,5 @@ class TransferOfferRepository {
     );
 
     await _database.updateTransferOffer(updated);
-    await _syncService.syncAll();
   }
 }

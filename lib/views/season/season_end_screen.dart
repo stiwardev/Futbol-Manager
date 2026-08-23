@@ -335,8 +335,14 @@ class SeasonEndScreen extends StatelessWidget {
               // siempre en GW38 (sin partidos 'scheduled' no había forma de
               // reabrir el resumen ni de ejecutar el rollover). Ahora también
               // avanza a la siguiente temporada (con su diálogo de confirmación).
+              //
+              // LABEL-FIX: el texto anterior ("Volver al Menú Principal")
+              // ocultaba que se ejecuta el ROLLOVER COMPLETO (premio,
+              // regeneración de calendario, retiros...). Ambos botones hacen
+              // lo mismo y ambos terminan en el menú; la etiqueta ahora lo
+              // dice explícitamente.
               onPressed: () => _continueToNextSeason(context),
-              child: const Text('Volver al Menú Principal'),
+              child: const Text('Avanzar Temporada y Volver al Menú'),
             ),
           ],
         ),
@@ -428,9 +434,27 @@ class SeasonEndScreen extends StatelessWidget {
       if (currentState == null) {
         throw Exception('No se pudo leer el estado de la partida');
       }
-      {
+      // ROLLOVER-TX-FIX: TODA la secuencia crítica del rollover corre dentro
+      // de UNA transacción de Drift. Antes eran ~10 operaciones autocommit
+      // encadenadas: un fallo intermedio dejaba la partida a medio rodar
+      // (p. ej. GameState en temporada nueva con tabla/calendario viejos).
+      // Con la transacción, o se rueda la temporada completa o no se toca
+      // nada y el catch muestra el error con la partida intacta.
+      await dataManager.database.transaction(() async {
         final oldSeason = currentState.currentSeason ?? '';
         final nextSeason = _incrementSeason(currentState.currentSeason ?? '');
+
+        // LOAN-ORDER-FIX: devolver los cedidos ANTES del ciclo de vida.
+        // Antes processSeasonEnd (retiros + contratos expirados) corría
+        // primero: un jugador retirado durante su cesión era "resucitado" en
+        // plantilla por returnLoansEndingInSeason. Devueltos primero, los
+        // retiros/expiraciones ya ven a todos en su club real (y las guardas
+        // de préstamos activos cubren cesiones multitemporada).
+        if (oldSeason.isNotEmpty) {
+          await dataManager.playerLoanRepository.returnLoansEndingInSeason(
+            oldSeason,
+          );
+        }
 
         // ═══════════════════════════════════════════════════════════════════
         // 🔄 NUEVO: PROCESAMIENTO DE CICLO DE VIDA DE JUGADORES
@@ -449,13 +473,6 @@ class SeasonEndScreen extends StatelessWidget {
         );
 
         // ═══════════════════════════════════════════════════════════════════
-
-        // Devolver jugadores cedidos (préstamos) que terminan esta temporada.
-        if (oldSeason.isNotEmpty) {
-          await dataManager.playerLoanRepository.returnLoansEndingInSeason(
-            oldSeason,
-          );
-        }
 
         // Otorgar premio económico por posición en la tabla
         final prizeM = _calculatePrizeMoney(finalPosition);
@@ -491,6 +508,13 @@ class SeasonEndScreen extends StatelessWidget {
           description:
               'Premio de fin de temporada (${_getOrdinal(finalPosition)} puesto en liga)',
           transactionDate: DateTime.now(),
+        );
+
+        // SEASON-STATS-FIX: resetear goles/asistencias DE TEMPORADA de todo
+        // el mundo. Son acumuladores por temporada (migración v11); sin este
+        // reset el pichichi histórico volvería a contarse sobre acumulados.
+        await dataManager.database.customStatement(
+          'UPDATE players SET season_goals = 0, season_assists = 0',
         );
 
         // Resetear tabla de liga para evitar arrastre de estadísticas.
@@ -533,7 +557,7 @@ class SeasonEndScreen extends StatelessWidget {
           currentState.teamName ?? '',
           nextSeason,
         );
-      }
+      });
 
       if (context.mounted) {
         Navigator.of(context).popUntil((route) => route.isFirst);

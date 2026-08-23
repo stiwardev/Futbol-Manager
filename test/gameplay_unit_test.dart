@@ -297,6 +297,8 @@ void main() {
                 appearances: p.appearances,
                 goals: p.goals,
                 assists: p.assists,
+                seasonGoals: p.seasonGoals, // SEASON-STATS-FIX (v11)
+                seasonAssists: p.seasonAssists,
                 userId: p.userId,
                 isSynced: p.isSynced,
                 createdAt: p.createdAt,

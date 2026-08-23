@@ -405,6 +405,8 @@ class MatchCalculator {
         isGrayscale: false,
         goals: 0,
         assists: 0,
+        seasonGoals: 0, // SEASON-STATS-FIX (v11)
+        seasonAssists: 0,
         appearances: 0,
         version: 1, // ✅ Versión inicial
         createdAt: DateTime.now(),

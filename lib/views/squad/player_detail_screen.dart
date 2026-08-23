@@ -6,14 +6,37 @@ import '../../core/utils/position_helper.dart';
 import '../../data/data_manager.dart';
 import '../../data/local/database.dart' as db;
 
-class PlayerDetailScreen extends StatelessWidget {
+class PlayerDetailScreen extends StatefulWidget {
   final String playerId;
 
   const PlayerDetailScreen({super.key, required this.playerId});
 
   @override
+  State<PlayerDetailScreen> createState() => _PlayerDetailScreenState();
+}
+
+class _PlayerDetailScreenState extends State<PlayerDetailScreen> {
+  // FUTURES-CACHE-FIX: antes era un StatelessWidget con DOS FutureBuilder
+  // cuyos futures se creaban INLINE en build: cada rebuild (tabs, interacción
+  // del padre, rotación) relanzaba getPlayer + getPlayerSkills y reponía el
+  // spinner central. Se cachean una vez por pantalla.
+  Future<db.Player?>? _playerFuture;
+  Future<db.PlayerSkill?>? _skillsFuture;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_playerFuture == null) {
+      final dataManager = DataManagerProvider.of(context);
+      _playerFuture = dataManager.playerRepository.getPlayer(widget.playerId);
+      _skillsFuture = dataManager.playerSkillsRepository.getPlayerSkills(
+        widget.playerId,
+      );
+    }
+  }
+
+  @override
   Widget build(BuildContext context) {
-    final dataManager = DataManagerProvider.of(context);
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
     final Color bg = AppColors.background(context);
@@ -34,7 +57,7 @@ class PlayerDetailScreen extends StatelessWidget {
             ),
             Expanded(
               child: FutureBuilder<db.Player?>(
-                future: dataManager.playerRepository.getPlayer(playerId),
+                future: _playerFuture,
                 builder: (context, playerSnapshot) {
                   if (playerSnapshot.hasError) {
                     return Center(
@@ -66,9 +89,7 @@ class PlayerDetailScreen extends StatelessWidget {
                   }
 
                   return FutureBuilder<db.PlayerSkill?>(
-                    future: dataManager.playerSkillsRepository.getPlayerSkills(
-                      playerId,
-                    ),
+                    future: _skillsFuture,
                     builder: (context, skillsSnapshot) {
                       if (skillsSnapshot.hasError) {
                         debugPrint(

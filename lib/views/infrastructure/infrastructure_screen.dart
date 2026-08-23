@@ -1113,19 +1113,16 @@ class _InfrastructureScreenState extends State<InfrastructureScreen> {
     // updateGameState con absoluto desde snapshot → lost update de dinero).
     await dataManager.gameStateRepository.adjustFunds(-cost);
 
-    // Registrar transacción contable en Finanzas
-    await dataManager.transactionRepository.createTransaction(
-      type: 'expense',
-      category: 'facilities',
-      amount: cost.toDouble(),
-      description:
-          '${action == _FacilityAction.build ? 'Construcción' : 'Mejora'} de ${facility.name}',
-      transactionDate: DateTime.now(),
-    );
-
     // Actualizar nivel de instalación en base de datos.
     // N1-FIX: si el update falla, se REEMBOLSA el dinero con su transacción
     // compensatoria (antes el catch tragaba el error: pago sin mejora).
+    //
+    // LEDGER-REFUND-FIX: el asiento contable se registra DENTRO del try,
+    // después del update exitoso. Antes estaba ANTES del try: si
+    // createTransaction fallaba tras ajustar fondos, el dinero se descontaba
+    // sin mejora, sin asiento y SIN reembolso (el catch solo cubría el
+    // update). Mismo orden que FIX-AUDIT-M14 del rollover: primero la
+    // operación real, después su asiento.
     try {
       final nextCost = isAcademy
           ? FacilityLimits.academyNextCost(currentFac.level + 1)
@@ -1136,6 +1133,15 @@ class _InfrastructureScreenState extends State<InfrastructureScreen> {
         currentFac.id,
         level: currentFac.level + 1,
         upgradeCostMillions: nextCost ?? currentFac.upgradeCostMillions,
+      );
+      // Registrar transacción contable en Finanzas (tras el éxito).
+      await dataManager.transactionRepository.createTransaction(
+        type: 'expense',
+        category: 'facilities',
+        amount: cost.toDouble(),
+        description:
+            '${action == _FacilityAction.build ? 'Construcción' : 'Mejora'} de ${facility.name}',
+        transactionDate: DateTime.now(),
       );
     } catch (e) {
       AppLogger.error(

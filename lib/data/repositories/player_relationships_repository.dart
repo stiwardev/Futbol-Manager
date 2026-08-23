@@ -2,18 +2,15 @@ import 'package:drift/drift.dart';
 import 'package:uuid/uuid.dart';
 import '../local/database.dart' as db;
 import '../firebase/firebase_service.dart';
-import '../sync/sync_service.dart';
 
 class PlayerRelationshipsRepository {
   final db.AppDatabase database;
   final FirebaseService firebaseService;
-  final SyncService syncService;
   final _uuid = const Uuid();
 
   PlayerRelationshipsRepository({
     required this.database,
     required this.firebaseService,
-    required this.syncService,
   });
 
   // ── Watch All Relationships ─────────────────────────────────────────────
@@ -61,7 +58,6 @@ class PlayerRelationshipsRepository {
     await database
         .into(database.playerRelationships)
         .insertOnConflictUpdate(data);
-    await syncService.syncAll();
   }
 
   // ── Update Relationship Level ───────────────────────────────────────────
@@ -78,7 +74,6 @@ class PlayerRelationshipsRepository {
         updatedAt: Value(DateTime.now()),
       ),
     );
-    await syncService.syncAll();
   }
 
   // ── Improve Relationship (Training Together, etc) ───────────────────────

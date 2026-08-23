@@ -1,22 +1,18 @@
 import '../local/database.dart' as db;
 import '../firebase/firebase_service.dart';
-import '../sync/sync_service.dart';
 import 'package:drift/drift.dart' as drift;
 import 'package:uuid/uuid.dart';
 
 class NewsRepository {
   final db.AppDatabase _database;
   final FirebaseService _firebaseService;
-  final SyncService _syncService;
   final _uuid = const Uuid();
 
   NewsRepository({
     required db.AppDatabase database,
     required FirebaseService firebaseService,
-    required SyncService syncService,
   }) : _database = database,
-       _firebaseService = firebaseService,
-       _syncService = syncService;
+       _firebaseService = firebaseService;
 
   // ── Create News ───────────────────────────────────────────────────────────
 
@@ -56,7 +52,6 @@ class NewsRepository {
     );
 
     await _database.insertNews(news);
-    await _syncService.syncAll();
 
     return newsId;
   }
@@ -155,7 +150,6 @@ class NewsRepository {
     );
 
     await _database.updateNews(updated);
-    await _syncService.syncAll();
   }
 
   // ── Get Unread Count ──────────────────────────────────────────────────────
@@ -219,7 +213,6 @@ class NewsRepository {
 
   Future<void> deleteNews(String id) async {
     await _database.deleteNews(id);
-    await _syncService.syncAll();
   }
 
   // ── Delete All News ───────────────────────────────────────────────────────

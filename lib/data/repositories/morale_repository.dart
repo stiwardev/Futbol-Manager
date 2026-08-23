@@ -1,22 +1,18 @@
 import '../local/database.dart' as db;
 import '../firebase/firebase_service.dart';
-import '../sync/sync_service.dart';
 import 'package:drift/drift.dart' as drift;
 import 'package:uuid/uuid.dart';
 
 class MoraleRepository {
   final db.AppDatabase _database;
   final FirebaseService _firebaseService;
-  final SyncService _syncService;
   final _uuid = const Uuid();
 
   MoraleRepository({
     required db.AppDatabase database,
     required FirebaseService firebaseService,
-    required SyncService syncService,
   }) : _database = database,
-       _firebaseService = firebaseService,
-       _syncService = syncService;
+       _firebaseService = firebaseService;
 
   // ═══════════════════════════════════════════════════════════════════════════
   // TEAM MORALE
@@ -52,7 +48,6 @@ class MoraleRepository {
     );
 
     await _database.insertTeamMorale(morale);
-    await _syncService.syncAll();
 
     return moraleId;
   }
@@ -143,7 +138,6 @@ class MoraleRepository {
       );
 
       await _database.updateTeamMorale(updated);
-      await _syncService.syncAll();
     }
   }
 
@@ -195,7 +189,6 @@ class MoraleRepository {
     );
 
     await _database.insertPlayerMorale(morale);
-    await _syncService.syncAll();
 
     return moraleId;
   }
@@ -269,7 +262,6 @@ class MoraleRepository {
       );
 
       await _database.updatePlayerMorale(updated);
-      await _syncService.syncAll();
     }
   }
 
@@ -316,7 +308,6 @@ class MoraleRepository {
     );
 
     await _database.insertPlayerRelationship(relationship);
-    await _syncService.syncAll();
 
     return relationshipId;
   }
@@ -376,7 +367,6 @@ class MoraleRepository {
     );
 
     await _database.updatePlayerRelationship(updated);
-    await _syncService.syncAll();
   }
 
   // ── Watch Player Relationships (Stream) ───────────────────────────────────
@@ -399,6 +389,5 @@ class MoraleRepository {
 
   Future<void> deletePlayerRelationship(String id) async {
     await _database.deletePlayerRelationship(id);
-    await _syncService.syncAll();
   }
 }
