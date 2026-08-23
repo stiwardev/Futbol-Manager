@@ -163,6 +163,18 @@ class _FutbolManagerAppState extends State<FutbolManagerApp> {
   final ThemeMode _themeMode = ThemeMode.dark;
   final GameState _gameState = GameState();
   final AuthStateManager _authStateManager = AuthStateManager();
+
+  // NAV-CONTEXT-FIX: FutbolManagerAppLoader ya monta un MaterialApp propio, y
+  // este widget monta OTRO dentro. Con Navigator.of(context) desde el estado
+  // raíz (que vive POR ENCIMA del MaterialApp interno) se resolvía el
+  // Navigator EXTERNO: startNewCareer apilaba CountryTeamSelectionScreen fuera
+  // de DataManagerProvider → al confirmar equipo, DataManagerProvider.of()
+  // lanzaba "not found" antes del try/catch (excepción tragada por el
+  // framework) y la carrera nunca se creaba ("se selecciona pero no pasa
+  // nada"). Con navigatorKey navegamos SIEMPRE por el Navigator interno.
+  final GlobalKey<NavigatorState> _appNavigatorKey =
+      GlobalKey<NavigatorState>();
+
   models.Team? _selectedTeam;
   bool _hasTeamSelected = false;
 
@@ -308,11 +320,20 @@ class _FutbolManagerAppState extends State<FutbolManagerApp> {
       _hasTeamSelected = false;
       _selectedTeam = null;
     });
-    await Navigator.of(context).pushAndRemoveUntil<void>(
+    // NAV-BASE-FIX: antes se usaba pushAndRemoveUntil(..., (r) => false), lo
+    // que DESTRUYÍA la ruta raíz (home) y convertía la pantalla de selección
+    // en la nueva base del navegador. Al confirmar el nuevo equipo,
+    // popUntil(isFirst) dejaba el navigator VACÍO: la carrera se creaba en BD
+    // pero ninguna pantalla aparecía ("no pasa nada"). Con popUntil(isFirst)
+    // + push normal, la selección vive ENCIMA del home; el home (que ya
+    // muestra la bienvenida porque _hasTeamSelected=false) se intercambia solo
+    // a MainNavigationScreen cuando el confirm llama a setSelectedTeam.
+    final nav = _appNavigatorKey.currentState!;
+    nav.popUntil((route) => route.isFirst);
+    await nav.push<void>(
       MaterialPageRoute(
         builder: (context) => const CountryTeamSelectionScreen(),
       ),
-      (route) => false,
     );
   }
 
@@ -336,6 +357,7 @@ class _FutbolManagerAppState extends State<FutbolManagerApp> {
         child: AuthStateScope(
           state: _authStateManager,
           child: MaterialApp(
+            navigatorKey: _appNavigatorKey,
             title: 'Futbol Manager',
             debugShowCheckedModeBanner: false,
             theme: AppTheme.lightTheme,

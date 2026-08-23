@@ -38,12 +38,7 @@ void main() {
     'Flujo completo: login → selección → dashboard → navegación',
     (WidgetTester tester) async {
       // ─────────────────────────────────────────────────────────────────────
-      // 0) Estado limpio e independiente de ejecuciones previas del device:
-      //    - SharedPreferences: sin id de invitado ni flags de bienvenida.
-      //    - Base de datos local: sin partida antigua (si no, la app
-      //      "reanudaría" y el flujo saltaría la selección de equipo).
-      // DataManager es singleton, así que lo inicializamos y limpiamos antes
-      // de arrancar la app; el loader reutilizará esta instancia.
+      // 0) Estado limpio e independiente de ejecuciones previas del device.
       // ─────────────────────────────────────────────────────────────────────
       SharedPreferences.setMockInitialValues({});
       final dm = DataManager();
@@ -54,12 +49,12 @@ void main() {
       await tester.pumpWidget(const FutbolManagerAppLoader());
       await _waitFor(
         tester,
-        find.text('Continuar como invitado'),
+        find.text('Empezar a jugar'),
         reason: 'pantalla de login',
       );
 
       // ── 2) Login como invitado → selección de país ───────────────────────
-      await tester.tap(find.text('Continuar como invitado'));
+      await tester.tap(find.text('Empezar a jugar'));
       await _waitFor(
         tester,
         find.text('España'),

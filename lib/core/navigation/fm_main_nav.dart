@@ -30,9 +30,13 @@ class FmMainNav {
     // _replaceRoot (pushAndRemoveUntil) que destruía TODO el stack y perdía el
     // nombre de ruta → en el siguiente toque popUntil('/mainNav') nunca
     // matcheaba y el navigator se vaciaba (botón atrás salía de la app).
+    // NAV-DOUBLE-FIX: tras crear carrera, MainNavigationScreen vive como
+    // home (route.isFirst, sin name '/mainNav'); reconocerla también por
+    // posición evita que found=false apile un SEGUNDO MainNavigationScreen
+    // encima del home.
     bool found = false;
     navigator.popUntil((route) {
-      if (route.settings.name == '/mainNav') {
+      if (route.settings.name == '/mainNav' || route.isFirst) {
         found = true;
         return true;
       }

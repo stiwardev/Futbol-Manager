@@ -48,10 +48,10 @@ Future<void> bootAndLogin(WidgetTester tester) async {
   await tester.pumpWidget(const FutbolManagerAppLoader());
   await waitFor(
     tester,
-    find.text('Continuar como invitado'),
+    find.text('Empezar a jugar'),
     reason: 'pantalla de login',
   );
-  await tester.tap(find.text('Continuar como invitado'));
+  await tester.tap(find.text('Empezar a jugar'));
   await waitFor(
     tester,
     find.text('España'),

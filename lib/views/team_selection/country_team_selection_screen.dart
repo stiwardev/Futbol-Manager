@@ -4,6 +4,7 @@ import 'dart:convert';
 
 import '../../models/models.dart';
 import '../../core/theme/app_colors.dart';
+import '../../core/ui/country_flag.dart';
 import '../../core/logging/app_logger.dart';
 import '../../main.dart';
 import '../../data/data_manager.dart';
@@ -11,7 +12,6 @@ import '../../core/services/fixture_generator.dart';
 import '../../core/services/career_setup_service.dart';
 import '../../core/services/objectives_generator.dart';
 import '../../core/services/news_generator_service.dart';
-import '../main_navigation_screen.dart';
 
 /// Pantalla de selección de equipo por país y división
 class CountryTeamSelectionScreen extends StatefulWidget {
@@ -141,15 +141,31 @@ class _CountryTeamSelectionScreenState
                         height: 1,
                       ),
                     ),
-                    Text(
-                      _selectedCountry == null
-                          ? 'Selecciona tu liga favorita'
-                          : _selectedCountry!.name,
-                      style: TextStyle(
-                        fontSize: 14,
-                        color: Colors.white.withValues(alpha: 0.6),
-                      ),
-                    ),
+                    _selectedCountry == null
+                        ? Text(
+                            'Selecciona tu liga favorita',
+                            style: TextStyle(
+                              fontSize: 14,
+                              color: Colors.white.withValues(alpha: 0.6),
+                            ),
+                          )
+                        : Row(
+                            children: [
+                              CountryFlag(
+                                countryId: _selectedCountry!.id,
+                                size: 22,
+                                borderRadius: 3,
+                              ),
+                              const SizedBox(width: 8),
+                              Text(
+                                _selectedCountry!.name,
+                                style: TextStyle(
+                                  fontSize: 14,
+                                  color: Colors.white.withValues(alpha: 0.6),
+                                ),
+                              ),
+                            ],
+                          ),
                   ],
                 ),
               ),
@@ -422,14 +438,17 @@ class _CountryTeamSelectionScreenState
 
                       appState.setSelectedTeam(_selectedTeam!);
 
-                      // Navegar a la raiz con barra de navegacion
-                      navigator.pushAndRemoveUntil(
-                        MaterialPageRoute(
-                          builder: (ctx) => const MainNavigationScreen(),
-                          settings: const RouteSettings(name: '/mainNav'),
-                        ),
-                        (route) => false,
-                      );
+                      // NAV-DOUBLE-FIX: setSelectedTeam ya reconstruye la raíz
+                      // con MainNavigationScreen como home (main.dart usa
+                      // hasSession && hasTeamSelected). Antes TAMBIÉN se
+                      // apilaba otro MainNavigationScreen con
+                      // pushAndRemoveUntil → DOS instancias superpuestas:
+                      // doble diálogo de bienvenida (tapar uno dejaba el otro
+                      // idéntico debajo → "el botón no hace nada"), doble
+                      // suscripción a GameState y doble prefetch. Basta con
+                      // volver a la ruta raíz, que ya muestra la app.
+                      if (!mounted) return;
+                      navigator.popUntil((route) => route.isFirst);
                     } catch (e) {
                       debugPrint('❌ Error en inicialización: $e');
                       // FIX-AUDIT-C8: liberar el guard para permitir reintentar
@@ -584,13 +603,9 @@ class _CountryTeamSelectionScreenState
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                // Bandera del país como emoji
-                Text(
-                  _getCountryFlagEmoji(country.id),
-                  style: TextStyle(
-                    fontSize: avatarSize * 0.6, // 60% del tamaño del contenedor
-                  ),
-                ),
+                // Bandera del país dibujada vectorialmente (los emojis de
+                // bandera no se renderizan en Windows).
+                CountryFlag(countryId: country.id, size: avatarSize),
                 SizedBox(height: spacing),
                 Flexible(
                   child: Text(
@@ -974,17 +989,5 @@ class _CountryTeamSelectionScreenState
       default:
         return 'Del'; // ST, CF, SS
     }
-  }
-
-  /// Obtiene el emoji de bandera para un país
-  String _getCountryFlagEmoji(String countryId) {
-    const flagEmojis = {
-      'england': '🏴󠁧󠁢󠁥󠁮󠁧󠁿', // Bandera de Inglaterra
-      'spain': '🇪🇸',
-      'germany': '🇩🇪',
-      'italy': '🇮🇹',
-      'france': '🇫🇷',
-    };
-    return flagEmojis[countryId] ?? '🏳️'; // Bandera blanca por defecto
   }
 }
