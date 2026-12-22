@@ -50,6 +50,60 @@ class PlayerRepository {
         .get();
   }
 
+  /// La media cambia al desarrollar jugadores. Recorrer por id evita que
+  /// un jugador cambie de página y se procese dos veces o se omita.
+  /// Cada página se lee y escribe en una transacción breve. Drift reutiliza
+  /// el UPDATE preparado y emite una sola invalidación para toda la página.
+  Future<int> applyPlayerDevelopment(
+    db.PlayersCompanion? Function(db.Player) calculate, {
+    int minimumAge = 0,
+  }) async {
+    const pageSize = 200;
+    final userId = _firebaseService?.localUserId;
+    final table = _database.players;
+    String? cursor;
+    var processed = 0;
+    while (true) {
+      final count = await _database.transaction(() async {
+        final query = _database.select(table)
+          ..where((t) => t.isActive.equals(true))
+          ..where(
+            (t) =>
+                t.transferStatus.isNull() |
+                t.transferStatus.equals('retired').not(),
+          )
+          ..where((t) => t.age.isBiggerOrEqualValue(minimumAge))
+          ..orderBy([(t) => drift.OrderingTerm.asc(t.id)])
+          ..limit(pageSize);
+        if (userId != null) query.where((t) => t.userId.equals(userId));
+        final last = cursor;
+        if (last != null) query.where((t) => t.id.isBiggerThanValue(last));
+        final page = await query.get();
+        if (page.isEmpty) return 0;
+        cursor = page.last.id;
+        final now = DateTime.now();
+        await _database.batch((batch) {
+          for (final player in page) {
+            final changes = calculate(player);
+            if (changes == null) continue;
+            batch.update(
+              table,
+              changes.copyWith(
+                version: drift.Value(player.version + 1),
+                updatedAt: drift.Value(now),
+                isSynced: const drift.Value(false),
+              ),
+              where: (t) => t.id.equals(player.id),
+            );
+          }
+        });
+        return page.length;
+      });
+      processed += count;
+      if (count < pageSize) return processed;
+    }
+  }
+
   /// Gets count of all players (for pagination UI)
   Future<int> getPlayerCount() async {
     final userId = _firebaseService?.localUserId;
@@ -237,24 +291,13 @@ class PlayerRepository {
     // reescribía sin lock: dos updates concurrentes (desarrollo semanal vs
     // moral vs lesión) se pisaban mutuamente y revertían campos que nadie
     // estaba tocando (lost updates). Ahora:
-    //  1) operationLock serializa read-modify-write por jugador.
+    //  1) operationLock serializa las acciones individuales por jugador.
     //  2) El companion SOLO lleva los campos pasados → Drift escribe un
     //     UPDATE parcial y los campos ausentes jamás se sobreescriben.
     await operationLock.acquire('player_update_$id', () async {
       try {
-        // ✅ VALIDATE (lectura fresca DENTRO del lock, solo para version/not-found)
-        final existing = await _database.getPlayer(id);
-        if (existing == null) {
-          AppLogger.throwEntityNotFound(entityId: id, entityType: 'Player');
-        }
-
-        // ✅ EXECUTE — companion DISPERSO: solo los parámetros recibidos.
         final updated = db.PlayersCompanion(
-          // El helper de BD exige el id para el WHERE del UPDATE parcial.
-          id: drift.Value(id),
-          name: name != null
-              ? drift.Value(name)
-              : const drift.Value.absent(),
+          name: name != null ? drift.Value(name) : const drift.Value.absent(),
           imagePath: imagePath != null
               ? drift.Value(imagePath)
               : const drift.Value.absent(),
@@ -298,9 +341,7 @@ class PlayerRepository {
               ? drift.Value(physical)
               : const drift.Value.absent(),
           // NEW FIELDS
-          age: age != null
-              ? drift.Value(age)
-              : const drift.Value.absent(),
+          age: age != null ? drift.Value(age) : const drift.Value.absent(),
           birthDate: birthDate != null
               ? drift.Value(birthDate)
               : const drift.Value.absent(),
@@ -365,11 +406,21 @@ class PlayerRepository {
                     ? drift.Value(teamId)
                     : const drift.Value.absent()),
           updatedAt: drift.Value(DateTime.now()),
-          version: drift.Value(existing.version + 1), // ✅ Increment version
           isSynced: const drift.Value(false),
         );
 
-        await _database.updatePlayer(updated);
+        // La actualización por lotes puede intercalarse con las acciones
+        // individuales. Incrementar la versión sobre la fila real en SQLite.
+        final table = _database.players;
+        final columns = updated.toColumns(true)
+          ..['version'] = table.version + const drift.Constant(1);
+        final affected =
+            await (_database.update(table)
+                  ..where((t) => t.id.equals(id) & t.isActive.equals(true)))
+                .write(drift.RawValuesInsertable<db.Player>(columns));
+        if (affected == 0) {
+          AppLogger.throwEntityNotFound(entityId: id, entityType: 'Player');
+        }
 
         // ✅ LOG
         AppLogger.dataOperation(
@@ -377,7 +428,6 @@ class PlayerRepository {
           entity: 'Player',
           details: 'playerId: $id',
         );
-
       } catch (e, st) {
         AppLogger.error(
           'Error updating player',
@@ -430,7 +480,6 @@ class PlayerRepository {
           entity: 'Player',
           details: 'playerId: $id (soft delete)',
         );
-
       } catch (e, st) {
         AppLogger.error(
           'Error deleting player',
@@ -471,18 +520,17 @@ class PlayerRepository {
     final userId = _firebaseService?.localUserId;
     if (userId == null) return Stream.value([]);
 
-    return (_database.select(_database.players)
-          ..where(
-            (tbl) =>
-                tbl.isActive.equals(true) &
-                tbl.userId.equals(userId) &
-                tbl.teamId.equals(excludeTeamId).not() &
-                tbl.teamId.equals('').not() &
-                tbl.teamId.equals('free_agent').not() &
-                (tbl.transferStatus.isNull() |
-                    (tbl.transferStatus.equals('completed').not() &
-                        tbl.transferStatus.equals('retired').not())),
-          ))
+    return (_database.select(_database.players)..where(
+          (tbl) =>
+              tbl.isActive.equals(true) &
+              tbl.userId.equals(userId) &
+              tbl.teamId.equals(excludeTeamId).not() &
+              tbl.teamId.equals('').not() &
+              tbl.teamId.equals('free_agent').not() &
+              (tbl.transferStatus.isNull() |
+                  (tbl.transferStatus.equals('completed').not() &
+                      tbl.transferStatus.equals('retired').not())),
+        ))
         .watch();
   }
 
@@ -492,14 +540,13 @@ class PlayerRepository {
     final userId = _firebaseService?.localUserId;
     if (userId == null) return Stream.value([]);
 
-    return (_database.select(_database.players)
-          ..where(
-            (tbl) =>
-                tbl.isActive.equals(true) &
-                tbl.userId.equals(userId) &
-                (tbl.teamId.equals('') | tbl.teamId.equals('free_agent')) &
-                tbl.transferStatus.equals('retired').not(),
-          ))
+    return (_database.select(_database.players)..where(
+          (tbl) =>
+              tbl.isActive.equals(true) &
+              tbl.userId.equals(userId) &
+              (tbl.teamId.equals('') | tbl.teamId.equals('free_agent')) &
+              tbl.transferStatus.equals('retired').not(),
+        ))
         .watch();
   }
 
@@ -541,12 +588,13 @@ class PlayerRepository {
                     t.userId.equals(userId) &
                     t.season.equals(season) &
                     t.playerId.equals(p.id),
-              )).write(
-            db.SeasonPlayerRatingsCompanion(
-              baselineAppearances: drift.Value(p.appearances),
-              updatedAt: drift.Value(now),
-            ),
-          );
+              ))
+              .write(
+                db.SeasonPlayerRatingsCompanion(
+                  baselineAppearances: drift.Value(p.appearances),
+                  updatedAt: drift.Value(now),
+                ),
+              );
         }
         continue;
       }
@@ -657,13 +705,14 @@ class PlayerRepository {
     final userId = _firebaseService?.localUserId;
     if (userId == null) return 0;
 
-    final count = await (_database.selectOnly(_database.youthPromotions)
-          ..addColumns([_database.youthPromotions.playerId.count()])
-          ..where(
-            _database.youthPromotions.userId.equals(userId) &
-                _database.youthPromotions.season.equals(season),
-          ))
-        .getSingleOrNull();
+    final count =
+        await (_database.selectOnly(_database.youthPromotions)
+              ..addColumns([_database.youthPromotions.playerId.count()])
+              ..where(
+                _database.youthPromotions.userId.equals(userId) &
+                    _database.youthPromotions.season.equals(season),
+              ))
+            .getSingleOrNull();
 
     return count?.read(_database.youthPromotions.playerId.count()) ?? 0;
   }
@@ -725,10 +774,19 @@ class PlayerRepository {
     required int marketValue,
     required int salary,
   }) async {
-    final userId =
-        _firebaseService?.localUserId ??
-        _firebaseService?.currentUserId ??
-        'guest';
+    // USERID-FIX: garantizar identidad real antes de insertar. El
+    // localUserId es 'guest_<uuid>'/'test_user'; el antiguo fallback literal
+    // 'guest' insertaba jugadores INVISIBLES para cualquier filtro userId.
+    final firebase = _firebaseService;
+    var userId = firebase?.localUserId ?? firebase?.currentUserId;
+    if (userId == null || userId.isEmpty) {
+      // Mismo camino que DataManager.initialize: garantizar id invitado.
+      try {
+        await firebase?.ensureGuestUserId();
+      } catch (_) {}
+      userId = firebase?.localUserId ?? firebase?.currentUserId;
+    }
+    userId ??= 'guest'; // Último recurso: SOLO tests sin FirebaseService.
     final playerId = _uuid.v4();
     final now = DateTime.now();
 
@@ -760,9 +818,7 @@ class PlayerRepository {
       isGrayscale: const drift.Value(false),
       age: drift.Value(age),
       birthDate: drift.Value('${startYear - age}-06-15'),
-      contractEndDate: drift.Value(
-        '${startYear + contractYears}-06-30',
-      ),
+      contractEndDate: drift.Value('${startYear + contractYears}-06-30'),
       contractYearsRemaining: drift.Value(contractYears),
       marketValue: drift.Value(marketValue),
       potential: drift.Value(potential),
@@ -772,41 +828,46 @@ class PlayerRepository {
       userId: drift.Value(userId),
     );
 
-    await _database.insertPlayer(player);
+    // TX-FIX: jugador + skills en UNA transacción. Antes dos inserts
+    // independientes: un fallo a mitad dejaba un jugador sin fila de skills
+    // (stats nulas → rutas de reparación y ratings corruptos).
+    await _database.transaction(() async {
+      await _database.insertPlayer(player);
 
-    // Crear PlayerSkills basadas en posición y rating
-    final skillsId = _uuid.v4();
-    final s = _skillsForPosition(position, rating);
-    final now2 = DateTime.now();
-    await _database.insertPlayerSkills(
-      db.PlayerSkillsCompanion(
-        id: drift.Value(skillsId),
-        playerId: drift.Value(playerId),
-        pace: drift.Value(s[0]),
-        shooting: drift.Value(s[1]),
-        passing: drift.Value(s[2]),
-        dribbling: drift.Value(s[3]),
-        defending: drift.Value(s[4]),
-        physical: drift.Value(s[5]),
-        tackling: drift.Value(s[6]),
-        positioning: drift.Value(s[7]),
-        vision: drift.Value(s[8]),
-        crossing: drift.Value(s[9]),
-        finishing: drift.Value(s[10]),
-        heading: drift.Value(s[11]),
-        shortPassing: drift.Value(s[12]),
-        longPassing: drift.Value(s[13]),
-        ballControl: drift.Value(s[14]),
-        acceleration: drift.Value(s[15]),
-        stamina: drift.Value(s[16]),
-        strength: drift.Value(s[17]),
-        aggression: drift.Value(s[18]),
-        composure: drift.Value(s[19]),
-        createdAt: drift.Value(now2),
-        updatedAt: drift.Value(now2),
-        isSynced: const drift.Value(false),
-      ),
-    );
+      // Crear PlayerSkills basadas en posición y rating
+      final skillsId = _uuid.v4();
+      final s = _skillsForPosition(position, rating);
+      final now2 = DateTime.now();
+      await _database.insertPlayerSkills(
+        db.PlayerSkillsCompanion(
+          id: drift.Value(skillsId),
+          playerId: drift.Value(playerId),
+          pace: drift.Value(s[0]),
+          shooting: drift.Value(s[1]),
+          passing: drift.Value(s[2]),
+          dribbling: drift.Value(s[3]),
+          defending: drift.Value(s[4]),
+          physical: drift.Value(s[5]),
+          tackling: drift.Value(s[6]),
+          positioning: drift.Value(s[7]),
+          vision: drift.Value(s[8]),
+          crossing: drift.Value(s[9]),
+          finishing: drift.Value(s[10]),
+          heading: drift.Value(s[11]),
+          shortPassing: drift.Value(s[12]),
+          longPassing: drift.Value(s[13]),
+          ballControl: drift.Value(s[14]),
+          acceleration: drift.Value(s[15]),
+          stamina: drift.Value(s[16]),
+          strength: drift.Value(s[17]),
+          aggression: drift.Value(s[18]),
+          composure: drift.Value(s[19]),
+          createdAt: drift.Value(now2),
+          updatedAt: drift.Value(now2),
+          isSynced: const drift.Value(false),
+        ),
+      );
+    });
 
     return playerId;
   }
@@ -918,8 +979,7 @@ class PlayerRepository {
 
   // ── Sync Players ──────────────────────────────────────────────────────────
 
-  Future<void> syncPlayers() async {
-  }
+  Future<void> syncPlayers() async {}
 
   // ════════════════════════════════════════════════════════════════════════════
   // FASE 2: Métodos para Match Engine

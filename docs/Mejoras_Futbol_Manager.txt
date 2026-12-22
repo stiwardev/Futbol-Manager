@@ -1,0 +1,212 @@
+﻿FÚTBOL MANAGER
+PLAN DE MEJORAS DE JUGABILIDAD
+========================================
+
+Objetivo
+Crear un mánager de fútbol móvil, rápido y completamente offline, en el que las decisiones del entrenador tengan consecuencias y cada carrera evolucione de forma distinta.
+
+Este documento recoge propuestas de desarrollo. Algunas amplían funciones que ya existen. Las versiones indican un orden de trabajo sugerido.
+
+01. PARTIDOS INTERACTIVOS
+-------------------------
+Prioridad máxima. Dar al entrenador capacidad de intervenir durante el encuentro.
+
+- Pausar y reanudar el partido.
+- Elegir velocidad x1, x2, x4 o simulación instantánea.
+- Realizar cinco sustituciones manuales cuando el reglamento lo permita.
+- Cambiar de formación durante el encuentro.
+- Ajustar la mentalidad ofensiva y defensiva.
+- Dar instrucciones desde el banquillo, como presionar más o proteger el resultado.
+- Dar charlas durante el descanso.
+- Consultar estadísticas individuales en tiempo real.
+- Calificar a los jugadores del 1 al 10 según su rendimiento.
+- Elegir al mejor jugador del partido (MVP).
+- Mostrar una vista táctica 2D del campo.
+
+Ejemplo de decisión
+En el minuto 75 pierdes 1-0. Retiras un defensa, introduces otro delantero y aumentas la presión. Generas más ocasiones, pero dejas espacio para los contraataques. El rival también puede adaptar su estrategia.
+
+02. MERCADO DE FICHAJES
+-----------------------
+- Permitir ofertas y contraofertas dinámicas.
+- Negociar salarios, primas y cláusulas de contrato.
+- Ofrecer jugadores más dinero en un intercambio.
+- Pactar cesiones con opción u obligación de compra.
+- Competir por agentes libres mediante ofertas salariales.
+- Incorporar representantes con comisiones y exigencias.
+- Generar rumores sobre posibles fichajes.
+- Añadir una cuenta atrás y ofertas urgentes el último día de mercado.
+- Contratar ojeadores para descubrir talentos y revelar atributos ocultos.
+- Hacer que los clubes controlados por la IA evalúen las necesidades de su plantilla, el coste del traspaso y su capacidad para mantener el salario.
+
+Ejemplo de decisión
+Un club pequeño puede pagar el traspaso de una estrella, pero su sueldo supera el presupuesto anual. El club puede negociar una cesión, vender a otro jugador o buscar una alternativa.
+
+03. DESARROLLO DE JUGADORES Y CANTERA
+-------------------------------------
+Problemas detectados en el análisis
+El desarrollo utiliza la forma como aproximación al tiempo de juego. Los objetivos de cantera estiman los minutos multiplicando las apariciones por 90. Una participación de cinco minutos puede contar como un partido completo.
+
+Mejoras propuestas
+- Registrar los minutos reales de titulares y suplentes.
+- Usar esos minutos en el desarrollo y en los objetivos de cantera.
+- Introducir potencial dinámico y estimaciones con incertidumbre.
+- Diseñar planes de desarrollo individuales.
+- Permitir la reconversión de posiciones.
+- Añadir especialidades y rasgos únicos.
+- Ajustar la progresión al rendimiento deportivo.
+- Incorporar pérdida de nivel por inactividad prolongada.
+- Crear mentorías entre veteranos y juveniles.
+- Generar promesas excepcionales de forma ocasional.
+- Conservar el historial de evolución por temporada.
+
+Ejemplo de ficha de un juvenil
+Edad                     17 años
+Media                    68
+Potencial estimado       82-91
+Personalidad             Ambicioso
+Progresión mensual       +2
+Moral                    87 %
+Confianza                Alta
+Rol esperado             Promesa
+Especialidad             Regateador
+
+04. COMPETICIONES Y TEMPORADAS
+------------------------------
+El análisis identificó que la simulación de copas está pendiente.
+
+- Incorporar copas nacionales, competiciones continentales y supercopas.
+- Conectar ascensos y descensos entre divisiones.
+- Organizar sorteos y eliminatorias.
+- Resolver empates mediante prórroga y penaltis según el reglamento.
+- Clasificar a los clubes para torneos internacionales según sus resultados.
+- Repartir premios económicos por competición y ronda alcanzada.
+- Conservar un historial de campeones.
+- Programar semanas con dos o tres partidos para que la rotación importe.
+
+Ejemplo de decisión
+El miércoles juegas una semifinal de copa y el domingo visitas al líder. Debes decidir a quién dar descanso y qué competición priorizar.
+
+05. VESTUARIO Y PERSONALIDAD
+----------------------------
+- Dar a los jugadores personalidades, expectativas y comportamientos propios.
+- Registrar promesas de minutos y comprobar su cumplimiento.
+- Vincular las respuestas del entrenador con la moral, la confianza y la relación personal.
+- Crear conflictos internos, líderes de vestuario y capitanes con influencia.
+- Permitir que un jugador descontento solicite un traspaso.
+
+Ejemplo de conversación
+Jugador
+«Míster, llevo cinco partidos sin ser titular. Cuando firmé me prometiste que sería importante para el equipo. Necesito saber qué está pasando».
+
+Posibles respuestas
+1. Te daré oportunidades.
+2. Debes mejorar en los entrenamientos.
+3. Hay mucha competencia en tu posición.
+4. Puedes buscar otro equipo.
+
+Si prometes oportunidades, el jugador esperará minutos en los siguientes partidos. Incumplir la promesa puede reducir su confianza.
+
+06. CARRERA PROFESIONAL DEL ENTRENADOR
+--------------------------------------
+- Crear un entrenador con nacionalidad, edad y apariencia personalizadas.
+- Desarrollar una reputación internacional.
+- Obtener licencias de entrenador.
+- Negociar contratos con clubes.
+- Recibir ofertas de otros equipos.
+- Participar en entrevistas de trabajo.
+- Incorporar despidos y la posibilidad de dimitir.
+- Mantener un historial profesional de equipos, resultados y títulos.
+- Permitir dirigir selecciones nacionales.
+
+Meta de carrera
+Empezar en segunda división y conseguir oportunidades en clubes de mayor nivel gracias a los resultados y la reputación acumulada.
+
+07. ECONOMÍA Y GESTIÓN DEL CLUB
+-------------------------------
+- Separar el presupuesto de fichajes del presupuesto salarial.
+- Negociar acuerdos de patrocinio.
+- Ajustar el precio de las entradas.
+- Generar ingresos por venta de camisetas.
+- Ampliar el estadio y evaluar el retorno de la inversión.
+- Repartir ingresos por derechos televisivos.
+- Gestionar deudas y préstamos.
+- Vincular el presupuesto a los objetivos de la directiva.
+- Incorporar crisis financieras y decisiones de recuperación.
+- Mostrar cómo evoluciona la valoración económica del club.
+
+Meta de gestión
+Permitir que un club pequeño crezca durante varias temporadas mediante buenas decisiones financieras, deportivas y de cantera.
+
+08. NOTICIAS Y ACONTECIMIENTOS DINÁMICOS
+-----------------------------------------
+- Celebrar ruedas de prensa.
+- Publicar rumores de mercado y noticias sobre rivalidades.
+- Recibir propuestas de renovación.
+- Reflejar crisis de resultados y lesiones inesperadas.
+- Informar sobre despidos de entrenadores rivales.
+- Destacar récords históricos y premios individuales.
+- Seguir la trayectoria de antiguos jugadores del club.
+
+Las noticias deben basarse en acontecimientos de la partida. Por ejemplo, si un canterano vendido marca contra su antiguo equipo, la noticia puede recordar su paso por la academia.
+
+09. DIFICULTAD E INTELIGENCIA ARTIFICIAL
+----------------------------------------
+Principiante
+Mayor tolerancia de la directiva y negociaciones sencillas.
+
+Normal
+Experiencia equilibrada entre exigencia deportiva y gestión económica.
+
+Profesional
+Rivales competitivos y gestión económica más exigente.
+
+Legendario
+Rivales que se adaptan a las decisiones del usuario, mercado difícil y mayor presión por los resultados.
+
+La dificultad debe depender de las decisiones de los rivales, la información disponible y las exigencias del club. Evitar manipular artificialmente los marcadores.
+
+10. EXPERIENCIA DE USUARIO EN MÓVIL
+-------------------------------------
+- Ofrecer guardado automático y manual.
+- Mantener varias partidas independientes.
+- Recuperar la carrera después de un cierre inesperado.
+- Incluir un tutorial interactivo inicial.
+- Permitir simular varias jornadas consecutivas.
+- Añadir un botón para avanzar hasta el próximo acontecimiento importante.
+- Incorporar un comparador de jugadores.
+- Crear un buscador global.
+- Destacar notificaciones que requieran una decisión.
+- Conservar el historial de estadísticas.
+- Mantener transiciones rápidas.
+- Garantizar el funcionamiento completamente offline.
+
+HOJA DE RUTA PROPUESTA
+======================
+
+Beta 0.1 — Prioridad crítica
+Partidos interactivos, sustituciones, minutos reales, guardado seguro, partidas independientes y estabilidad.
+
+Beta 0.2 — Prioridad alta
+Mercado avanzado, contratos, desarrollo individual y cantera.
+
+Beta 0.3 — Prioridad alta
+Copas, competiciones internacionales, IA y economía.
+
+Beta 0.4 — Prioridad media
+Carrera del entrenador, vestuario, prensa y acontecimientos dinámicos.
+
+Versión 1.0 — Preparación para publicar
+Pulido visual, equilibrio de la simulación, rendimiento, pruebas finales y publicación.
+
+CINCO PRIORIDADES PARA EMPEZAR
+==============================
+1. Partidos interactivos con sustituciones y cambios tácticos.
+2. Guardado seguro y múltiples carreras.
+3. Minutos reales, rendimiento y potencial dinámico.
+4. Mercado de fichajes con negociaciones profundas.
+5. Copas y competiciones internacionales.
+
+CRITERIO DE DESARROLLO Y VALIDACIÓN
+===================================
+Aprovechar la arquitectura actual de Flutter y SQLite. Incorporar pruebas automáticas con cada mejora y comprobar después los recorridos en un teléfono real. Mantener las pruebas en una instalación independiente para proteger las partidas del usuario.

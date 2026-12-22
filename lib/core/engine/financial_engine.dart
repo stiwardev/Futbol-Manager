@@ -1,7 +1,6 @@
 import 'package:flutter/foundation.dart';
 import '../../data/data_manager.dart';
 import '../../data/local/database.dart' as db;
-import 'package:drift/drift.dart' as drift;
 import '../services/interfaces.dart';
 import '../services/sponsorship_service.dart';
 import '../services/ticket_revenue_service.dart';
@@ -56,6 +55,18 @@ class FinancialEngine implements FinancialSystem {
   /// siempre). Ahora solo se escala cuando la deuda pasa a un nivel peor y se
   /// RESTAURA al recuperar saldo positivo.
   static final Map<String, double> _activeSalaryCut = {};
+
+  /// CAREER-RESET-FIX: los mapas anteriores son estáticos y keyed por teamId;
+  /// sobreviven al borrado de la BD ("Empezar nueva partida"). Sin este
+  /// reset, la carrera nueva heredaba el recorte salarial del club de la
+  /// carrera anterior (ningún recorte nuevo se aplicaba si aquel llegó al
+  /// máximo 0.15) y _restoreSalaries podía INFLAR salarios ×1/(1-cut) de
+  /// jugadores que nunca fueron recortados. Llamar al reiniciar partida.
+  static void resetPersistentState() {
+    _sponsorshipRemainderK.clear();
+    _payrollRemainderK.clear();
+    _activeSalaryCut.clear();
+  }
 
   /// Creates a new FinancialEngine with dependency injection
   ///
@@ -121,11 +132,14 @@ class FinancialEngine implements FinancialSystem {
 
   /// Actualiza finanzas semanales
   ///
-  /// CRITICAL FIX P1.3: Budget penalty system for negative balance
-  /// - If budget goes negative, progressive penalties kick in:
-  ///   - -10M to -5M: 5% salary reduction
-  ///   - -5M to -1M: 10% salary reduction
-  ///   - Below -1M: 15% salary reduction + forced player sales
+  /// CRITICAL FIX P1.3: Budget penalty system for negative balance.
+  /// Umbrales REALES implementados en _applyBudgetPenalties (sobre la deuda
+  /// acumulada; el texto anterior documentaba una escalera que nunca existió):
+  ///   - deuda > 10M → recorte salarial del 15% + venta forzada de jugadores
+  ///   - deuda > 5M  → recorte salarial del 10%
+  ///   - deuda > 0   → recorte salarial del 5%
+  /// Los recortes solo escalan a niveles peores y se restauran al recuperar
+  /// saldo positivo (FIN-A3-FIX).
   @override
   Future<void> processWeeklyFinances(String teamId) async {
     final income = await calculateWeeklyIncome(teamId);
@@ -615,28 +629,22 @@ class FinancialEngine implements FinancialSystem {
     String playerId,
     int amountMillions,
   ) async {
-    if (!await canAffordPurchase(teamId, amountMillions)) {
-      return false;
-    }
+    // FIX-FIN-LOCK (DAT-13b): deducción ATÓMICA con validación de saldo
+    // dentro del mismo lock. Antes: canAffordPurchase leía fuera del lock y
+    // la escritura era un read-modify-write con valor absoluto → una venta o
+    // ajuste concurrente entre lectura y escritura quedaba pisado.
+    final deducted = await _dataManager.gameStateRepository.tryDeductFunds(
+      amountMillions,
+    );
+    if (!deducted) return false;
 
-    // Actualizar fondos
-    final gameState = await _dataManager.gameStateRepository.getGameState();
-    if (gameState != null) {
-      await _dataManager.gameStateRepository.updateGameState(
-        db.GameStatesCompanion(
-          id: drift.Value(gameState.id),
-          fundsMillions: drift.Value(gameState.fundsMillions - amountMillions),
-        ),
-      );
-
-      // Registrar gasto
-      await _recordPurchaseTransaction(
-        teamId,
-        playerId,
-        amountMillions,
-        'player_purchase',
-      );
-    }
+    // Registrar gasto
+    await _recordPurchaseTransaction(
+      teamId,
+      playerId,
+      amountMillions,
+      'player_purchase',
+    );
 
     return true;
   }

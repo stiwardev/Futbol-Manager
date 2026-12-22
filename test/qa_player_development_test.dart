@@ -6,6 +6,7 @@ import 'dart:developer' as developer;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:futbol_manager/data/data_manager.dart';
 import 'package:uuid/uuid.dart';
+import 'package:futbol_manager/core/engine/player_development_engine.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -24,6 +25,30 @@ void main() {
       await dataManager.dispose();
     });
 
+    test('Repara atributos antes de aplicar el crecimiento y guarda una vez', () async {
+      final repo = dataManager.playerRepository;
+      final id = await repo.createPlayerFast(
+        teamId: 'qa',
+        name: 'Prueba de desarrollo',
+        position: 'medio',
+        positionDetail: 'CM',
+        nationality: 'Spain',
+        age: 23,
+        rating: 80,
+        potential: 90,
+        marketValue: 2000000,
+        salary: 15000,
+      );
+      await repo.updatePlayer(id, speed: 1, technique: 1, physical: 1, rating: 1);
+      final before = (await repo.getPlayer(id))!;
+      await PlayerDevelopmentEngine.legacy(dataManager).processWeeklyDevelopment();
+      final after = (await repo.getPlayer(id))!;
+      expect(after.version, before.version + 1);
+      expect(after.rating, greaterThan(60));
+      expect(after.speed, greaterThan(60));
+      expect(after.technique, greaterThan(60));
+      expect(after.physical, greaterThan(60));
+    });
     test('👤 Young player skill progression validates realistically', () async {
       developer.log('🔄 Testing young player development progression');
 
@@ -118,3 +143,4 @@ void main() {
     });
   });
 }
+

@@ -33,10 +33,11 @@ class PlayerLifecycleEngine {
 
   /// Procesar retiros de jugadores mayores
   ///
-  /// - Jugadores >= 38 años: 50% probabilidad de retiro
-  /// - Jugadores >= 40 años: 100% retiro garantizado
-  /// - Jugadores con rating < 65 y edad >= 36: 30% probabilidad
-  /// - Si población > 800: aumenta probabilidades en 15-20%
+  /// DOC-SYNC: probabilidades REALES aplicadas (ver _shouldPlayerRetire):
+  /// - Jugadores >= 40 años: retiro garantizado
+  /// - Jugadores >= 36 años: 80% (90% si población > 800)
+  /// - Jugadores >= 34 años: 60% (70% si población > 800)
+  /// - Jugadores >= 32 con rating < 75: 40% (50% si población > 800)
   Future<List<String>> processPlayerRetirements() async {
     final retiredPlayers = <String>[];
 
@@ -94,11 +95,9 @@ class PlayerLifecycleEngine {
 
   /// Determina si un jugador debe retirarse
   ///
-  /// Incluye estabilización de población:
-  /// - Si población > 800: aumenta probabilidades de retiro en +10-15%.
-  ///   F3-14-FIX: el parámetro [totalPopulation] existía pero NO se usaba —
-  ///   la estabilización solo reducía la generación de jóvenes, nunca
-  ///   aumentaba los retiros como decía la documentación.
+  /// DOC-SYNC: estabilización de población real:
+  /// - Si población > 800: presión de +10% (1 punto sobre 10) en TODAS las
+  ///   ramas probabilísticas.
   bool _shouldPlayerRetire(db.Player player, int totalPopulation) {
     final age = player.age;
     final rating = player.rating;
@@ -345,9 +344,11 @@ class PlayerLifecycleEngine {
 
   /// Calcula cuántos jóvenes generar por equipo
   ///
-  /// Estabilización de población:
-  /// - Si población <= 800: 1-3 jóvenes (promedio 2.1)
-  /// - Si población > 800: 0-2 jóvenes (promedio 1.2) - REDUCIDO
+  /// DOC-SYNC: estabilización de población REAL:
+  /// - Si población <= 800: 1-3 jóvenes (promedio ~2.2)
+  /// - Si población > 800: 1-3 jóvenes sesgados a la baja (20% → 1,
+  ///   40% → 2, 40% → 3; promedio ~2.2 también, mínimo elevado para
+  ///   compensar los retiros más agresivos de AGING-BALANCE)
   int _calculateYouthGenerationCount(int totalPopulation) {
     final random = _random.nextInt(10);
 

@@ -4,6 +4,7 @@ import 'package:drift/drift.dart' as drift;
 import 'package:flutter/foundation.dart';
 import '../../data/data_manager.dart';
 import '../models/player_personality.dart';
+import '../services/game_clock.dart';
 
 /// Team morale and chemistry management service
 ///
@@ -282,6 +283,16 @@ class TeamMoraleService {
   /// Efecto idéntico: ±1 hacia 70 solo donde aplica.
   Future<void> applyMoraleDecay() async {
     try {
+      // MORALE-CLOCK-FIX: updated_at con fecha de JUEGO (GameClock), coherente
+      // con el resto del contenido simulado (transacciones, noticias).
+      DateTime stamp = DateTime.now();
+      try {
+        final gs = await _dataManager.gameStateRepository.getGameState();
+        stamp = GameClock.now(
+          currentSeason: gs?.currentSeason,
+          currentGameweek: gs?.currentGameweek ?? 1,
+        );
+      } catch (_) {}
       final updated = await _dataManager.database.customUpdate(
         'UPDATE players SET '
             'morale = CASE WHEN morale > 70 THEN morale - 1 ELSE morale + 1 END, '
@@ -289,10 +300,10 @@ class TeamMoraleService {
             'is_synced = 0, '
             'version = version + 1 '
             'WHERE is_active = 1 AND morale IS NOT NULL AND morale != 70',
-        variables: [drift.Variable(DateTime.now())],
+        variables: [drift.Variable(stamp)],
         updates: {_dataManager.database.players},
       );
-      debugPrint('📉 Morale decay aplicado (bulk): $updated filas');
+      debugPrint('✅ Morale decay aplicado (bulk): $updated filas');
     } catch (e) {
       debugPrint('❌ Error applying morale decay: $e');
     }

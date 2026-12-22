@@ -285,9 +285,14 @@ class PlayerValuationService {
       }
 
       // High salary but low rating
-      if (player.salary > 200 && player.rating < 70) {
+      // SALARY-UNITS-FIX: los salarios están en EUROS/semana (seed
+      // 20.000–80.000). Antes el umbral era `> 200` (pensado para miles):
+      // siempre cierto → TODO jugador con rating <70 aparecía como candidato
+      // por "salario caro". Umbral realista: >€150k/semana.
+      if (player.salary > 150000 && player.rating < 70) {
+        final salaryK = (player.salary / 1000).round();
         reason =
-            'Expensive salary (€${player.salary}k/week) vs low rating (${player.rating})';
+            'Expensive salary (€${salaryK}k/week) vs low rating (${player.rating})';
         candidates.add((player, value, reason));
       }
     }

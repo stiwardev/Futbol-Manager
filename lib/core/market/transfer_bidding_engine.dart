@@ -45,9 +45,26 @@ class TransferBiddingEngine {
 
       if (teams.isEmpty) return null;
 
+      // BID-ENTRY-FIX: validar presupuesto AL ENTRAR, no solo al subir. El
+      // tope documentado (maxSpendingPerBid = 50%) no se aplicaba en ninguna
+      // parte: equipos que no podían pagar NI la puja base participaban,
+      // retiraban en ronda 1 y contaminaban el conteo de competidores.
+      // Condición equivalente: budget >= basePrice / 0.5.
+      final minBudgetToEnter = (basePrice / maxSpendingPerBid).ceil();
+      final affordableTeams = teams
+          .where((t) => t.budgetMillions >= minBudgetToEnter)
+          .toList();
+
+      debugPrint(
+        '  ✅ ${affordableTeams.length}/${teams.length} clubs pueden pagar la '
+        'puja base (tope 50%: €${_formatPrice(minBudgetToEnter)} de presupuesto)',
+      );
+
+      if (affordableTeams.isEmpty) return null;
+
       // Initialize bids (todo en MILLONES, como budgetMillions del juego)
       final activeBids = <TeamBid>[];
-      for (final team in teams) {
+      for (final team in affordableTeams) {
         activeBids.add(
           TeamBid(
             teamId: team.id,
@@ -85,9 +102,12 @@ class TransferBiddingEngine {
             bid.withdrawn = true;
             debugPrint('    ❌ ${bid.teamName} withdrew');
           } else {
-            // Increase bid by 10-20%
+            // BID-INCREASE-FIX: subida de 10-15%. Antes podía llegar al 20%
+            // mientras el check de retirada estimaba la siguiente puja con
+            // 1.15× → un club "podía pagar" según el estimate y aun así
+            // firmaba una oferta por encima de su tope.
             final increase =
-                (currentPrice * (0.10 + _random.nextDouble() * 0.10)).toInt();
+                (currentPrice * (0.10 + _random.nextDouble() * 0.05)).toInt();
             bid.currentBid = currentPrice + increase;
             debugPrint(
               '    ✅ ${bid.teamName} bid €${_formatPrice(bid.currentBid)}',
@@ -124,7 +144,17 @@ class TransferBiddingEngine {
       }
 
       final winner = remainingBids.first;
-      final finalPrice = winner.currentBid;
+
+      // BID-PRICE-FIX: el ganador paga la MEJOR puja alcanzada, no su propia
+      // oferta (que podía ser inferior a la de otro pujante → el vendedor
+      // cobraba menos y el mejor postor desaparecía sin efecto). Techo: el
+      // presupuesto del ganador; el chequeo duro del llamador se mantiene.
+      var bestBid = basePrice;
+      for (final b in remainingBids) {
+        if (b.currentBid > bestBid) bestBid = b.currentBid;
+      }
+      var finalPrice = bestBid;
+      if (finalPrice > winner.maxBudget) finalPrice = winner.maxBudget;
 
       debugPrint(
         '  🏆 Winner: ${winner.teamName} for €${_formatPrice(finalPrice)}',

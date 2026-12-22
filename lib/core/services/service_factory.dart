@@ -71,7 +71,12 @@ class ServiceFactory {
         debugPrint('🔗 Creating services with dependencies...');
       }
 
-      final matchCalculator = MatchCalculator(seed: DateTime.now().millisecond);
+      // RNG-SEED-FIX: la semilla era DateTime.now().millisecond (rango
+      // 0-999) → solo 1000 simulaciones distintas posibles y sesgos por
+      // arranque. Con microsegundos el espacio es ~10^6 veces mayor.
+      final matchCalculator = MatchCalculator(
+        seed: DateTime.now().microsecondsSinceEpoch & 0x7fffffff,
+      );
 
       // Create match engine with all its dependencies
       final matchEngine = MatchEngine(

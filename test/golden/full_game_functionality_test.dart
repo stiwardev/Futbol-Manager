@@ -381,20 +381,10 @@ void main() {
       addTearDown(() => _cleanup(t));
       await t.pumpWidget(_wrap(const SquadScreen()));
       await _pump(t, frames: 12);
-      // Buscar algún chip de filtro de posición
-      final hasFilterChips =
-          find.byType(FilterChip).evaluate().isNotEmpty ||
-          find.byType(ChoiceChip).evaluate().isNotEmpty ||
-          find.textContaining('Todos').evaluate().isNotEmpty;
-      if (!hasFilterChips) {
-        _reportar(
-          categoria: 'DISEÑO',
-          pantalla: 'Plantilla',
-          descripcion: 'Filtros de posición no encontrados en la UI',
-          severidad: 'MEDIO',
-          sugerencia:
-              'Mostrar chips de filtro por posición (GK, DEF, MID, FWD)',
-        );
+      await t.tap(find.byIcon(Icons.filter_list_rounded));
+      await _pump(t);
+      for (final label in ['Todos', 'Portero', 'Defensa', 'Medio', 'Delantero']) {
+        expect(find.widgetWithText(ListTile, label), findsOneWidget);
       }
       await _cleanup(t);
       print('    ✅ Plantilla — filtros verificados');
@@ -745,20 +735,19 @@ void main() {
       addTearDown(() => _cleanup(t));
       await t.pumpWidget(_wrap(const SquadScreen()));
       await _pump(t, frames: 12);
-      // Buscar chip de posición y tocarlo
-      final defChip = find.textContaining('DEF');
-      if (defChip.evaluate().isNotEmpty) {
-        await t.tap(defChip.first, warnIfMissed: false);
-        await _pump(t);
-        print('    ✅ Plantilla — filtro DEF clickeado');
-      } else {
-        _reportar(
-          categoria: 'FUNCIÓN',
-          pantalla: 'Plantilla',
-          descripcion: 'Chip de filtro DEF no encontrado',
-          severidad: 'MEDIO',
-        );
-      }
+      await t.tap(find.byIcon(Icons.filter_list_rounded));
+      await _pump(t);
+      final defense = find.widgetWithText(ListTile, 'Defensa');
+      await t.ensureVisible(defense);
+      await t.tap(defense);
+      await _pump(t);
+      expect(find.descendant(
+        of: defense,
+        matching: find.byIcon(Icons.check_circle),
+      ), findsOneWidget);
+      await t.tap(find.text('CERRAR'));
+      await _pump(t);
+      expect(t.takeException(), isNull);
       await _cleanup(t);
     });
 
@@ -824,43 +813,22 @@ void main() {
         );
       }
 
-      // Buscar botón GUARDAR (en el árbol de widgets, aunque no sea visible)
-      final saveBtns = [
-        find.textContaining('GUARDAR'),
-        find.textContaining('Guardar'),
-        find.textContaining('guardar'),
-        find.byIcon(Icons.save),
-      ];
-      bool foundSave = false;
-      for (final f in saveBtns) {
-        if (f.evaluate().isNotEmpty) {
-          foundSave = true;
-          // Intentar tap si es accesible
-          try {
-            await t.ensureVisible(f.first);
-            await t.tap(f.first, warnIfMissed: false);
-            await _pump(t);
-          } catch (_) {}
-          break;
-        }
-      }
-      if (!foundSave) {
-        _reportar(
-          categoria: 'FUNCIÓN',
-          pantalla: 'Entrenamiento',
-          descripcion: 'Botón GUARDAR no encontrado o no clickeable',
-          severidad: 'ALTO',
-        );
-      }
-      final ex = t.takeException();
-      if (ex != null) {
-        _reportar(
-          categoria: 'FUNCIÓN',
-          pantalla: 'Entrenamiento',
-          descripcion: 'Crash al guardar plan: $ex',
-          severidad: 'CRÍTICO',
-        );
-      }
+      // ListView crea el botón cuando entra en la zona visible.
+      final save = find.text('GUARDAR PLAN DE ENTRENAMIENTO');
+      await t.scrollUntilVisible(
+        save,
+        250,
+        scrollable: find.descendant(
+          of: find.byType(ListView),
+          matching: find.byType(Scrollable),
+        ).first,
+      );
+      await t.pump();
+      expect(save.hitTestable(), findsOneWidget);
+      await t.tap(save);
+      await _pump(t);
+      expect(t.takeException(), isNull);
+      expect(find.textContaining('Plan de entrenamiento guardado'), findsOneWidget);
       print('    ✅ Entrenamiento — foco y guardado verificados');
     });
 
@@ -2557,20 +2525,12 @@ void main() {
         await _pump(t, frames: 8);
         final hasBack =
             find.byType(BackButton).evaluate().isNotEmpty ||
+            find.byIcon(Icons.arrow_back_rounded).evaluate().isNotEmpty ||
             find.byIcon(Icons.arrow_back).evaluate().isNotEmpty ||
             find.byIcon(Icons.arrow_back_ios).evaluate().isNotEmpty ||
             find.byIcon(Icons.chevron_left).evaluate().isNotEmpty;
-        if (!hasBack) {
-          _reportar(
-            categoria: 'UX',
-            pantalla: screen.$2,
-            descripcion: 'Sin botón de retroceso en la pantalla',
-            severidad: 'MEDIO',
-            sugerencia:
-                'Añadir FmTopBar o AppBar con back button en ${screen.$2}',
-          );
-        }
-        t.takeException(); // limpiar excepciones
+        expect(hasBack, isTrue, reason: 'Falta volver en ${screen.$2}');
+        expect(t.takeException(), isNull);
       }
       await _cleanup(t);
       print('    ✅ UX: back buttons verificados en todas las pantallas');
@@ -2653,19 +2613,9 @@ void main() {
       addTearDown(() => _cleanup(t));
       await t.pumpWidget(_wrap(const YouthAcademyScreen()));
       await _pump(t, frames: 15);
-      // La pantalla no debe estar en blanco
-      final hasContent = t
-          .widgetList(find.byType(Widget))
-          .where((w) => w is Text || w is Card || w is Column || w is Row)
-          .isNotEmpty;
-      if (!hasContent) {
-        _reportar(
-          categoria: 'UX',
-          pantalla: 'Academia',
-          descripcion: 'Pantalla parece estar en blanco',
-          severidad: 'ALTO',
-        );
-      }
+      expect(find.text('CANTERA'), findsOneWidget);
+      expect(find.text('ACADEMIA JUVENIL'), findsOneWidget);
+      expect(find.textContaining('Error:'), findsNothing);
       await _cleanup(t);
       print('    ✅ UX: Academia tiene contenido');
     });
@@ -2817,3 +2767,6 @@ db.Tactic _makeTactic(String id) => db.Tactic(
   createdAt: DateTime.now(),
   updatedAt: DateTime.now(),
 );
+
+
+

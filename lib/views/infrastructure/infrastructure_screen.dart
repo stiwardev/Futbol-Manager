@@ -283,10 +283,15 @@ class _InfrastructureScreenState extends State<InfrastructureScreen> {
       progressTextColor: accentColor,
       progressInactive: facility.status == 'locked',
       timeLabel: timeLabel,
-      footerTopLabel: facility.status == 'ready' ? 'COSTO' : 'BENEFICIO',
-      footerValue: facility.status == 'ready'
-          ? '€${facility.upgradeCostMillions ?? 0}M'
-          : (facility.nextLevelBenefit ?? ''),
+      // STATUS-FIX: el seed escribe 'operational' (club_screen), 'ready'
+      // (infrastructure) y completeUpgrade deja 'operational': son el MISMO
+      // estado semántico (instalación operativa y mejorable). Antes solo
+      // 'ready' mostraba COSTO → instalaciones idénticas renderizaban
+      // distinto según quién las hubiera creado.
+      footerTopLabel: facility.status == 'upgrading' ? 'BENEFICIO' : 'COSTO',
+      footerValue: facility.status == 'upgrading'
+          ? (facility.nextLevelBenefit ?? '')
+          : '€${facility.upgradeCostMillions ?? 0}M',
       footerValueColor: null,
       action: action,
       actionLabel: actionLabel,
@@ -1141,7 +1146,6 @@ class _InfrastructureScreenState extends State<InfrastructureScreen> {
         amount: cost.toDouble(),
         description:
             '${action == _FacilityAction.build ? 'Construcción' : 'Mejora'} de ${facility.name}',
-        transactionDate: DateTime.now(),
       );
     } catch (e) {
       AppLogger.error(
@@ -1156,7 +1160,6 @@ class _InfrastructureScreenState extends State<InfrastructureScreen> {
           category: 'facilities',
           amount: cost.toDouble(),
           description: 'Reembolso: fallo al mejorar ${facility.name}',
-          transactionDate: DateTime.now(),
         );
       } catch (refundError) {
         AppLogger.error(

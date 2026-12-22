@@ -188,14 +188,20 @@ class TacticsRepository {
     final userId = _firebaseService.localUserId;
     if (userId == null) throw Exception('No local user id available');
 
-    // Deactivate all tactics
-    final allTactics = await getAllTactics();
-    for (final tactic in allTactics) {
-      await updateTactic(tactic.id, isActive: false);
-    }
+    // TX-FIX: desactivar todas + activar la elegida en UNA transacción.
+    // Antes era un bucle de updates sueltos: un crash a mitad dejaba al
+    // usuario SIN táctica activa (getActiveTactic → null) y la alineación
+    // desaparecía de todas las pantallas que la leen.
+    await _database.transaction(() async {
+      // Deactivate all tactics
+      final allTactics = await getAllTactics();
+      for (final tactic in allTactics) {
+        await updateTactic(tactic.id, isActive: false);
+      }
 
-    // Activate the selected one
-    await updateTactic(id, isActive: true);
+      // Activate the selected one
+      await updateTactic(id, isActive: true);
+    });
   }
 
   // ── Add Player Position ───────────────────────────────────────────────────
@@ -320,13 +326,18 @@ class TacticsRepository {
   // ── Delete Tactic ─────────────────────────────────────────────────────────
 
   Future<void> deleteTactic(String id) async {
-    // Delete associated player positions first
-    final positions = await getPlayerPositions(id);
-    for (final position in positions) {
-      await deletePlayerPosition(position.id);
-    }
+    // TX-FIX: posiciones + táctica en UNA transacción (mismo motivo que
+    // setActiveTactic: sin transacción, un crash a mitad deja posiciones
+    // huérfanas o una táctica parcialmente borrada).
+    await _database.transaction(() async {
+      // Delete associated player positions first
+      final positions = await getPlayerPositions(id);
+      for (final position in positions) {
+        await deletePlayerPosition(position.id);
+      }
 
-    await _database.deleteTactic(id);
+      await _database.deleteTactic(id);
+    });
   }
   // ── Save Player Positions (Batch) ─────────────────────────────────────────
 

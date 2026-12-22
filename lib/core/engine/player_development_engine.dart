@@ -1,3 +1,4 @@
+import 'package:drift/drift.dart' show Value;
 import 'dart:math';
 import 'package:flutter/foundation.dart';
 import '../../data/data_manager.dart';
@@ -74,170 +75,69 @@ class PlayerDevelopmentEngine implements DevelopmentEngine {
   }
 
   /// Procesa el desarrollo semanal de todos los jugadores
-  /// OPTIMIZADO: Solo procesa jugadores de la liga activa del usuario en paralelo
+  /// Incluye los equipos de todas las ligas de la partida.
   @override
   Future<void> processWeeklyDevelopment() async {
-    // Limpiar badges de la semana anterior antes de calcular los nuevos
     _ratingChangesService.clearAll();
-
-    // CRITICAL FIX P0.5: Process ALL players, not just active league
-    // Equipos CPU en otras ligas también necesitan desarrollarse
-
-    try {
-      // Get all players in the system (with pagination to avoid memory overload)
-      final allPlayers = <db.Player>[];
-      int pageSize = 500;
-      int offset = 0;
-
-      while (true) {
-        final batch = await _dataManager.playerRepository.getAllPlayers(
-          limit: pageSize,
-          offset: offset,
-        );
-
-        if (batch.isEmpty) break;
-
-        allPlayers.addAll(batch);
-        offset += pageSize;
-      }
-
-      // RET-FIX: los retirados (transferStatus='retired') no deben seguir en el
-      // desarrollo semanal (ni crecer ni envejecer). Antes se re-procesaban cada
-      // jornada y ensuciaban la población.
-      allPlayers.removeWhere((p) => p.transferStatus == 'retired');
-
-      if (allPlayers.isEmpty) {
-        if (kDebugMode) {
-          debugPrint('⚠️  No players found for development');
-        }
-        return;
-      }
-
-      debugPrint(
-        '⚙️  Procesando desarrollo de ${allPlayers.length} jugadores de TODAS las ligas',
-      );
-
-      // Procesar todos los jugadores en lotes paralelos (más rápido)
-      // Batch size = 20 para no sobrecargar el sistema
-      await _processPlayersInBatches(allPlayers, batchSize: 20);
-
-      debugPrint(
-        '✅ Desarrollo semanal completado para ${allPlayers.length} jugadores',
-      );
-    } catch (e, st) {
-      debugPrint('❌ Error en processWeeklyDevelopment: $e\n$st');
-      rethrow;
-    }
-  }
-
-  /// Procesa jugadores en lotes paralelos para mejor rendimiento
-  ///
-  /// CRITICAL FIX P2.3: Error handling in parallel processing
-  /// - Previously: If 1 player failed → entire batch failed (eagerError: true by default)
-  /// - Now: If 1 player fails → log error but continue with rest (eagerError: false)
-  /// - Prevents cascade failures: 1 corrupted player ≠ 500 players unprocessed
-  Future<void> _processPlayersInBatches(
-    List<db.Player> players, {
-    int batchSize = 15,
-  }) async {
-    for (var i = 0; i < players.length; i += batchSize) {
-      final batch = players.skip(i).take(batchSize).toList();
-
-      // Procesar este lote en paralelo CON manejo de errores
+    // Las instalaciones pertenecen a la partida. Su nivel es el mismo
+    // durante todo el cálculo semanal.
+    final bonus = await _calculateFacilityBonus();
+    final count = await _dataManager.playerRepository.applyPlayerDevelopment((
+      player,
+    ) {
       try {
-        final results = await Future.wait(
-          batch.map((player) => _developPlayerSafe(player)),
-          eagerError: false, // P2.3: Continue on error instead of failing fast
-        );
-
-        // Count successes and failures
-        final successes = results.where((r) => r == true).length;
-        final failures = results.where((r) => r == false).length;
-
-        if (failures > 0) {
-          debugPrint(
-            '⚠️  Batch processed: $successes succeeded, $failures failed',
-          );
-        }
+        return _developmentChanges(player, bonus);
       } catch (e) {
-        debugPrint('❌ Error processing batch: $e');
-        // Continue to next batch
+        debugPrint('⚠️ Error desarrollando a ${player.name}: $e');
+        return null;
       }
-    }
+    });
+    debugPrint('✅ Desarrollo semanal completado para $count jugadores');
   }
 
-  /// Safe wrapper for _developPlayer that catches exceptions
-  Future<bool> _developPlayerSafe(db.Player player) async {
-    try {
-      await _developPlayer(player);
-      return true;
-    } catch (e) {
-      debugPrint('⚠️  Failed to develop ${player.name}: $e');
-      return false; // Return false instead of throwing
-    }
-  }
-
-  /// Desarrolla un jugador individual
   @override
   Future<db.Player> developPlayer(db.Player player) async {
-    await _developPlayerInternal(player);
-    // Return the updated player record
-    return await _dataManager.playerRepository.getPlayer(player.id) ?? player;
-  }
-
-  /// Internal method for developing a player
-  ///
-  /// This is the actual implementation, separated to allow
-  /// interface contract while maintaining existing internal logic.
-  Future<void> _developPlayerInternal(db.Player player) async {
-    await _developPlayer(player);
-  }
-
-  /// Desarrolla un jugador individual
-  Future<void> _developPlayer(db.Player player) async {
-    // IMPORTANTE: Inicializar stats si no existen (jugadores cargados de JSON)
-    await _ensurePlayerStatsInitialized(player);
-
-    // Calcular crecimiento semanal
-    final growth = await _calculateWeeklyGrowth(player);
-
-    // Aplicar crecimiento
-    final updatedStats = _applyGrowth(player, growth);
-
-    // Actualizar edad si es cumpleaños
-    final updatedAge = _checkBirthday(player);
-
-    // Guardar rating anterior para comparación
-    final oldRating = player.rating;
-
-    // Calcular nuevo rating de forma gradual y realista
-    final newRating = _calculateNewRatingGradual(player, updatedStats);
-
-    // Registrar cambio de rating si hay diferencia
-    if (oldRating != newRating) {
-      _ratingChangesService.recordChange(player.id, oldRating, newRating);
-    }
-
-    // Guardar cambios
-    await _dataManager.playerRepository.updatePlayer(
+    final changes = _developmentChanges(
+      player,
+      await _calculateFacilityBonus(),
+    );
+    final repo = _dataManager.playerRepository;
+    await repo.updatePlayer(
       player.id,
-      speed: updatedStats['speed']!.toInt(),
-      technique: updatedStats['technique']!.toInt(),
-      physical: updatedStats['physical']!.toInt(),
-      age: updatedAge,
-      currentForm: updatedStats['form']!.toDouble(),
-      rating: newRating,
+      speed: changes.speed.value,
+      technique: changes.technique.value,
+      physical: changes.physical.value,
+      currentForm: changes.currentForm.value,
+      rating: changes.rating.value,
+    );
+    return await repo.getPlayer(player.id) ?? player;
+  }
+
+  db.PlayersCompanion _developmentChanges(db.Player original, double bonus) {
+    final player = _initializedStats(original);
+    final growth = _calculateWeeklyGrowth(player, bonus);
+    final stats = _applyGrowth(player, growth);
+    final rating = _calculateNewRatingGradual(player, stats);
+    if (player.rating != rating) {
+      _ratingChangesService.recordChange(player.id, player.rating, rating);
+    }
+    return db.PlayersCompanion(
+      speed: Value(stats['speed']!.toInt()),
+      technique: Value(stats['technique']!.toInt()),
+      physical: Value(stats['physical']!.toInt()),
+      currentForm: Value(stats['form']!.toDouble()),
+      rating: Value(rating),
     );
   }
 
   /// Inicializa las stats del jugador si no existen (jugadores de JSON),
   /// y repara ratings/stats corruptos causados por el bug ?? 0 → clamp = 1.
-  Future<void> _ensurePlayerStatsInitialized(db.Player player) async {
+  db.Player _initializedStats(db.Player player) {
     bool needsUpdate = false;
     int? speed = player.speed;
     int? technique = player.technique;
     int? physical = player.physical;
-    double? currentForm = player.currentForm;
+    double currentForm = player.currentForm;
     int? fixedRating;
 
     // ENG-11-FIX: solo reparar stats corruptas si TODAS están ≤5 (o nulas).
@@ -280,16 +180,16 @@ class PlayerDevelopmentEngine implements DevelopmentEngine {
       needsUpdate = true;
     }
 
-    if (needsUpdate) {
-      await _dataManager.playerRepository.updatePlayer(
-        player.id,
-        speed: speed,
-        technique: technique,
-        physical: physical,
-        currentForm: currentForm,
-        rating: fixedRating,
-      );
-    }
+    // Aplicar el crecimiento sobre los valores reparados, no sobre la
+    // instantánea original. La escritura final persiste ambos cambios.
+    if (!needsUpdate) return player;
+    return player.copyWith(
+      speed: Value(speed),
+      technique: Value(technique),
+      physical: Value(physical),
+      currentForm: currentForm,
+      rating: fixedRating,
+    );
   }
 
   /// Estima el rating actual de un jugador a partir de su potencial y edad.
@@ -305,7 +205,10 @@ class PlayerDevelopmentEngine implements DevelopmentEngine {
   }
 
   /// Calcula el crecimiento semanal de un jugador
-  Future<Map<String, double>> _calculateWeeklyGrowth(db.Player player) async {
+  Map<String, double> _calculateWeeklyGrowth(
+    db.Player player,
+    double facilityBonus,
+  ) {
     double speedGrowth = 0;
     double techniqueGrowth = 0;
     double physicalGrowth = 0;
@@ -316,9 +219,6 @@ class PlayerDevelopmentEngine implements DevelopmentEngine {
 
     // Tiempo de juego (jugadores que juegan más crecen más)
     final playingTimeBonus = _calculatePlayingTimeBonus(player);
-
-    // Calidad de instalaciones
-    final facilityBonus = await _calculateFacilityBonus(player.teamId);
 
     // Moral del jugador
     final moraleBonus = _calculateMoraleBonus(player);
@@ -461,21 +361,15 @@ class PlayerDevelopmentEngine implements DevelopmentEngine {
     final ratingChange = integerPart + probabilisticChange;
 
     // Aplicar cambio gradual (con límite de seguridad ±1 por semana)
-    final rawNewRating =
-        (currentRating + ratingChange.clamp(-1, 1)).clamp(1, 99);
+    final rawNewRating = (currentRating + ratingChange.clamp(-1, 1)).clamp(
+      1,
+      99,
+    );
 
     // ENG-01-FIX: el rating no debe crecer por encima del techo
     // (potencial/edad) sin forzar declive si ya lo supera.
     final ceiling = _calculatePotentialLimit(player).toInt();
     return _capGrowth(currentRating, rawNewRating, ceiling);
-  }
-
-  /// El envejecimiento es DETERMINISTA: +1 año al final de cada temporada
-  /// (PlayerLifecycleEngine.processSeasonEnd). Antes se hacía aquí con
-  /// probabilidad 1/52 semanal → ~48% de los jugadores NO cumplía años en una
-  /// temporada y otros cumplían 2 veces (edades erráticas).
-  int _checkBirthday(db.Player player) {
-    return player.age;
   }
 
   /// Factor de desarrollo por edad
@@ -496,30 +390,28 @@ class PlayerDevelopmentEngine implements DevelopmentEngine {
     return 0.5 + formBonus * 0.5; // 0.5 a 1.0
   }
 
-  /// Bonus por calidad de instalaciones
-  Future<double> _calculateFacilityBonus(String teamId) async {
-    // Obtener nivel de instalaciones de entrenamiento
-    final facilities = await _dataManager.facilitiesRepository.getFacilities(
-      teamId,
-    );
-    final trainingFacility = facilities
-        .where((f) => f.facilityType == 'training')
-        .firstOrNull;
+  Future<double> _calculateFacilityBonus() async {
+    final trainingFacility = await _dataManager.facilitiesRepository
+        .getFacilityByType('training');
+    double bonus;
+    if (trainingFacility == null) {
+      bonus = 0.5; // Sin instalaciones
+    } else {
+      // Bonus basado en nivel (1-10) y eficiencia
+      final levelBonus = trainingFacility.level / 10.0; // 0.1 a 1.0
 
-    if (trainingFacility == null) return 0.5; // Sin instalaciones
+      // Efficiency es un porcentaje (0-100): >=80=High, >=50=Medium, <50=Low
+      final efficiency = trainingFacility.efficiency ?? 50.0;
+      final efficiencyBonus = efficiency >= 80
+          ? 1.2 // High
+          : efficiency >= 50
+          ? 1.0 // Medium
+          : 0.8; // Low
 
-    // Bonus basado en nivel (1-10) y eficiencia
-    final levelBonus = trainingFacility.level / 10.0; // 0.1 a 1.0
+      bonus = levelBonus * efficiencyBonus;
+    }
 
-    // Efficiency es un porcentaje (0-100): >=80=High, >=50=Medium, <50=Low
-    final efficiency = trainingFacility.efficiency ?? 50.0;
-    final efficiencyBonus = efficiency >= 80
-        ? 1.2 // High
-        : efficiency >= 50
-        ? 1.0 // Medium
-        : 0.8; // Low
-
-    return levelBonus * efficiencyBonus;
+    return bonus;
   }
 
   /// Bonus por moral del jugador
@@ -745,12 +637,7 @@ class PlayerDevelopmentEngine implements DevelopmentEngine {
 
   /// Procesa el envejecimiento y declive físico (+30 años)
   Future<void> processAgingDecline() async {
-    final allPlayers = await _dataManager.playerRepository.getAllPlayers(
-      limit: 10000, // H1-FIX: no truncar al top-100 por rating
-    );
-
-    for (final player
-        in allPlayers.where((p) => p.age >= 30 && p.transferStatus != 'retired')) {
+    await _dataManager.playerRepository.applyPlayerDevelopment((player) {
       final decline = _calculateAgeDecline(player);
 
       // Usar player.rating como base para stats nulos (evita bug ?? 0 → rating=1)
@@ -764,36 +651,40 @@ class PlayerDevelopmentEngine implements DevelopmentEngine {
       // Ahora la fracción del declive físico es la PROBABILIDAD de perder 1
       // punto esa semana (≈1-5 puntos por temporada según la edad).
       final speedDecline = _random.nextDouble() < decline['speed']! / 5 ? 1 : 0;
-      final techDecline =
-          _random.nextDouble() < decline['technique']! / 5 ? 1 : 0;
-      final physDecline =
-          _random.nextDouble() < decline['physical']! / 5 ? 1 : 0;
+      final techDecline = _random.nextDouble() < decline['technique']! / 5
+          ? 1
+          : 0;
+      final physDecline = _random.nextDouble() < decline['physical']! / 5
+          ? 1
+          : 0;
 
       final newSpeed = (baseSpeed - speedDecline).round().clamp(1, 99);
       final newTech = (baseTech - techDecline).round().clamp(1, 99);
       final newPhys = (basePhys - physDecline).round().clamp(1, 99);
 
       // Declive del rating con el mismo patrón probabilístico y gradual.
-      final declineSteps = _calculateAgeDecline(player);
+
       final totalDecline =
-          (declineSteps['speed']! +
-              declineSteps['technique']! +
-              declineSteps['physical']!) /
+          (decline['speed']! + decline['technique']! + decline['physical']!) /
           3;
       final ratingDecline = _random.nextDouble() < totalDecline / 5 ? -1 : 0;
       final newRating = (player.rating + ratingDecline).clamp(1, 99);
 
-      await _dataManager.playerRepository.updatePlayer(
-        player.id,
-        speed: newSpeed,
-        technique: newTech,
-        physical: newPhys,
-        rating: newRating,
+      if (newSpeed == player.speed &&
+          newTech == player.technique &&
+          newPhys == player.physical &&
+          newRating == player.rating) {
+        return null;
+      }
+      return db.PlayersCompanion(
+        speed: Value(newSpeed),
+        technique: Value(newTech),
+        physical: Value(newPhys),
+        rating: Value(newRating),
       );
-    }
+    }, minimumAge: 30);
   }
 
-  /// Calcula el declive por edad
   Map<String, double> _calculateAgeDecline(db.Player player) {
     final age = player.age;
     double declineRate = 0;
@@ -837,10 +728,11 @@ class PlayerDevelopmentEngine implements DevelopmentEngine {
       final leagueTeams = await _dataManager.teamRepository.getTeamsByLeague(
         userLeagueId,
       );
+      final squads = await _dataManager.playerRepository.getPlayersByTeams(
+        leagueTeams.map((team) => team.id).toSet(),
+      );
       for (final team in leagueTeams) {
-        final teamPlayers = await _dataManager.playerRepository
-            .getPlayersByTeam(team.id);
-        allPlayers.addAll(teamPlayers);
+        allPlayers.addAll(squads[team.id] ?? const []);
       }
     }
 

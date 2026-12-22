@@ -342,12 +342,18 @@ class MatchEngine implements MatchService {
       }
 
       // Calcular número de pases estimados este minuto
+      // PASS-TIE-FIX: con empate EXACTO de posesión el reparto alto caía
+      // SIEMPRE al visitante (el else absorbía el 50/50). Ahora el empate
+      // reparte simétricamente.
       if (matchState.homePossession > matchState.awayPossession) {
         matchState.homePasses += 3 + _random.nextInt(5);
         matchState.awayPasses += 1 + _random.nextInt(3);
-      } else {
+      } else if (matchState.homePossession < matchState.awayPossession) {
         matchState.awayPasses += 3 + _random.nextInt(5);
         matchState.homePasses += 1 + _random.nextInt(3);
+      } else {
+        matchState.homePasses += 2 + _random.nextInt(4);
+        matchState.awayPasses += 2 + _random.nextInt(4);
       }
 
       // Callback para actualizar UI
@@ -384,8 +390,6 @@ class MatchEngine implements MatchService {
     Future<bool> Function()? shouldPause,
     bool Function()? useFastMode,
   }) async {
-    final startMinute = halfNumber == 1 ? 45 : 90;
-
     for (int extraMinute = 1; extraMinute <= extraMinutes; extraMinute++) {
       // FIX-AUDIT-A7(sim): pausa real también en el descuento.
       if (shouldPause != null) {
@@ -394,17 +398,25 @@ class MatchEngine implements MatchService {
         }
       }
 
-      // FIX-MINUTOS-DUPLICADOS: el descuento de la PRIMERA parte se registra
-      // en el minuto 45 (convención '45+X' de las bases de datos futbolísticas).
-      // Antes currentMinute = 45 + extraMinute producía minutos 46..50 que
-      // COLISIONABAN con el inicio de la segunda parte (46..90): el timeline
-      // tenía dos eventos distintos con el mismo minuto.
-      matchState.currentMinute = halfNumber == 1 ? 45 : startMinute + extraMinute;
+      // FIX-MINUTOS-DUPLICADOS + STOPPAGE-SYMMETRY-FIX: el descuento se
+      // registra en el minuto de cierre de CADA parte (45 en la 1ª, 90 en la
+      // 2ª), convención '45+X'/'90+X' de las bases de datos futbolísticas.
+      // Antes la 1ª parte colapsaba en 45 pero la 2ª usaba minutos literales
+      // 91-95: eventos "fuera de partido" para cualquier consumidor que
+      // trate el 90 como fin del encuentro.
+      matchState.currentMinute = halfNumber == 1 ? 45 : 90;
 
       // Probabilidad reducida de eventos en tiempo extra
       if (_calculator.rollEvent(0.3)) {
-        // 30% de eventos en extra time
-        final isHomeAttack = _random.nextBool();
+        // STOPPAGE-FIX: el ataque del descuento se pondera por posesión
+        // (antes moneda al 50%: un equipo dominado atacaba igual que el
+        // dominante). Sin datos de posesión exactos por minuto, el reparto
+        // home/away de goles esperados es un buen proxy.
+        final total = matchState.homePossession + matchState.awayPossession;
+        final homeShare = total > 0
+            ? matchState.homePossession / total
+            : 0.5;
+        final isHomeAttack = _random.nextDouble() < homeShare;
         await _processAttack(
           matchState: matchState,
           attackingSide: isHomeAttack ? 'home' : 'away',
@@ -532,8 +544,10 @@ class MatchEngine implements MatchService {
             attackingAvailable,
             'delantero',
           );
-          final playerId =
-              '${attackingTeam.id}_${player.name.replaceAll(' ', '_')}';
+          // EVENT-ID-FIX: usar el id REAL del jugador. Antes el id de evento
+          // era 'teamId_Nombre_Apellido': dos homónimos en un plantel
+          // compartían estado (goles al equivocado, doble amarilla cruzada).
+          final playerId = player.id;
 
           final event = MatchEvent(
             minute: matchState.currentMinute,
@@ -557,7 +571,7 @@ class MatchEngine implements MatchService {
               .toList();
           if (gkList.isNotEmpty) {
             final gk = gkList.first;
-            final gkId = '${defendingTeam.id}_${gk.name.replaceAll(' ', '_')}';
+            final gkId = gk.id; // EVENT-ID-FIX: id real, no nombre.
 
             final event = MatchEvent(
               minute: matchState.currentMinute,
@@ -580,8 +594,7 @@ class MatchEngine implements MatchService {
         attackingAvailable,
         'delantero',
       );
-      final playerId =
-          '${attackingTeam.id}_${player.name.replaceAll(' ', '_')}';
+      final playerId = player.id; // EVENT-ID-FIX: id real, no nombre.
 
       // Crear evento de corner
       final event = MatchEvent(
@@ -623,17 +636,18 @@ class MatchEngine implements MatchService {
     if (available.isEmpty) return;
     final scorer = _calculator.selectRandomPlayer(available, 'delantero');
 
-    final scorerId = '${team.id}_${scorer.name.replaceAll(' ', '_')}';
+    // EVENT-ID-FIX: id real del jugador (homónimos ya no colisionan).
+    final scorerId = scorer.id;
 
     // Asistencia (70% de los goles tienen asistencia)
     String? assisterId;
     if (_calculator.rollEvent(0.7)) {
       final otherPlayers = available
-          .where((p) => p.name != scorer.name)
+          .where((p) => p.id != scorer.id)
           .toList();
       if (otherPlayers.isNotEmpty) {
         final assister = _calculator.selectRandomPlayer(otherPlayers, 'medio');
-        assisterId = '${team.id}_${assister.name.replaceAll(' ', '_')}';
+        assisterId = assister.id; // EVENT-ID-FIX.
       }
     }
 
@@ -682,7 +696,7 @@ class MatchEngine implements MatchService {
     // Falta (20% de probabilidad por ataque)
     if (_calculator.rollEvent(0.2)) {
       final player = _calculator.selectRandomPlayer(available, 'defensa');
-      final playerId = '${team.id}_${player.name.replaceAll(' ', '_')}';
+      final playerId = player.id; // EVENT-ID-FIX: id real, no nombre.
 
       // Crear evento de falta
       final event = MatchEvent(
@@ -707,7 +721,7 @@ class MatchEngine implements MatchService {
     // Tarjeta amarilla (5% de probabilidad)
     if (_calculator.rollEvent(0.05)) {
       final player = _calculator.selectRandomPlayer(available, 'defensa');
-      final playerId = '${team.id}_${player.name.replaceAll(' ', '_')}';
+      final playerId = player.id; // EVENT-ID-FIX: id real, no nombre.
 
       final playerState = matchState.getPlayerState(playerId);
       // MEC-P4-05-FIX: la 2ª amarilla expulsa (antes solo re-escribía
@@ -738,7 +752,7 @@ class MatchEngine implements MatchService {
     // Tarjeta roja (0.5% de probabilidad)
     if (_calculator.rollEvent(0.005)) {
       final player = _calculator.selectRandomPlayer(available, 'defensa');
-      final playerId = '${team.id}_${player.name.replaceAll(' ', '_')}';
+      final playerId = player.id; // EVENT-ID-FIX: id real, no nombre.
 
       final event = MatchEvent(
         minute: matchState.currentMinute,
@@ -771,7 +785,7 @@ class MatchEngine implements MatchService {
     // tiempo extra por lesiones de _calculateExtraTime nunca aplicaba.
     if (_calculator.rollEvent(0.02)) {
       final player = available[_random.nextInt(available.length)];
-      final playerId = '${team.id}_${player.name.replaceAll(' ', '_')}';
+      final playerId = player.id; // EVENT-ID-FIX: id real, no nombre.
 
       // No lesionar a quien ya está expulsado/lesionado.
       final state = matchState.getPlayerState(playerId);
@@ -826,7 +840,7 @@ class MatchEngine implements MatchService {
       // solo se excluían expulsados/lesionados en el propio encuentro, así
       // que un jugador con isInjured=true podía salir en las jugadas y marcar.
       if (p.isInjured) return false;
-      final id = '${team.id}_${p.name.replaceAll(' ', '_')}';
+      final id = p.id; // EVENT-ID-FIX: id real, no nombre.
       final state = matchState.playerStates[id];
       if (state == null) return true;
       return !state.redCard && !state.injuredInMatch;

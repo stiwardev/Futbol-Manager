@@ -818,9 +818,24 @@ class YouthAcademyManager {
 
     // Crecimiento final
     final growth = (baseGrowth * (1 + academyBonus) * potentialPenalty);
+    // GROWTH-ROUND-FIX: redondeo ESTOCÁSTICO. Antes `growth.round()` descartaba
+    // el decimal en CADA tick: con developmentSpeed 3-12 el growth típico era
+    // 0.3-0.6 en canteras nivel 1-2 → redondeaba a 0 jornada tras jornada y
+    // esos canteranos quedaban CONGELADOS para siempre (lotería al crearlos).
+    // El estocástico convierte la parte fraccionaria en probabilidad: +0.4
+    // sube un 40% de las veces → el crecimiento ESPERADO es idéntico al
+    // fraccional, sin migración de esquema.
+    final int growthInt;
+    final whole = growth.floor();
+    final fraction = growth - whole;
+    if (_random.nextDouble() < fraction) {
+      growthInt = whole + 1;
+    } else {
+      growthInt = whole;
+    }
     final newRating = min(
       prospect.potentialRating,
-      prospect.currentRating + growth.round(),
+      prospect.currentRating + growthInt,
     );
 
     // Calcular % listo para promoción (80% = listo)
@@ -888,6 +903,12 @@ class YouthAcademyManager {
       salary: salary,
       marketValue: marketValue,
       transferStatus: null, // Disponible para venta
+      // SIGNING-OBJ-FIX: yearsAtClub = 1 al promocionar. El objetivo
+      // "fichajes estrella" cuenta `rating >= 85 && yearsAtClub == 0`: sin
+      // esto, un canterano promovido con rating alto se contaba como
+      // FICHAJE. Con 1 queda excluido (y la leyenda de club sigue midiendo
+      // >= 5 años sin verse afectada).
+      yearsAtClub: 1,
     );
 
     // OBJ-FIX: registrar la promoción para que los objetivos "Promover N
@@ -918,10 +939,12 @@ class YouthAcademyManager {
   /// Vende un prospecto a otro club
   /// Genera ingresos según potential, edad y desarrollo
   ///
-  /// BALANCEO: Penalizaciones anti-exploit
-  /// - Menor de 18 sin desarrollo (0-20%): -96% → ~$200K máx (pérdida vs $1M scouting)
-  /// - 18 años sin desarrollo: -93% → ~$350K máx
-  /// - 19+ años sin desarrollo: -90% → ~$500K máx
+  /// BALANCEO (DOC-SYNC): penalizaciones anti-exploit. Los importes reales
+  /// dependen del scoutBonus (hasta 1.65 con ojeador top), así que los
+  /// techos aproximados con ojeador de nivel alto son:
+  /// - Menor de 18 sin desarrollo (0-20%): ~€450K máx (pérdida vs €1M scouting)
+  /// - 18 años sin desarrollo: ~€330K máx
+  /// - 19+ años sin desarrollo: ~€470K máx
   /// - En desarrollo (20-60%): -50% a -10% valor (empezar a recuperar)
   /// - Desarrollado (60-80%): valor creciente
   /// - Listo para equipo (80-100%): Valor completo

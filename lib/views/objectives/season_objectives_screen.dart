@@ -32,12 +32,11 @@ class _SeasonObjectivesScreenState extends State<SeasonObjectivesScreen> {
 
       if (!context.mounted) return;
 
-      // Formatear monto
-      final formattedAmount = rewardAmount >= 1000000
-          ? '€${(rewardAmount / 1000000).toStringAsFixed(1)}M'
-          : rewardAmount >= 1000
-          ? '€${(rewardAmount / 1000).toStringAsFixed(0)}K'
-          : '€$rewardAmount';
+      // REWARD-UNITS-FIX: claimReward devuelve MILLONES enteros (garantía
+      // documentada en objectives_repository: €800K → 1, €2.5M → 3). El
+      // formato anterior trataba el valor como EUROS: +€15M mostraba
+      // "+€15.0 añadidos".
+      final formattedAmount = '€${rewardAmount}M';
 
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(

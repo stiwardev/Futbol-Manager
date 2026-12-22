@@ -35,13 +35,21 @@ class GameClock {
   /// Fecha "actual" del juego para una jornada dada.
   static DateTime now({String? currentSeason, required int currentGameweek}) {
     final gw = currentGameweek < 1 ? 1 : currentGameweek;
-    return seasonStart(currentSeason).add(Duration(days: (gw - 1) * daysPerGameweek));
+    // Avanzar fechas civiles evita perder un día al cambiar el horario.
+    return DateTime(
+      seasonStartYear(currentSeason),
+      seasonStartMonth,
+      seasonStartDay + (gw - 1) * daysPerGameweek,
+    );
   }
 
   /// Igual que [now] pero formateada 'yyyy-MM-dd' (formato usado por
   /// contracts.startDate y news.publishDate).
   static String isoDate({String? currentSeason, required int currentGameweek}) {
-    final d = now(currentSeason: currentSeason, currentGameweek: currentGameweek);
+    final d = now(
+      currentSeason: currentSeason,
+      currentGameweek: currentGameweek,
+    );
     final mm = d.month.toString().padLeft(2, '0');
     final dd = d.day.toString().padLeft(2, '0');
     return '${d.year}-$mm-$dd';
@@ -49,7 +57,16 @@ class GameClock {
 
   /// Jornada a la que pertenece una fecha dentro de la temporada (1-based).
   static int gameweekForDate(String? season, DateTime date) {
-    final days = date.difference(seasonStart(season)).inDays;
+    final start = DateTime.utc(
+      seasonStartYear(season),
+      seasonStartMonth,
+      seasonStartDay,
+    );
+    final days = DateTime.utc(
+      date.year,
+      date.month,
+      date.day,
+    ).difference(start).inDays;
     if (days < 0) return 1;
     return (days ~/ daysPerGameweek) + 1;
   }

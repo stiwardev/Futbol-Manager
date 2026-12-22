@@ -76,6 +76,31 @@ class _DashboardScreenState extends State<DashboardScreen> {
 
   StreamSubscription<db.GameState?>? _gameStateSubscription;
 
+  // STREAMS-CACHE-FIX: los StreamBuilder creaban el stream INLINE en build →
+  // cada setState recreaba la instancia del stream y StreamBuilder se
+  // resuscribía (primer frame sin datos: parpadeo de €50M / "0 Jugadores").
+  // Se cachean como campos, mismo patrón que los FUTURES-CACHE de arriba.
+  Stream<db.GameState?>? _gameStateStream;
+  String? _squadStreamTeamId;
+  Stream<List<db.Player>>? _squadStream;
+
+  Stream<db.GameState?> _resolveGameStateStream() {
+    final dataManager = DataManagerProvider.of(context);
+    return _gameStateStream ??= dataManager.gameStateRepository.watchGameState();
+  }
+
+  Stream<List<db.Player>> _resolveSquadStream(String? teamId) {
+    if (teamId == null || teamId.isEmpty) return const Stream.empty();
+    if (_squadStreamTeamId != teamId || _squadStream == null) {
+      _squadStreamTeamId = teamId;
+      _squadStream = DataManagerProvider.of(
+        context,
+      ).playerRepository.watchPlayersByTeam(teamId);
+    }
+    return _squadStream!;
+  }
+
+
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
@@ -378,12 +403,10 @@ class _DashboardScreenState extends State<DashboardScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final dataManager = DataManagerProvider.of(context);
-
     return Material(
       color: AppColors.background(context),
       child: StreamBuilder<db.GameState?>(
-        stream: dataManager.gameStateRepository.watchGameState(),
+        stream: _resolveGameStateStream(),
         builder: (context, snapshot) {
           if (snapshot.hasError) {
             return Center(
@@ -1102,11 +1125,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
           physics: const NeverScrollableScrollPhysics(),
           children: [
             StreamBuilder<List<db.Player>>(
-              stream: gameState?.teamId != null
-                  ? dataManager.playerRepository.watchPlayersByTeam(
-                      gameState!.teamId!,
-                    )
-                  : const Stream.empty(),
+              stream: _resolveSquadStream(gameState?.teamId),
               builder: (context, snap) {
                 final count = snap.data?.length ?? 0;
                 const maxSquad = 30;

@@ -44,20 +44,26 @@ class ScoutingService {
         actualPotential,
         potentialVariance,
       );
-      final estimatedPotentialMax =
+      // SCOUT-CAP-FIX: el máximo estimado NUNCA supera 99 (antes podía
+      // mostrar 104 y la recomendación era sistemáticamente optimista).
+      var estimatedPotentialMax =
           estimatedPotentialMin + (accuracyVariance ~/ 2);
+      if (estimatedPotentialMax > 99) estimatedPotentialMax = 99;
 
       // Injury risk assessment
       final injuryRisk = _assessInjuryRisk(player, scoutSkill);
 
       // Market value estimate
+      // SCOUT-VARIANCE-FIX: la varianza de valor era accuracyVariance*0.15
+      // redondeado → 0-2%: estimaciones prácticamente exactas siempre. Se
+      // usa un porcentaje real de incertidumbre ±(varianza del ojeador)%.
+      final valueUncertaintyPct =
+          _calculateAccuracyVariance(scoutSkill).clamp(3, 20).toDouble();
       final actualValue = player.marketValue;
-      final valueVariance = (accuracyVariance * 0.15)
-          .round(); // 15% of variance
-      final estimatedValue =
-          (actualValue *
-                  (1 + (_random.nextDouble() - 0.5) * 2 * valueVariance / 100))
-              .toInt();
+      final estimatedValue = (actualValue *
+              (1 +
+                  (_random.nextDouble() - 0.5) * 2 * valueUncertaintyPct / 100))
+          .toInt();
 
       // Personality hints (more vague if scout skill low)
       final personalityHints = _getPersonalityHints(playerId, scoutSkill);

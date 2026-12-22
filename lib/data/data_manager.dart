@@ -64,10 +64,31 @@ class DataManager {
 
   bool _initialized = false;
 
+  /// INIT-TOCTOU-FIX: promesa de inicialización memorizada. Antes el guard
+  /// `if (_initialized) return` era síncrono: dos llamadas concurrentes
+  /// pasaban ambas el check antes del primer await y la SEGUNDA recreaba la
+  /// BD, filtrando la conexión de la primera. Con el Future cacheado, las
+  /// llamadas concurrentes comparten la MISMA inicialización.
+  Future<void>? _initFuture;
+
   // ── Initialize ────────────────────────────────────────────────────────────────
 
-  Future<void> initialize() async {
-    if (_initialized) return;
+  Future<void> initialize() {
+    if (_initialized) return Future.value();
+    return _initFuture ??= () async {
+      try {
+        await _doInitialize();
+      } catch (e) {
+        // INIT-TOCTOU-FIX: no cachear FALLOS. El botón Reintentar de
+        // ErrorApp re-ejecuta main() y debe poder lanzar una inicialización
+        // nueva en lugar de recibir el mismo error cacheado para siempre.
+        _initFuture = null;
+        rethrow;
+      }
+    }();
+  }
+
+  Future<void> _doInitialize() async {
 
     // Initialize database
     // In test mode each DataManager.test() gets its own isolated connection
@@ -395,6 +416,9 @@ class DataManager {
   /// "database closed" → bucle infinito de ErrorApp.
   Future<void> dispose() async {
     _initialized = false;
+    // INIT-TOCTOU-FIX: permitir que un initialize() posterior (reinicio)
+    // lance una inicialización nueva en vez de reutilizar la promesa vieja.
+    _initFuture = null;
     try {
       await _database.close();
     } finally {

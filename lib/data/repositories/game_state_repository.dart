@@ -68,10 +68,16 @@ class GameStateRepository {
 
     await operationLock.acquire('gamestate_update_$userId', () async {
       try {
-        // ✅ VALIDAR VIAJ ANTES - NO permitir fondos negativos silenciosamente
+        // SOFT-LOCK-FIX: permitir deuda acumulada hasta -99999M, coherente
+        // con adjustFunds(min: -99999) del FIX-FIN-DEUDA. Antes se rechazaba
+        // cualquier negativo y el rollover de fin de temporada (que escribe
+        // deuda + premio vía saveGameState) lanzaba excepción → rollback
+        // total → partida atrapada para siempre en la pantalla de fin de
+        // temporada cuando el premio no cubría la deuda.
         BusinessValidator.validateFundsChange(
           currentFunds: 0,
           newFunds: fundsMillions,
+          min: -99999,
         );
 
         final existing = await _database.getGameState(userId);
@@ -233,18 +239,12 @@ class GameStateRepository {
 
       final existing = await getGameState();
       if (existing == null) {
-        // En caso de crear nuevo, validar fondos
-        BusinessValidator.validateRange(
-          value: newFunds,
-          min: 0,
-          max: 999,
-          fieldName: 'Fondos',
-        );
-
-        await saveGameState(
-          fundsMillions: newFunds,
-          energyPct: 92,
-          approvalPct: 88,
+        // FIX-AUDIT-H3.3 (residual): no fabricar un GameState con energía y
+        // aprobación inventadas (92%/88%). Sin partida inicializada la
+        // operación se ignora, igual que updateEnergy/updateApproval.
+        AppLogger.error(
+          'updateFunds sin partida inicializada: operación ignorada',
+          code: 'GAMESTATE_NOT_INITIALIZED',
         );
         return;
       }
@@ -255,9 +255,11 @@ class GameStateRepository {
         final fresh = await _database.getGameState(userId) ?? existing;
 
         // ✅ VALIDACIÓN PREVENTIVA contra el estado más reciente
+        // SOFT-LOCK-FIX: mismo suelo de deuda que saveGameState/adjustFunds.
         BusinessValidator.validateFundsChange(
           currentFunds: fresh.fundsMillions,
           newFunds: newFunds,
+          min: -99999,
         );
         AppLogger.logValidationPassed(
           validationType: 'FundsChange',
@@ -293,9 +295,10 @@ class GameStateRepository {
   /// escribe dentro del mismo lock (antes los flujos de compra/venta leían
   /// fuera, computaban el nuevo absoluto tras varios awaits y lo escribían
   /// con saveGameState → dos operaciones concurrentes pisaban fondos y se
-  /// podía crear dinero). [min] acota el resultado inferior (0 por defecto).
+  /// podía crear dinero). [min] permite fijar el suelo explícitamente. Por defecto un ingreso
+  /// amortiza la deuda sin condonarla y un gasto no puede aumentarla.
   /// Retorna los fondos finales aplicados.
-  Future<int> adjustFunds(int deltaMillions, {int min = 0, int max = 99999}) async {
+  Future<int> adjustFunds(int deltaMillions, {int? min, int max = 99999}) async {
     final userId = _firebaseService.localUserId;
     if (userId == null) {
       AppLogger.throwEntityNotFound(
@@ -309,7 +312,9 @@ class GameStateRepository {
       final existing = await _database.getGameState(userId);
       if (existing == null) return; // Sin partida: nada que ajustar.
 
-      applied = (existing.fundsMillions + deltaMillions).clamp(min, max);
+      final funds = existing.fundsMillions;
+      final floor = min ?? (funds < 0 ? funds : 0);
+      applied = (funds + deltaMillions).clamp(floor, max);
 
       await _database.updateGameState(
         db.GameStatesCompanion(
@@ -325,6 +330,49 @@ class GameStateRepository {
     });
 
     return applied;
+  }
+
+  /// FIN-PURCHASE-FIX: deducción de fondos para compras con validación de
+  /// saldo DENTRO del mismo lock (patrón DAT-13b). Antes
+  /// FinancialEngine.processPlayerPurchase hacía read-modify-write con valor
+  /// absoluto: leía el estado fuera del lock y escribía `funds - coste`, así
+  /// que una venta/ajuste concurrente entre lectura y escritura quedaba pisado
+  /// (o se creaba dinero). Retorna true si se dedujo el importe completo,
+  /// false si no había saldo suficiente o no hay partida inicializada.
+  Future<bool> tryDeductFunds(int amountMillions) async {
+    if (amountMillions < 0) {
+      throw ArgumentError('amountMillions debe ser >= 0');
+    }
+    final userId = _firebaseService.localUserId;
+    if (userId == null) {
+      AppLogger.throwEntityNotFound(
+        entityId: 'local_user',
+        entityType: 'LocalDB',
+      );
+    }
+
+    var success = false;
+    await operationLock.acquire('gamestate_update_$userId', () async {
+      final existing = await _database.getGameState(userId);
+      if (existing == null) return; // Sin partida: nada que deducir.
+
+      if (existing.fundsMillions < amountMillions) return; // Saldo insuficiente.
+
+      await _database.updateGameState(
+        db.GameStatesCompanion(
+          id: drift.Value(existing.id),
+          userId: drift.Value(userId),
+          fundsMillions: drift.Value(existing.fundsMillions - amountMillions),
+          createdAt: drift.Value(existing.createdAt),
+          updatedAt: drift.Value(DateTime.now()),
+          isSynced: const drift.Value(false),
+          version: drift.Value(existing.version + 1),
+        ),
+      );
+      success = true;
+    });
+
+    return success;
   }
 
   // ── Update Energy ─────────────────────────────────────────────────────────
@@ -432,8 +480,10 @@ class GameStateRepository {
 
   // ── Sync Game State ───────────────────────────────────────────────────────
 
-  Future<void> syncGameState() async {
-  }
+  /// OFFLINE-ONLY: no-op intencional. La app es 100% local (SQLite); las
+  /// filas marcan isSynced=false / version+1 de cara a una futura sincronía
+  /// cloud que hoy no existe. No implementar hasta haber backend real.
+  Future<void> syncGameState() async {}
 
   // ══════════════════════════════════════════════════════════════════════════
   // FASE 3: Inicialización de Temporada
@@ -451,8 +501,17 @@ class GameStateRepository {
     required String leagueName,
     required FixtureGenerator fixtureGenerator,
   }) async {
+    // SEASON-ROLLBACK-FIX: si la generación de fixtures falla DESPUÉS de crear
+    // el GameState, antes quedaba una partida "activa" (teamId/leagueId/GW1)
+    // sin calendario → el menú la consideraba reanudable pero no había
+    // partidos y la selección de equipo quedaba bloqueada. Si el estado lo
+    // creamos en esta llamada, se elimina al fallar.
+    String? userId;
+    bool createdHere = false;
     try {
       AppLogger.info('🏁 Inicializando temporada para $teamName...');
+
+      userId = _firebaseService.localUserId;
 
       // Obtener el presupuesto real del equipo seleccionado
       final team = await (_database.select(
@@ -472,6 +531,9 @@ class GameStateRepository {
 
       // 1. Crear GameState inicial
       AppLogger.info('💾 Creando GameState inicial...');
+      final preExisting = userId == null
+          ? null
+          : await _database.getGameState(userId);
       await saveGameState(
         fundsMillions: teamBudget, // Presupuesto del equipo seleccionado
         energyPct: 100,
@@ -493,26 +555,35 @@ class GameStateRepository {
         fanSatisfaction: 75,
         triggerSync: false,
       );
+      createdHere = preExisting == null;
       AppLogger.info('✅ GameState creado exitosamente');
 
       // 2. Generar fixtures de temporada
-      AppLogger.info('📅 Generando fixtures de temporada...');
-      final fixturesCreated = await fixtureGenerator.generateSeasonFixtures(
-        leagueId: leagueId,
-        season: '2024/2025',
-      );
-
-      if (fixturesCreated <= 0) {
-        AppLogger.error(
-          '❌ No se crearon fixtures - retornando false',
-          code: 'NO_FIXTURES_CREATED',
+      bool succeeded = false;
+      try {
+        AppLogger.info('📅 Generando fixtures de temporada...');
+        final fixturesCreated = await fixtureGenerator.generateSeasonFixtures(
+          leagueId: leagueId,
+          season: '2024/2025',
         );
-        return false;
-      }
 
-      AppLogger.info('✅ $fixturesCreated fixtures creados exitosamente');
-      AppLogger.logInitialization('Season Initialization', success: true);
-      return true;
+        if (fixturesCreated <= 0) {
+          AppLogger.error(
+            '❌ No se crearon fixtures - retornando false',
+            code: 'NO_FIXTURES_CREATED',
+          );
+          return false;
+        }
+
+        AppLogger.info('✅ $fixturesCreated fixtures creados exitosamente');
+        succeeded = true;
+        AppLogger.logInitialization('Season Initialization', success: true);
+        return true;
+      } finally {
+        if (!succeeded && createdHere && userId != null) {
+          await _deleteGameStateQuietly(userId);
+        }
+      }
     } on GameBusinessException catch (e) {
       AppLogger.error(
         'Error de negocio en initializeSeason: ${e.message}',
@@ -589,10 +660,12 @@ class GameStateRepository {
     // cambios parciales de fondos/posición (finanzas, club, ofertas, jornada)
     // NUNCA subían al cloud y corrían contra el saveGameState absoluto.
     await operationLock.acquire('gamestate_update_$userId', () async {
-      // Validar fondos nunca negativos
+      // SOFT-LOCK-FIX: suelo de deuda coherente con FIX-FIN-DEUDA (-99999M).
+      // Antes cualquier negativo se clampeaba a 0 en silencio, borrando la
+      // deuda acumulada que el motor financiero sí permite.
       if (gameState.fundsMillions.present &&
-          gameState.fundsMillions.value < 0) {
-        gameState = gameState.copyWith(fundsMillions: drift.Value(0));
+          gameState.fundsMillions.value < -99999) {
+        gameState = gameState.copyWith(fundsMillions: drift.Value(-99999));
       }
 
       final existing = await _database.getGameState(userId);
@@ -611,7 +684,11 @@ class GameStateRepository {
   /// Calcula la reputación del club basado en el rating del equipo
   /// Esto se usa al inicializar una nueva partida
   int _calculateClubReputation(int teamRating) {
-    if (teamRating >= 85) return 90 + (teamRating - 85); // 90-95 para élite
+    // REP-CLAMP-FIX: la rama élite devolvía 101-104 para ratings 96-99
+    // (reputación es un porcentaje 0-100). Techo en 100.
+    if (teamRating >= 85) {
+      return (90 + (teamRating - 85)).clamp(90, 100); // 90-100 para élite
+    }
     if (teamRating >= 80) {
       return 80 + (teamRating - 80); // 80-89 para muy buenos
     }
@@ -620,4 +697,23 @@ class GameStateRepository {
     if (teamRating >= 65) return 50 + (teamRating - 65); // 50-59 para modestos
     return 40 + (teamRating - 60).clamp(0, 9); // 40-49 para pequeños
   }
+
+  /// SEASON-ROLLBACK-FIX: elimina el GameState del usuario sin propagar el
+  /// error (se usa como limpieza tras un fallo; el error original manda).
+  Future<void> _deleteGameStateQuietly(String userId) async {
+    try {
+      await (_database.delete(
+        _database.gameStates,
+      )..where((tbl) => tbl.userId.equals(userId))).go();
+      AppLogger.info('🧹 GameState eliminado por rollback de initializeSeason');
+    } catch (e, st) {
+      AppLogger.error(
+        'No se pudo revertir el GameState tras fallo de initializeSeason',
+        exception: e,
+        stackTrace: st,
+        code: 'INIT_SEASON_ROLLBACK_FAIL',
+      );
+    }
+  }
 }
+

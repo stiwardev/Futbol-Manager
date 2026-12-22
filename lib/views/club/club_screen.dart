@@ -375,32 +375,49 @@ class _ClubScreenState extends State<ClubScreen> {
       final newLevel = facility.level + 1;
       await dataManager.gameStateRepository.adjustFunds(-cost);
 
-      // Registrar gasto para que Finanzas refleje la mejora.
-      await dataManager.transactionRepository.createTransaction(
-        type: 'expense',
-        category: 'club_upgrade',
-        amount: cost.toDouble(),
-        description: 'Mejora ${cfg.name} a Nivel $newLevel',
-        relatedEntityId: facility.id,
-        transactionDate: DateTime.now(),
-      );
+      try {
+        // Registrar gasto para que Finanzas refleje la mejora.
+        await dataManager.transactionRepository.createTransaction(
+          type: 'expense',
+          category: 'club_upgrade',
+          amount: cost.toDouble(),
+          description: 'Mejora ${cfg.name} a Nivel $newLevel',
+          relatedEntityId: facility.id,
+        );
 
-      // 2. Then upgrade the facility
-      final newCapacity = cfg.baseCapacity > 0
-          ? cfg.capacityAt(newLevel)
-          : facility.capacity;
-      final nextCost = cfg.costForLevel(newLevel);
+        // 2. Then upgrade the facility
+        final newCapacity = cfg.baseCapacity > 0
+            ? cfg.capacityAt(newLevel)
+            : facility.capacity;
+        final nextCost = cfg.costForLevel(newLevel);
 
-      await dataManager.facilitiesRepository.updateFacility(
-        facility.id,
-        level: newLevel,
-        status: 'operational',
-        capacity: newCapacity,
-        upgradeCostMillions: nextCost,
-        nextLevelBenefit: nextCost != null
-            ? cfg.benefitAt(newLevel)
-            : 'Nivel máximo',
-      );
+        await dataManager.facilitiesRepository.updateFacility(
+          facility.id,
+          level: newLevel,
+          status: 'operational',
+          capacity: newCapacity,
+          upgradeCostMillions: nextCost,
+          nextLevelBenefit: nextCost != null
+              ? cfg.benefitAt(newLevel)
+              : 'Nivel máximo',
+        );
+      } catch (e) {
+        // CLUB-REFUND-FIX: reembolso con asiento compensatorio si la mejora
+        // falla DESPUÉS del cobro. Antes el catch exterior solo mostraba
+        // snackbar: dinero descontado, gasto registrado y SIN mejora ni
+        // reembolso (mismo patrón que Infraestructura ya resolvía).
+        try {
+          await dataManager.gameStateRepository.adjustFunds(cost);
+          await dataManager.transactionRepository.createTransaction(
+            type: 'income',
+            category: 'club_upgrade',
+            amount: cost.toDouble(),
+            description: 'Reembolso: fallo al mejorar ${cfg.name}',
+            relatedEntityId: facility.id,
+          );
+        } catch (_) {}
+        rethrow;
+      }
 
       // 3. Refresh UI
       await _refreshFacilities();

@@ -867,9 +867,8 @@ class MatchRepository {
   /// R10-FIX: persiste estadísticas de carrera a partir de los eventos del
   /// partido (goles, asistencias y apariciones por jugador).
   ///
-  /// Los eventos del motor usan ids compuestos 'teamId_Nombre_Apellido'
-  /// (match_engine: '${team.id}_${player.name.replaceAll(' ', '_')}'), así
-  /// que se resuelven contra la plantilla real por el mismo esquema.
+  /// EVENT-ID-FIX: los eventos del motor llevan el id REAL del jugador
+  /// (player.id), así que la resolución es una búsqueda directa por PK.
   /// Limitación conocida: solo cuentan apariciones los jugadores con al
   /// menos un evento (los porteros sin intervenciones no se marcan).
   Future<void> _persistCareerStats(MatchResult result) async {
@@ -888,11 +887,12 @@ class MatchRepository {
         _database.players,
       )..where((t) => t.teamId.equals(result.awayTeamId))).get();
 
+      // EVENT-ID-FIX: los eventos ahora llevan el id REAL del jugador (antes
+      // 'teamId_Nombre_Apellido': dos homónimos en un plantel compartían
+      // clave → goles/asistencias/lesiones atribuidas al equivocado).
       final playersByEventId = <String, db.Player>{
-        for (final p in homePlayers)
-          '${result.homeTeamId}_${p.name.replaceAll(' ', '_')}': p,
-        for (final p in awayPlayers)
-          '${result.awayTeamId}_${p.name.replaceAll(' ', '_')}': p,
+        for (final p in homePlayers) p.id: p,
+        for (final p in awayPlayers) p.id: p,
       };
 
       final goals = <String, int>{};
@@ -969,11 +969,10 @@ class MatchRepository {
         _database.players,
       )..where((t) => t.teamId.equals(result.awayTeamId))).get();
 
+      // EVENT-ID-FIX: clave por id real del jugador (ver _persistCareerStats).
       final playersByEventId = <String, db.Player>{
-        for (final p in homePlayers)
-          '${result.homeTeamId}_${p.name.replaceAll(' ', '_')}': p,
-        for (final p in awayPlayers)
-          '${result.awayTeamId}_${p.name.replaceAll(' ', '_')}': p,
+        for (final p in homePlayers) p.id: p,
+        for (final p in awayPlayers) p.id: p,
       };
 
       final injuredIds = <String>{};

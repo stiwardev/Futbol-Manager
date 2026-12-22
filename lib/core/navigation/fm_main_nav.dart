@@ -5,6 +5,7 @@ import '../../views/match/live_match_screen.dart';
 import '../../views/season/season_end_screen.dart';
 import '../../data/data_manager.dart';
 import '../../data/local/database.dart' as db;
+import '../services/time_manager.dart';
 
 class FmMainNav {
   static const int home = 0;
@@ -118,6 +119,44 @@ class FmMainNav {
         return;
       }
 
+      /// TEM-09-RECOVERY: true si el partido del usuario de la jornada actual
+      /// ya está 'finished' pero quedan partidos sin jugar en la semana → la
+      /// app murió entre saveMatchResult y "Continuar" y advanceGameweek
+      /// nunca corrió. Es el estado que el guard TEM-09 convertía en
+      /// soft-lock permanente.
+      Future<bool> weekStuckAfterUserMatch() async {
+        if (leagueId == null || leagueId.isEmpty) return false;
+        final gwMatches =
+            await dataManager.matchRepository.getMatchesByGameweek(
+          leagueId,
+          gameState.currentGameweek,
+        );
+        if (gwMatches.isEmpty) return false;
+        final own = gwMatches
+            .where((m) => m.homeTeamId == teamId || m.awayTeamId == teamId)
+            .toList();
+        final userPlayed =
+            own.isNotEmpty && own.every((m) => m.status == 'finished');
+        final pendingLeft = gwMatches.any((m) => m.status != 'finished');
+        return userPlayed && pendingLeft;
+      }
+
+      /// TEM-09-RECOVERY: completa el avance de jornada pendiente con el
+      /// mismo pipeline oficial (TimeManager.advanceGameweek). Idempotente
+      /// para partidos CPU (solo simula los 'scheduled') y para standings
+      /// (TEM-03-FIX reaplica solo los no aplicados).
+      Future<bool> completeStuckAdvance() async {
+        try {
+          await TimeManager.fromDataManager(dataManager).advanceGameweek();
+          return true;
+        } catch (e) {
+          errorMessage =
+              'La jornada anterior quedó a medio procesar y no se pudo '
+              'completar automáticamente.\n\nDetalles: $e';
+          return false;
+        }
+      }
+
       // Obtener próximo partido
       final nextMatch = await dataManager.matchRepository.getNextMatchForTeam(
         teamId,
@@ -132,6 +171,13 @@ class FmMainNav {
         // atascada para siempre (soft-lock).
         final currentGameweek = gameState.currentGameweek;
         if (currentGameweek >= 38) {
+          if (await weekStuckAfterUserMatch()) {
+            // TEM-09-RECOVERY: murió tras jugar la GW38 pero antes de
+            // Continuar: simular el resto de la jornada ANTES de abrir el
+            // resumen (si no, el rollover borra los partidos sin jugar y la
+            // tabla final queda incompleta).
+            if (!await completeStuckAdvance()) return;
+          }
           seasonEnd = true;
         } else {
           errorMessage = 'No hay partidos programados';
@@ -146,6 +192,31 @@ class FmMainNav {
       final nextGw = nextMatch.gameweek;
       final currentGw = gameState.currentGameweek;
       if (nextGw != null && nextGw != currentGw) {
+        if (await weekStuckAfterUserMatch()) {
+          // TEM-09-RECOVERY: en vez del bloqueo permanente, completar el
+          // avance pendiente y continuar con el flujo normal (la jornada ya
+          // habrá pasado a N+1).
+          if (!await completeStuckAdvance()) return;
+
+          final retryMatch = await dataManager.matchRepository
+              .getNextMatchForTeam(teamId, leagueId: leagueId);
+          if (retryMatch == null) {
+            final newGw =
+                (await dataManager.gameStateRepository.getGameState())
+                    ?.currentGameweek ??
+                currentGw;
+            if (newGw >= 38) {
+              seasonEnd = true;
+            } else {
+              errorMessage = 'No hay partidos programados';
+            }
+            return;
+          }
+          shouldNavigate = true;
+          matchToPlay = retryMatch;
+          return;
+        }
+
         errorMessage =
             'Primero avanza la jornada actual desde el partido en vivo';
         return;
@@ -201,8 +272,9 @@ class FmMainNav {
     }
 
     // Mostrar mensaje de error si existe
-    if (errorMessage != null) {
-      _showMessage(context, errorMessage);
+    final err = errorMessage;
+    if (err != null) {
+      _showMessage(context, err);
       return;
     }
 

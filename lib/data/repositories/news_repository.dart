@@ -3,6 +3,8 @@ import '../firebase/firebase_service.dart';
 import 'package:drift/drift.dart' as drift;
 import 'package:uuid/uuid.dart';
 
+import '../../core/services/game_clock.dart';
+
 class NewsRepository {
   final db.AppDatabase _database;
   final FirebaseService _firebaseService;
@@ -33,6 +35,23 @@ class NewsRepository {
     final newsId = _uuid.v4();
     final now = DateTime.now();
 
+    // CLOCK-FIX (FIX-AUDIT-RELOJ): sin fecha explícita, publicar con la
+    // FECHA DE JUEGO (temporada simulada + jornada). Antes el default era
+    // el reloj real: el feed (ordenado por publishDate DESC) mezclaba
+    // noticias de 2026 real con noticias de la temporada simulada y el
+    // orden cronológico quedaba roto.
+    DateTime effectivePublishDate = now;
+    if (publishDate != null && publishDate.isNotEmpty) {
+      try {
+        effectivePublishDate = DateTime.parse(publishDate);
+      } catch (_) {
+        // Fecha no parseable → fecha de juego.
+        effectivePublishDate = await _gameNow();
+      }
+    } else {
+      effectivePublishDate = await _gameNow();
+    }
+
     final news = db.NewsItemsCompanion(
       id: drift.Value(newsId),
       userId: drift.Value(userId),
@@ -44,9 +63,7 @@ class NewsRepository {
       relatedEntityId: drift.Value(relatedEntityId),
       isRead: drift.Value(isRead),
       priority: drift.Value(priority),
-      publishDate: drift.Value(
-        publishDate != null ? DateTime.parse(publishDate) : now,
-      ),
+      publishDate: drift.Value(effectivePublishDate),
       createdAt: drift.Value(now),
       isSynced: const drift.Value(false),
     );
@@ -54,6 +71,23 @@ class NewsRepository {
     await _database.insertNews(news);
 
     return newsId;
+  }
+
+  /// Fecha "actual" del juego derivada del estado de la partida.
+  Future<DateTime> _gameNow() async {
+    try {
+      final userId = _firebaseService.localUserId;
+      if (userId != null) {
+        final gs = await _database.getGameState(userId);
+        return GameClock.now(
+          currentSeason: gs?.currentSeason,
+          currentGameweek: gs?.currentGameweek ?? 1,
+        );
+      }
+    } catch (_) {
+      // Sin estado legible → reloj real.
+    }
+    return DateTime.now();
   }
 
   // ── Get News ──────────────────────────────────────────────────────────────

@@ -33,15 +33,25 @@ class LineupHelper {
           .toList()
         ..sort(byRatingDesc);
 
-      if (picked.length >= 11) return picked.sublist(0, 11);
+      late List<db.Player> xi;
+      if (picked.length >= 11) {
+        xi = picked.sublist(0, 11);
+      } else {
+        // Completar huecos con los mejores que no estén ya elegidos.
+        final chosenIds = picked.map((p) => p.id).toSet();
+        final fill = healthy
+            .where((p) => !chosenIds.contains(p.id))
+            .toList()
+          ..sort(byRatingDesc);
+        xi = [...picked, ...fill].take(11).toList();
+      }
 
-      // Completar huecos con los mejores que no estén ya elegidos.
-      final chosenIds = picked.map((p) => p.id).toSet();
-      final fill = healthy
-          .where((p) => !chosenIds.contains(p.id))
-          .toList()
-        ..sort(byRatingDesc);
-      return [...picked, ...fill].take(11).toList();
+      // GK-FIX: la ruta preferida antes respetaba CUALQUIER combinación: un
+      // XI guardado sin portero (o con el GK lesionado) jugaba SIN portero y
+      // en el motor gkList quedaba vacía → NUNCA había paradas. Ahora se
+      // inyecta el mejor portero sano disponible.
+      _ensureGoalkeeper(xi, healthy);
+      return xi;
     }
 
     // 2. Auto-selección por formación y rating.
@@ -111,5 +121,35 @@ class LineupHelper {
       return numbers;
     }
     return [4, 3, 3];
+  }
+
+  /// GK-FIX: garantiza al menos UN portero en el XI. Si no hay ninguno,
+  /// añade (XI incompleto) o sustituye al jugador de campo con MENOR rating
+  /// por el mejor portero sano del plantel. Si el plantel entero está sin
+  /// porteros sanos, no hay nada que hacer.
+  static void _ensureGoalkeeper(List<db.Player> xi, List<db.Player> healthy) {
+    bool isGk(db.Player p) =>
+        PositionHelper.normalizeGeneralPosition(p.position) == 'portero';
+    if (xi.any(isGk)) return;
+
+    db.Player? bestGk;
+    for (final p in healthy) {
+      if (!isGk(p)) continue;
+      if (xi.contains(p)) continue;
+      if (bestGk == null || p.rating > bestGk.rating) bestGk = p;
+    }
+    if (bestGk == null) return; // Sin GK sanos disponibles.
+
+    if (xi.length < 11) {
+      xi.add(bestGk);
+      return;
+    }
+    var worstIdx = -1;
+    for (var i = 0; i < xi.length; i++) {
+      if (isGk(xi[i])) continue;
+      if (worstIdx == -1 || xi[i].rating < xi[worstIdx].rating) worstIdx = i;
+    }
+    if (worstIdx == -1) return;
+    xi[worstIdx] = bestGk;
   }
 }

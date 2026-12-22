@@ -19,15 +19,24 @@ class BusinessValidator {
     }
   }
 
-  /// ✅ Validar cambio de fondos (nuevo monto no puede ser negativo)
+  /// ✅ Validar cambio de fondos
+  ///
+  /// SOFT-LOCK-FIX: por defecto el nuevo monto no puede ser negativo, pero
+  /// [min] permite un suelo de deuda para flujos que la admiten (coherente
+  /// con FIX-FIN-DEUDA del motor financiero: deuda acumulada hasta -99999 M).
+  /// Antes saveGameState rechazaba CUALQUIER negativo y el rollover de fin de
+  /// temporada quedaba en soft-lock permanente si el premio no cubría la
+  /// deuda (excepción → rollback total → reintento infinito).
   static void validateFundsChange({
     required int currentFunds,
     required int newFunds,
+    int min = 0,
   }) {
-    if (newFunds < 0) {
+    if (newFunds < min) {
       throw BusinessRuleViolation(
         message:
-            'Fondos no pueden ser negativos. Intento: $newFunds M (saldo actual: $currentFunds M)',
+            'Fondos por debajo del mínimo permitido ($min M). '
+            'Intento: $newFunds M (saldo actual: $currentFunds M)',
         code: 'NEGATIVE_FUNDS_ATTEMPTED',
       );
     }

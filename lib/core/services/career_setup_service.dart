@@ -5,6 +5,7 @@ import 'package:drift/drift.dart' as drift;
 import 'package:uuid/uuid.dart';
 
 import '../../data/local/database.dart' as db;
+import 'game_clock.dart';
 
 typedef PositionMapper = String Function(String rawPosition);
 typedef PositionDetailMapper = String Function(String rawPosition);
@@ -15,6 +16,28 @@ class CareerSetupService {
   CareerSetupService._();
 
   static const _uuid = Uuid();
+
+  /// CONTRACT-SEED-FIX: antes TODOS los jugadores del seed nacían con
+  /// contractEndDate '2026-06-30' y contractYearsRemaining=1 → al llegar la
+  /// temporada '2025/2026' TODA la liga expiraba simultáneamente (éxodo
+  /// masivo a agencia libre). Además, birthDate usaba el año real del
+  /// dispositivo mezclado con temporadas simuladas.
+  ///
+  /// Ahora se reparte una duración realista (1-5 años) de forma DETERMINISTA
+  /// por jugador (hash del id) y se ancla al calendario simulado vía
+  /// GameClock: fin de contrato = 30 de junio del año (inicio + años).
+  static (String endDate, int years) seedContractForPlayer({
+    required String playerId,
+    required int age,
+  }) {
+    final hash = playerId.hashCode.abs();
+    // Duración base 1..4 años; los jóvenes (<=23) firman un año más.
+    final base = 1 + (hash % 4);
+    final years = age <= 23 ? base + 1 : base;
+    // Las carreras nacen en '2024/2025' (GameClock.defaultSeasonStartYear).
+    final endYear = GameClock.defaultSeasonStartYear + years;
+    return ('$endYear-06-30', years);
+  }
 
   /// Crea equipos, jugadores, skills y entradas de liga para una competición.
   ///
@@ -162,6 +185,11 @@ class CareerSetupService {
         final age = p['age'] as int;
         final rating = p['overallRating'] as int;
         final position = mapPosition(p['position'] as String);
+        // CONTRACT-SEED-FIX: duración variada anclada a la temporada simulada.
+        final (contractEnd, contractYears) = seedContractForPlayer(
+          playerId: playerId,
+          age: age,
+        );
 
         playersToInsert.add(
           db.PlayersCompanion(
@@ -182,9 +210,13 @@ class CareerSetupService {
             isYoungPlayer: drift.Value(age <= 21),
             isGrayscale: const drift.Value(false),
             age: drift.Value(age),
-            birthDate: drift.Value('${now.year - age}-06-15'),
-            contractEndDate: const drift.Value('2026-06-30'),
-            contractYearsRemaining: const drift.Value(1),
+            // CLOCK-FIX: año de nacimiento derivado del calendario simulado,
+            // no del reloj real del dispositivo.
+            birthDate: drift.Value(
+              '${GameClock.defaultSeasonStartYear - age}-06-15',
+            ),
+            contractEndDate: drift.Value(contractEnd),
+            contractYearsRemaining: drift.Value(contractYears),
             marketValue: drift.Value(p['marketValue'] as int),
             potential: drift.Value(p['potential'] as int),
             createdAt: drift.Value(now),
@@ -451,6 +483,11 @@ class CareerSetupService {
           final age = p['age'] as int;
           final rating = p['overallRating'] as int;
           final position = mapPosition(p['position'] as String);
+          // CONTRACT-SEED-FIX: duración variada anclada a la temporada simulada.
+          final (contractEnd, contractYears) = seedContractForPlayer(
+            playerId: playerId,
+            age: age,
+          );
 
           playersToInsert.add(
             db.PlayersCompanion(
@@ -471,9 +508,12 @@ class CareerSetupService {
               isYoungPlayer: drift.Value(age <= 21),
               isGrayscale: const drift.Value(false),
               age: drift.Value(age),
-              birthDate: drift.Value('${now.year - age}-06-15'),
-              contractEndDate: const drift.Value('2026-06-30'),
-              contractYearsRemaining: const drift.Value(1),
+              // CLOCK-FIX: año de nacimiento derivado del calendario simulado.
+              birthDate: drift.Value(
+                '${GameClock.defaultSeasonStartYear - age}-06-15',
+              ),
+              contractEndDate: drift.Value(contractEnd),
+              contractYearsRemaining: drift.Value(contractYears),
               marketValue: drift.Value(p['marketValue'] as int),
               potential: drift.Value(p['potential'] as int),
               createdAt: drift.Value(now),

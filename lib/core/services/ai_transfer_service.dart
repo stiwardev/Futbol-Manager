@@ -47,6 +47,15 @@ class AITransferService implements TransferService {
   /// desactiva para no bloquear el mercado).
   Set<String>? _activeLoanPlayerIds;
 
+  /// PERF-FIX: caché del mercado (pool de jugadores) válida durante UNA
+  /// pasada de [processAITransfers]. Antes CADA necesidad de CADA equipo CPU
+  /// disparaba un full-scan de la tabla players (limit 10000): con ~60
+  /// equipos y hasta 5 necesidades eran cientos de scans por ventana.
+  /// Ahora se carga 1 vez por jornada de ventana. Se invalida al inicio de
+  /// cada pasada; las compras re-verifican al jugador con lectura fresca en
+  /// [_executeBuyTransfer], así que no hay riesgo de datos obsoletos críticos.
+  List<db.Player>? _marketPlayerPool;
+
   /// Creates a new AITransferService with dependency injection
   ///
   /// Parameters:
@@ -105,6 +114,11 @@ class AITransferService implements TransferService {
   @override
   Future<void> processAITransfers() async {
     try {
+      // PERF-FIX: recargar el pool del mercado UNA vez por pasada; dentro de
+      // la jornada todas las necesidades de todos los equipos reutilizan esta
+      // instantánea en memoria.
+      _marketPlayerPool = null;
+
       // Obtener equipos de la liga (excluyendo al usuario)
       final gameState = await _dataManager.gameStateRepository.getGameState();
       final userTeamId = gameState?.teamId;
@@ -689,7 +703,10 @@ class AITransferService implements TransferService {
     // Obtener todos los jugadores de otros equipos
     // H1-FIX: sin el límite alto, la IA solo veía el top-100 por rating y los
     // equipos modestos no encontraban refuerzos asequibles.
-    final allPlayers = await _dataManager.playerRepository.getAllPlayers(
+    // PERF-FIX: reutilizar el pool cacheado de la pasada actual en vez de
+    // repetir el full-scan por cada necesidad/equipo.
+    final allPlayers = _marketPlayerPool ??=
+        await _dataManager.playerRepository.getAllPlayers(
       limit: 10000,
     );
 
@@ -846,15 +863,25 @@ class AITransferService implements TransferService {
               basePrice: (player.marketValue / 1000000).round().clamp(1, 99999),
             );
 
-            if (result == null || result.winningTeamId != buyingTeam.id) {
+            if (result != null && result.winningTeamId != buyingTeam.id) {
               debugPrint(
                 '   ❌ ${buyingTeam.name} lost bidding for ${player.name}',
               );
               return false; // Lost the bid
             }
 
-            transferFee = result.finalPrice;
-            debugPrint('   ✅ ${buyingTeam.name} won with €${transferFee}M');
+            // BID-FALLBACK-FIX: una puja SIN ganador (todos retiraron o
+            // ningún club pasó el tope de entrada) ya NO aborta el fichaje
+            // viable: continúa con el precio estándar evaluado antes de la
+            // guerra. Antes `result == null` mataba la compra aquí.
+            if (result != null) {
+              transferFee = result.finalPrice;
+              debugPrint('   ✅ ${buyingTeam.name} won with €${transferFee}M');
+            } else {
+              debugPrint(
+                '   ⚠️ Puja sin ganador para ${player.name}; se continúa con precio estándar (€${transferFee}M)',
+              );
+            }
           }
         } catch (e) {
           debugPrint(

@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:drift/drift.dart' as drift;
 
 import '../ai/team_ai_manager.dart';
+import '../ai/ai_manager.dart';
 import '../../data/repositories/game_state_repository.dart';
 import '../../data/repositories/match_repository.dart';
 import '../../data/repositories/league_repository.dart';
@@ -26,6 +27,7 @@ import 'news_generator_service.dart';
 import 'gameweek_cache.dart';
 import '../utils/transfer_windows.dart';
 import '../../models/team_model.dart';
+import '../../data/data_manager.dart';
 
 /// Gestor de progresión temporal del juego
 ///
@@ -64,7 +66,19 @@ class TimeManager {
   // nueva que alcanzaba la misma transición de jornada que dejó marcada la
   // carrera anterior se saltaba TODO el procesamiento IA de esa jornada
   // (tácticas, rotación y fichajes) en silencio.
+  //
+  // AI-CAREER-FIX: incluir la temporada NO basta porque TODAS las carreras
+  // nuevas nacen con '2024/2025' hardcodeado → la clave de la carrera
+  // anterior coincide exactamente con la de la nueva. El estado se limpia
+  // vía [resetAiDedupeState] al iniciar/reiniciar partida (main.dart).
   static String? _lastAIProcessedKey;
+
+  /// AI-CAREER-FIX: limpia el dedupe de IA entre carreras/reinicio. Debe
+  /// llamarse al borrar la BD ("Empezar nueva partida") y al reiniciar la app
+  /// vía ErrorApp (main() re-ejecutado en el mismo isolate conserva estáticos).
+  static void resetAiDedupeState() {
+    _lastAIProcessedKey = null;
+  }
 
   // Cache para la jornada actual (se limpia después de cada jornada)
   GameweekCache? _currentGameweekCache;
@@ -87,7 +101,7 @@ class TimeManager {
     required AITransferService aiTransferService,
     required NewsGeneratorService newsGenerator,
     required TeamMoraleService moraleService,
-  }) : _database = database,
+   }) : _database = database,
        _gameStateRepo = gameStateRepo,
        _matchRepo = matchRepo,
        _leagueRepo = leagueRepo,
@@ -104,6 +118,65 @@ class TimeManager {
        _aiTransferService = aiTransferService,
        _newsGenerator = newsGenerator,
        _moraleService = moraleService;
+
+  /// TIME-FACTORY: construcción estándar con TODAS las dependencias reales a
+  /// partir del DataManager. Centraliza el cableado que antes estaba
+  /// duplicado (y divergía) en cada pantalla que dispara el avance de
+  /// jornada (live_match_screen) o que necesita recuperarlo tras un crash
+  /// (fm_main_nav, TEM-09-RECOVERY).
+  factory TimeManager.fromDataManager(DataManager dataManager) {
+    final newsGenerator = NewsGeneratorService(dataManager: dataManager);
+    final aiManager = AIManager(dataManager);
+    final teamAIManager = TeamAIManager(
+      dataManager: dataManager,
+      aiManager: aiManager,
+      newsGenerator: newsGenerator,
+    );
+
+    return TimeManager(
+      database: dataManager.database,
+      gameStateRepo: dataManager.gameStateRepository,
+      matchRepo: dataManager.matchRepository,
+      leagueRepo: dataManager.leagueRepository,
+      teamRepo: dataManager.teamRepository,
+      playerRepo: dataManager.playerRepository,
+      tacticsRepo: dataManager.tacticsRepository,
+      trainingRepo: dataManager.trainingWeekRepository,
+      teamAIManager: teamAIManager,
+      developmentEngine: PlayerDevelopmentEngine.legacy(dataManager),
+      financialEngine: FinancialEngine.legacy(dataManager),
+      objectivesTracker: ObjectivesTracker(
+        objectivesRepo: dataManager.objectivesRepository,
+        gameStateRepo: dataManager.gameStateRepository,
+        leagueRepo: dataManager.leagueRepository,
+        playerRepo: dataManager.playerRepository,
+        transactionRepo: dataManager.transactionRepository,
+      ),
+      transferResponseService: TransferResponseService(
+        transferRepo: dataManager.transferOfferRepository,
+        messagesRepo: dataManager.messagesRepository,
+        playerRepo: dataManager.playerRepository,
+        gameStateRepo: dataManager.gameStateRepository,
+        teamRepo: dataManager.teamRepository,
+        transactionRepo: dataManager.transactionRepository,
+        playerLoanRepo: dataManager.playerLoanRepository,
+        // FIN-10-FIX: crear contrato al fichar.
+        contractRepo: dataManager.contractRepository,
+      ),
+      youthAcademyManager: YouthAcademyManager(
+        prospectsRepo: dataManager.youthProspectsRepository,
+        playerRepo: dataManager.playerRepository,
+        facilitiesRepo: dataManager.facilitiesRepository,
+        gameStateRepo: dataManager.gameStateRepository,
+      ),
+      aiTransferService: AITransferService.legacy(
+        dataManager: dataManager,
+        newsGenerator: newsGenerator,
+      ),
+      moraleService: TeamMoraleService(dataManager: dataManager),
+      newsGenerator: newsGenerator,
+    );
+  }
 
   /// Avanza a la siguiente jornada
   ///
@@ -589,9 +662,16 @@ class TimeManager {
 
       // 3. Progresión de objetivos
       try {
-        final activeObjectives = await (_database.select(_database.objectives)
-              ..where((tbl) => tbl.status.equals('completed')))
-            .get();
+        // OBJ-SEASON-FIX: solo objetivos completados de la TEMPORADA ACTUAL.
+        // Antes se contaban los de todas las temporadas: tras 2-3 campañas
+        // cualquier manager saturaba el +12 de aprobación permanente.
+        final query = _database.select(_database.objectives)
+          ..where((tbl) => tbl.status.equals('completed'));
+        final currentSeason = gs.currentSeason;
+        if (currentSeason != null && currentSeason.isNotEmpty) {
+          query.where((tbl) => tbl.season.equals(currentSeason));
+        }
+        final activeObjectives = await query.get();
         if (activeObjectives.isNotEmpty) {
           score += (activeObjectives.length * 3).clamp(0, 12);
         }

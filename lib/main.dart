@@ -6,6 +6,8 @@ import 'core/theme/theme.dart';
 import 'core/state/game_state.dart';
 import 'core/state/auth_session.dart';
 import 'core/state/auth_state_manager.dart';
+import 'core/engine/financial_engine.dart';
+import 'core/services/time_manager.dart';
 import 'views/main_navigation_screen.dart';
 import 'views/auth/auth_start_screen.dart';
 import 'views/team_selection/country_team_selection_screen.dart';
@@ -14,6 +16,7 @@ import 'data/data_manager.dart';
 import 'data/local/database.dart' as db;
 import 'models/models.dart' as models;
 import 'core/logging/app_logger.dart';
+import 'core/validation/data_coherence_validator.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -116,9 +119,30 @@ class FutbolManagerAppLoader extends StatelessWidget {
 
   Future<DataManager> _initializeApp() async {
     debugPrint('🔄 Iniciando DataManager...');
+    // RESTART-FIX: un reintento desde ErrorApp re-ejecuta main() dentro del
+    // mismo isolate, conservando los estáticos de los motores. Se limpian
+    // aquí para que el arranque sea determinista.
+    FinancialEngine.resetPersistentState();
+    TimeManager.resetAiDedupeState();
     try {
       final dataManager = DataManager();
       await dataManager.initialize();
+
+      // COHERENCE-ACTIVATE-FIX: ejecutar la validación de coherencia de datos
+      // al arrancar. Antes DataCoherenceValidator no tenía NINGÚN llamador en
+      // toda la app (código muerto). No bloquea el arranque: solo diagnostica
+      // y loguea.
+      unawaited(
+        DataCoherenceValidator.runDatabaseValidation(dataManager.database)
+            .then((errors) {
+          if (errors.isNotEmpty) {
+            AppLogger.warning(
+              'Coherencia de datos: ${errors.length} problema(s) detectados',
+            );
+          }
+        }),
+      );
+
       debugPrint('✅ DataManager inicializado correctamente');
       return dataManager;
     } catch (e, stackTrace) {
@@ -315,6 +339,13 @@ class _FutbolManagerAppState extends State<FutbolManagerApp> {
   /// El mundo (equipos/jugadores) se re-semea desde assets al crearla.
   Future<void> startNewCareer() async {
     await widget.dataManager.database.clearAllData();
+    // CAREER-RESET-FIX: los motores guardan estado estático que sobrevive al
+    // borrado de la BD. Sin este reset, la carrera nueva heredaba recortes
+    // salariales/restos financieros del club anterior (FinancialEngine) y el
+    // dedupe de IA saltaba jornadas completas porque todas las carreras
+    // nacen con la misma temporada hardcodeada ('2024/2025').
+    FinancialEngine.resetPersistentState();
+    TimeManager.resetAiDedupeState();
     if (!mounted) return;
     setState(() {
       _hasTeamSelected = false;

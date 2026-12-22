@@ -1,6 +1,7 @@
 import '../local/database.dart' as db;
 import '../firebase/firebase_service.dart';
 import '../../core/concurrency/operation_lock.dart';
+import '../../core/services/game_clock.dart';
 import 'package:drift/drift.dart' as drift;
 import 'package:uuid/uuid.dart';
 
@@ -104,11 +105,18 @@ class ContractRepository {
 
   // ── Get Expiring Contracts ────────────────────────────────────────────────
 
+  /// CLOCK-FIX: el umbral se calcula sobre la FECHA DE JUEGO (GameClock:
+  /// temporada simulada + jornada), no sobre DateTime.now() real. Los
+  /// endDate de los contratos viven en calendario simulado ('2025-06-30'
+  /// para la temporada '2024/2025'): compararlos contra el reloj real
+  /// hacía que, tras avanzar una o dos temporadas simuladas, TODOS los
+  /// contratos figurasen "por vencer" con días negativos.
   Future<List<db.Contract>> getExpiringContracts(int months) async {
     final userId = _firebaseService.localUserId;
     if (userId == null) return [];
 
-    final threshold = DateTime.now().add(Duration(days: months * 30));
+    final threshold =
+        (await _gameNow()).add(Duration(days: months * 30));
     final thresholdStr = threshold.toIso8601String().substring(0, 10);
 
     return await (_database.select(_database.contracts)..where(
@@ -118,6 +126,23 @@ class ContractRepository {
               tbl.endDate.isSmallerOrEqualValue(thresholdStr),
         ))
         .get();
+  }
+
+  /// Fecha "actual" del juego derivada del estado de la partida.
+  Future<DateTime> _gameNow() async {
+    try {
+      final userId = _firebaseService.localUserId;
+      if (userId != null) {
+        final gs = await _database.getGameState(userId);
+        return GameClock.now(
+          currentSeason: gs?.currentSeason,
+          currentGameweek: gs?.currentGameweek ?? 1,
+        );
+      }
+    } catch (_) {
+      // Sin estado legible → reloj real.
+    }
+    return DateTime.now();
   }
 
   // ── Update Contract ───────────────────────────────────────────────────────

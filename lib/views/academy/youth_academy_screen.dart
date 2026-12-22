@@ -22,6 +22,11 @@ class _YouthAcademyScreenState extends State<YouthAcademyScreen> {
   bool _upgradingAcademy = false;
   // F3-14-FIX: guard anti doble-tap de la aceptación de oferta de cantera
   bool _acceptingOffer = false;
+  // TRAINING-GUARD-FIX: guard anti reentrancia del entrenamiento de
+  // prospectos. Era el único flujo monetario de la pantalla sin flag: dos
+  // sesiones concurrentes cobraban 2×€1M y escribían progreso desde el MISMO
+  // snapshot (pagabas dos, recibías una).
+  bool _trainingInProgress = false;
   int _academyLevel = 1;
   String _teamId = '';
   String _academyFacilityId = '';
@@ -185,6 +190,22 @@ class _YouthAcademyScreenState extends State<YouthAcademyScreen> {
     if (confirmed != true) return;
     if (!ctx.mounted) return;
 
+    // ACADEMY-ID-GUARD: sin facilityId no hay nada que mejorar — abortar
+    // ANTES del cobro. Antes se cobraba y luego `if (_academyFacilityId
+    // .isNotEmpty)` saltaba el update → dinero perdido sin subida de nivel.
+    if (_academyFacilityId.isEmpty) {
+      ScaffoldMessenger.of(ctx).showSnackBar(
+        const SnackBar(
+          content: Text(
+            '❌ No se encontró la instalación de la academia. Reinicia la pantalla e inténtalo de nuevo.',
+          ),
+          backgroundColor: Colors.red,
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
+      return;
+    }
+
     // F3-02-FIX: releer el estado fresco tras el diálogo (patrón C7) y
     // revalidar fondos contra el valor actual.
     final freshGs = await dataManager.gameStateRepository.getGameState();
@@ -206,19 +227,39 @@ class _YouthAcademyScreenState extends State<YouthAcademyScreen> {
     // absoluto desde snapshot → lost update frente a operaciones concurrentes).
     await dataManager.gameStateRepository.adjustFunds(-costMillions);
 
-    await dataManager.transactionRepository.createTransaction(
-      type: 'expense',
-      category: 'youth_academy',
-      amount: costMillions.toDouble(),
-      description: 'Mejora de Academia Juvenil a Nivel $nextLevel',
-      transactionDate: DateTime.now(),
-    );
+    try {
+      await dataManager.transactionRepository.createTransaction(
+        type: 'expense',
+        category: 'youth_academy',
+        amount: costMillions.toDouble(),
+        description: 'Mejora de Academia Juvenil a Nivel $nextLevel',
+      );
 
-    if (_academyFacilityId.isNotEmpty) {
       await dataManager.facilitiesRepository.updateFacility(
         _academyFacilityId,
         level: nextLevel,
       );
+    } catch (e) {
+      // ACADEMY-REFUND-FIX: reembolso con asiento compensatorio si la
+      // escritura falla después del cobro (patrón LEDGER-REFUND-FIX).
+      try {
+        await dataManager.gameStateRepository.adjustFunds(costMillions);
+        await dataManager.transactionRepository.createTransaction(
+          type: 'income',
+          category: 'youth_academy',
+          amount: costMillions.toDouble(),
+          description: 'Reembolso: fallo al mejorar la Academia Juvenil',
+        );
+      } catch (_) {}
+      if (!ctx.mounted) return;
+      ScaffoldMessenger.of(ctx).showSnackBar(
+        SnackBar(
+          content: Text('❌ Error al mejorar la academia: $e'),
+          backgroundColor: Colors.red,
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
+      return;
     }
 
     if (!ctx.mounted) return;
@@ -301,34 +342,43 @@ class _YouthAcademyScreenState extends State<YouthAcademyScreen> {
         gameStateRepo: dataManager.gameStateRepository,
       );
 
-      final result = await manager.scoutNewTalents(
-        _teamId,
-        gameState.fundsMillions,
-      );
+      // SCOUT-CHARGE-FIRST-FIX: cobrar ANTES de crear prospectos. Antes el
+      // orden era scoutNewTalents (INSERTA en BD) → releer fondos → si no
+      // alcanzaban, return SIN cobrar: ojeo gratis con talentos ya creados.
+      // Ahora: cobro atómico primero; si el scouting falla o no encuentra
+      // nada, se REEMBOLSA con asiento compensatorio (patrón
+      // LEDGER-REFUND-FIX de infraestructura).
+      final expectedCost = scoutingCosts[academyLevel] ?? 1;
+      await dataManager.gameStateRepository.adjustFunds(-expectedCost);
 
-      final prospectIds = result['prospectIds'] as List<String>;
-      final cost = result['cost'] as int;
-
-      // FIN-17-FIX: releer el estado FRESCO tras el await del scout (patrón
-      // C7) — la validación de fondos debe usar el saldo actual.
-      final freshGs = await dataManager.gameStateRepository.getGameState();
-      if (freshGs != null && freshGs.fundsMillions < cost) {
-        if (!mounted) return;
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Fondos insuficientes para la misión de ojeo.'),
-            backgroundColor: AppColors.red,
-          ),
+      List<String> prospectIds;
+      try {
+        final result = await manager.scoutNewTalents(
+          _teamId,
+          gameState.fundsMillions,
         );
-        return;
+        prospectIds = result['prospectIds'] as List<String>;
+        if (prospectIds.isEmpty) {
+          await dataManager.gameStateRepository.adjustFunds(expectedCost);
+          if (!mounted) return;
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text(
+                'La misión no encontró talento y fue reembolsada.',
+              ),
+              backgroundColor: AppColors.primary,
+              behavior: SnackBarBehavior.floating,
+            ),
+          );
+          return;
+        }
+      } catch (e) {
+        // Reembolso por fallo del scouting.
+        await dataManager.gameStateRepository.adjustFunds(expectedCost);
+        rethrow;
       }
 
-      // Descontar fondos.
-      // FIX-AUDIT-A2c: delta atómico `adjustFunds` bajo lock en vez de
-      // saveGameState con un absoluto computado desde snapshot: cualquier
-      // movimiento concurrente entre la relectura y esta escritura quedaba
-      // pisado (lost update).
-      await dataManager.gameStateRepository.adjustFunds(-cost);
+      final cost = expectedCost;
 
       // Registrar transacción de ojeo
       await dataManager.transactionRepository.createTransaction(
@@ -336,7 +386,6 @@ class _YouthAcademyScreenState extends State<YouthAcademyScreen> {
         category: 'scouting',
         amount: cost.toDouble(),
         description: 'Misión de ojeo de jóvenes talentos',
-        transactionDate: DateTime.now(),
       );
 
       if (!mounted) return;
@@ -1758,7 +1807,32 @@ class _YouthAcademyScreenState extends State<YouthAcademyScreen> {
     String focus,
     String trainingName,
   ) async {
+    // TRAINING-GUARD-FIX: reentrancia bloqueada ANTES del primer await.
+    if (_trainingInProgress) return;
+    _trainingInProgress = true;
+    try {
+      await _applyTrainingInner(context, prospect, player, focus, trainingName);
+    } finally {
+      _trainingInProgress = false;
+    }
+  }
+
+  Future<void> _applyTrainingInner(
+    BuildContext context,
+    db.YouthProspect prospect,
+    db.Player player,
+    String focus,
+    String trainingName,
+  ) async {
     debugPrint('🎯 _applyTraining llamado: $trainingName para ${player.name}');
+
+    // STALE-SNAPSHOT-FIX: releer el prospecto de BD. El objeto capturado en
+    // el builder puede estar desfasado; dos sesiones seguidas partían del
+    // mismo base y la segunda pisaba el progreso de la primera.
+    final dmForFresh = DataManagerProvider.of(context);
+    final freshProspect = await dmForFresh.youthProspectsRepository
+        .getYouthProspect(prospect.id);
+    if (freshProspect != null) prospect = freshProspect;
 
     final random = Random();
 
@@ -1821,7 +1895,7 @@ class _YouthAcademyScreenState extends State<YouthAcademyScreen> {
     // GRATIS e ilimitado (spam de +4..+13% hasta el 100% y +1 de rating con
     // 30-40% de probabilidad → exploit de promoción instantánea).
     const trainingCostMillions = 1;
-    final dataManager = DataManagerProvider.of(context);
+    final dataManager = dmForFresh;
     final gs = await dataManager.gameStateRepository.getGameState();
     if (!context.mounted) return;
     if (gs == null || gs.fundsMillions < trainingCostMillions) {
@@ -1835,13 +1909,12 @@ class _YouthAcademyScreenState extends State<YouthAcademyScreen> {
       return;
     }
 
-    // TRAINING-PERSIST-FIRST-FIX: persistir PRIMERO y celebrar DESPUÉS. Antes
-    // el snackbar de éxito se mostraba ANTES de las escrituras y el catch
-    // solo hacía debugPrint: si fallaba la persistencia, el usuario pagaba
-    // €1M, veía "🎯 +X% progreso" y NADA se aplicaba, sin aviso de error.
+    // TRAINING-PERSIST-FIRST-FIX + CHARGE-LAST: persistir PRIMERO y cobrar
+    // AL FINAL. Antes el cargo iba antes de las escrituras sin reembolso:
+    // si la persistencia fallaba, pagabas €1M sin efecto. Ahora, si falla
+    // la escritura NO se cobra; si falla el cobro (atómico), la sesión salió
+    // gratis — nunca pagar-sin-efecto.
     try {
-      // FIX-AUDIT-A2e: delta atómico bajo lock (antes absoluto desde snapshot).
-      await dataManager.gameStateRepository.adjustFunds(-trainingCostMillions);
       await dataManager.youthProspectsRepository.updateYouthProspect(
         prospect.id,
         promotionReadyPct: newProgress,
@@ -1853,6 +1926,8 @@ class _YouthAcademyScreenState extends State<YouthAcademyScreen> {
           rating: newRating,
         );
       }
+      // FIX-AUDIT-A2e: delta atómico bajo lock.
+      await dataManager.gameStateRepository.adjustFunds(-trainingCostMillions);
       debugPrint('✅ Entrenamiento aplicado exitosamente');
 
       if (!context.mounted) return;
@@ -2296,42 +2371,57 @@ class _YouthAcademyScreenState extends State<YouthAcademyScreen> {
           return;
         }
         final buyer = solventTeams[Random().nextInt(solventTeams.length)];
+        // BUYER-REFUND-FIX: si algo falla DESPUÉS de debitar al comprador
+        // (sellProspect/acreditación), se reembolsa su presupuesto: antes el
+        // club pagaba y la venta podía quedar a medias sin compensación.
         await dataManager.teamRepository.adjustTeamBudget(
           buyer.id,
           -offerMillions,
         );
 
-        await manager.sellProspect(prospect.id, fixedPrice: offerAmount);
+        try {
+          await manager.sellProspect(prospect.id, fixedPrice: offerAmount);
 
-        final gameState = await dataManager.gameStateRepository.getGameState();
-        if (gameState != null) {
-          // H3-FIX: antes `offerAmount ~/ 1000000` truncaba: ventas de
-          // canterano < €1M acreditaban +0 mientras la transacción registraba
-          // el importe (log y fondos divergían). Se redondea hacia arriba al
-          // millón para no perder dinero.
-          final fundsToAdd = ((offerAmount + 999999) ~/ 1000000);
-          // FIX-AUDIT-A2f: delta atómico bajo lock (antes absoluto desde un
-          // snapshot re-leído tras varios awaits de venta → lost update).
-          await dataManager.gameStateRepository.adjustFunds(fundsToAdd);
+          final gameState =
+              await dataManager.gameStateRepository.getGameState();
+          if (gameState != null) {
+            // H3-FIX: antes `offerAmount ~/ 1000000` truncaba: ventas de
+            // canterano < €1M acreditaban +0 mientras la transacción registraba
+            // el importe (log y fondos divergían). Se redondea hacia arriba al
+            // millón para no perder dinero.
+            final fundsToAdd = ((offerAmount + 999999) ~/ 1000000);
+            // FIX-AUDIT-A2f: delta atómico bajo lock (antes absoluto desde un
+            // snapshot re-leído tras varios awaits de venta → lost update).
+            await dataManager.gameStateRepository.adjustFunds(fundsToAdd);
 
-          // CLU-12-FIX: registrar el MISMO importe acreditado (fundsToAdd,
-          // ceil al millón) — antes la transacción usaba el fraccionario
-          // (0.8M) mientras el saldo subía 1M → histórico y fondos divergían.
-          await dataManager.transactionRepository.createTransaction(
-            type: 'income',
-            category: 'transfer_income',
-            amount: fundsToAdd.toDouble(),
-            description: 'Venta de canterano ${player.name} a ${club['name']}',
-            transactionDate: DateTime.now(),
+            // CLU-12-FIX: registrar el MISMO importe acreditado (fundsToAdd,
+            // ceil al millón) — antes la transacción usaba el fraccionario
+            // (0.8M) mientras el saldo subía 1M → histórico y fondos divergían.
+            await dataManager.transactionRepository.createTransaction(
+              type: 'income',
+              category: 'transfer_income',
+              amount: fundsToAdd.toDouble(),
+              // BUYER-NAME-FIX: nombre del club REAL que paga, no el
+              // placeholder hardcodeado de la tarjeta de oferta.
+              description:
+                  'Venta de canterano ${player.name} a ${buyer.name}',
+            );
+          }
+        } catch (_) {
+          // Reembolso al comprador: la venta no se completó.
+          await dataManager.teamRepository.adjustTeamBudget(
+            buyer.id,
+            offerMillions,
           );
+          rethrow;
         }
 
         if (screenCtx.mounted) {
           ScaffoldMessenger.of(screenCtx).showSnackBar(
             SnackBar(
               content: Text(
-                // CLU-12-FIX: importe mostrado = importe acreditado (ceil).
-                '✅ ${player.name} vendido a ${club['name']} por €${((offerAmount + 999999) ~/ 1000000)}M',
+                // CLU-12-FIX + BUYER-NAME-FIX: importe real (ceil) y club real.
+                '✅ ${player.name} vendido a ${buyer.name} por €${((offerAmount + 999999) ~/ 1000000)}M',
               ),
               backgroundColor: Colors.green,
               behavior: SnackBarBehavior.floating,

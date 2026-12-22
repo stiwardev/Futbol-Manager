@@ -107,17 +107,23 @@ class TicketRevenueService {
     // Check if opponent is a rival
     final isRivalMatch = await _isRivalMatch(teamId, opponentTeamId);
 
-    // Get current form (placeholder - could track actual match results)
-    final recentMatches = await _dataManager.matchRepository.getAllMatches();
+    // TICKETS-FIX2: los partidos se guardan con status='finished' (ver
+    // match_repository.saveMatchResult), no 'completed'. Antes este filtro
+    // no matcheaba NUNCA y la forma era siempre el placeholder 7.0.
+    // TEM-05-FIX: filtrar por equipo en la query en vez de traer todo.
+    final recentMatches = await _dataManager.matchRepository.getAllMatches(
+      limit: 30,
+      teamId: teamId,
+    );
     final teamMatches = recentMatches
         .where(
           (m) =>
               (m.homeTeamId == teamId || m.awayTeamId == teamId) &&
-              m.status == 'completed',
+              m.status == 'finished',
         )
         .take(5)
         .toList();
-    final currentForm = _calculateForm(teamMatches);
+    final currentForm = _calculateForm(teamId, teamMatches);
 
     return config.calculateMatchRevenue(
       leaguePosition: leaguePosition,
@@ -195,43 +201,67 @@ class TicketRevenueService {
     return team?.leagueId;
   }
 
-  /// Calculate current form (1-10) from recent matches
-  double _calculateForm(List matches) {
+  /// Calculate current form (1-7 scale) from recent match results
+  ///
+  /// TICKETS-FIX2: antes sumaba 2 puntos fijos por partido sin mirar el
+  /// resultado (forma constante ~7 siempre). Ahora puntúa como una liga:
+  /// victoria=3, empate=1, derrota=0, desde la perspectiva de [teamId].
+  double _calculateForm(String teamId, List matches) {
     if (matches.isEmpty) return 7.0;
 
-    double totalPoints = 0;
+    int totalPoints = 0;
+    int counted = 0;
     for (final match in matches) {
-      if (match.status != 'completed') continue;
+      if (match.status != 'finished') continue;
+      final homeScore = match.homeScore;
+      final awayScore = match.awayScore;
+      if (homeScore == null || awayScore == null) continue;
 
-      // Calculate points from match result
-      if (match.homeScore == null || match.awayScore == null) continue;
+      final isHome = match.homeTeamId == teamId;
+      final goalsFor = isHome ? homeScore : awayScore;
+      final goalsAgainst = isHome ? awayScore : homeScore;
 
-      // Placeholder - without team ID context, return neutral form
-      // In production, would need to track team's performance
-      totalPoints += 2;
+      totalPoints += goalsFor > goalsAgainst
+          ? 3
+          : (goalsFor == goalsAgainst ? 1 : 0);
+      counted++;
     }
 
-    // Convert to 1-10 scale
-    final avgPoints = totalPoints / matches.length;
-    return 1 + (avgPoints * 2); // 1-7 range
+    if (counted == 0) return 7.0;
+
+    // Convert to 1-7 scale (avgPoints max = 3 → form max = 7)
+    final avgPoints = totalPoints / counted;
+    return 1 + (avgPoints * 2);
   }
 
   /// Get revenue statistics for season
   Future<Map<String, dynamic>> getSeasonStats(String teamId) async {
-    // This would aggregate all match revenues for the season
-    final allMatches = await _dataManager.matchRepository.getAllMatches();
-    final homeMatches = allMatches.where(
-      (m) => m.homeTeamId == teamId && m.status == 'completed',
+    // TICKETS-FIX2: status 'finished' (los guardados por saveMatchResult);
+    // antes se filtraba por 'completed' y la lista salía SIEMPRE vacía.
+    final homeMatches = await _dataManager.matchRepository.getAllMatches(
+      limit: 60,
+      teamId: teamId,
     );
+    final finishedHome = homeMatches
+        .where((m) => m.homeTeamId == teamId && m.status == 'finished')
+        .toList();
 
     int totalRevenue = 0;
     double avgAttendance = 0;
     int matchCount = 0;
 
     final config = await getOrCreateConfig(teamId);
-    for (final match in homeMatches) {
+    for (final match in finishedHome) {
       if (match.attendance != null && config.stadiumCapacity > 0) {
         avgAttendance += (match.attendance! / config.stadiumCapacity);
+
+        // Estimación de taquilla coherente con calculateMatchRevenue
+        // (UNITS-FIX): asistencia × precio en euros → millones, con el mismo
+        // piso de 1M para no perder partidos pequeños por redondeo.
+        final revenueMillions =
+            ((match.attendance! * config.baseTicketPrice) ~/ 1000000)
+                .clamp(1, 999);
+        totalRevenue += revenueMillions;
         matchCount++;
       }
     }

@@ -183,7 +183,7 @@ class IncomingOffersScreen extends StatelessWidget {
 
 // ── Individual offer card ─────────────────────────────────────────────────────
 
-class _OfferCard extends StatelessWidget {
+class _OfferCard extends StatefulWidget {
   final db.TransferOffer offer;
   final DataManager dataManager;
   final Color surf;
@@ -204,14 +204,41 @@ class _OfferCard extends StatelessWidget {
     this.resolved = false,
   });
 
+  @override
+  State<_OfferCard> createState() => _OfferCardState();
+}
+
+class _OfferCardState extends State<_OfferCard> {
+  // FUTURES-CACHE-FIX: el Future se creaba INLINE en build → cada emisión de
+  // watchIncomingOffers recreaba N consultas a getPlayer, los nombres
+  // parpadeaban a "Cargando..." y el botón Aceptar se deshabilitaba un
+  // instante. Se crea UNA vez por tarjeta y se cachea en el State.
+  late final Future<db.Player?> _playerFuture = widget.dataManager
+      .playerRepository
+      .getPlayer(widget.offer.playerId);
+
   Color get _borderColor {
-    if (offer.status == 'accepted') return AppColors.green;
-    if (offer.status == 'rejected') return AppColors.red;
+    if (widget.offer.status == 'accepted') return AppColors.green;
+    if (widget.offer.status == 'rejected') return AppColors.red;
     return AppColors.accent.withValues(alpha: 0.6);
   }
 
+  // Accesos cómodos para los métodos auxiliares heredados del antiguo
+  // StatelessWidget (_reject/_accept usaban los campos directamente).
+  db.TransferOffer get offer => widget.offer;
+  DataManager get dataManager => widget.dataManager;
+
   @override
   Widget build(BuildContext context) {
+    // Locales que preservan el cuerpo original sin prefijos widget.*.
+    final offer = widget.offer;
+    final surf = widget.surf;
+    final borderCol = widget.borderCol;
+    final textP = widget.textP;
+    final textS = widget.textS;
+    final isDark = widget.isDark;
+    final resolved = widget.resolved;
+
     return Container(
       decoration: BoxDecoration(
         color: surf,
@@ -226,7 +253,7 @@ class _OfferCard extends StatelessWidget {
       ),
       padding: const EdgeInsets.all(16),
       child: FutureBuilder<db.Player?>(
-        future: dataManager.playerRepository.getPlayer(offer.playerId),
+        future: _playerFuture,
         builder: (context, snap) {
           final player = snap.data;
           return Column(
@@ -583,7 +610,6 @@ class _OfferCard extends StatelessWidget {
           amount: offer.transferFee.toDouble(),
           description: 'Venta de ${player.name} a ${offer.fromClubName}',
           relatedEntityId: player.id,
-          transactionDate: DateTime.now(),
         );
 
         // 2. Transferir el jugador al equipo comprador

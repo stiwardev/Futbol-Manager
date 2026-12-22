@@ -1,27 +1,18 @@
 import 'dart:math';
+import 'match_card_row.dart';
 import 'package:flutter/material.dart';
 import 'package:drift/drift.dart' as drift;
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/design_tokens.dart';
 import '../../core/utils/responsive.dart';
-import '../../core/ai/ai_manager.dart';
-import '../../core/ai/team_ai_manager.dart';
-import '../../core/engine/financial_engine.dart';
 import '../../data/data_manager.dart';
 import '../../data/local/database.dart' as db;
 import '../../core/engine/match_engine.dart';
-import '../../core/team/team_morale_service.dart';
 import '../../core/engine/models/match_event.dart';
 import '../../core/engine/models/match_state.dart';
 import '../../core/engine/models/match_result.dart';
 import '../../core/engine/models/team_with_players.dart';
-import '../../core/engine/player_development_engine.dart';
-import '../../core/services/ai_transfer_service.dart';
-import '../../core/services/news_generator_service.dart';
-import '../../core/services/objectives_tracker.dart';
 import '../../core/services/time_manager.dart';
-import '../../core/services/transfer_response_service.dart';
-import '../../core/services/youth_academy_manager.dart';
 import '../season/season_end_screen.dart';
 
 /// Pantalla de simulación de partido - FUNCIONAL
@@ -731,6 +722,13 @@ class _LiveMatchScreenState extends State<LiveMatchScreen> {
     );
   }
 
+  /// GW38-SIM-FIX: construcción única del TimeManager compartida por la ruta
+  /// normal de avance y la rama de última jornada. Delega en la fábrica
+  /// centralizada TimeManager.fromDataManager.
+  TimeManager _buildTimeManager(DataManager dataManager) {
+    return TimeManager.fromDataManager(dataManager);
+  }
+
   Future<void> _handleContinueAfterMatch() async {
     final dataManager = DataManagerProvider.of(context);
     final gameState = await dataManager.gameStateRepository.getGameState();
@@ -758,9 +756,21 @@ class _LiveMatchScreenState extends State<LiveMatchScreen> {
     if (gameState.currentGameweek >= 38 &&
         leagueId.isNotEmpty &&
         teamId.isNotEmpty) {
-      // Cerrar sistemas semanales para que el resumen refleje la última jornada.
-      // Importante: NO avanzar jornada aquí (el rollover se hace desde SeasonEndScreen).
+      // GW38-SIM-FIX: la ÚLTIMA jornada también debe procesarse con
+      // TimeManager.advanceGameweek. Antes esta rama solo ejecutaba a mano
+      // ofertas/finanzas/objetivos y NUNCA llamaba a advanceGameweek: los
+      // ~9 partidos CPU de la GW38 jamás se simulaban (la simulación oficial
+      // vive solo en su Fase 3; el ticker en vivo es solo UI) → la tabla
+      // final quedaba con los CPU a 37 jornadas y campeón/posiciones/premios/
+      // objetivos se decidían sobre datos viciados. El rollover además
+      // borraba esos partidos sin jugar
+      // (deleteUnfinishedMatchesForCompetition). Toda la Fase 5 semanal de
+      // esa semana (desarrollo, lesiones, moral, cantera) también se perdía.
+      //
+      // Avanzar a GW39 es seguro: SeasonEndScreen reinicia currentGameweek=1
+      // junto con la nueva temporada.
       final progress = ValueNotifier<String>('Cerrando temporada...');
+      var advanced = false;
       showDialog(
         context: context,
         barrierDismissible: false,
@@ -790,40 +800,36 @@ class _LiveMatchScreenState extends State<LiveMatchScreen> {
       );
 
       try {
-        progress.value = 'Procesando ofertas de transferencia...';
-        await TransferResponseService(
-          transferRepo: dataManager.transferOfferRepository,
-          messagesRepo: dataManager.messagesRepository,
-          playerRepo: dataManager.playerRepository,
-          gameStateRepo: dataManager.gameStateRepository,
-          teamRepo: dataManager.teamRepository,
-          transactionRepo: dataManager.transactionRepository,
-          playerLoanRepo: dataManager.playerLoanRepository,
-          // FIN-10-FIX: crear contrato al fichar.
-          contractRepo: dataManager.contractRepository,
-        ).processOffersAfterMatch();
-
-        progress.value = 'Actualizando finanzas...';
-        await FinancialEngine.legacy(dataManager).processWeeklyFinances(teamId);
-
-        progress.value = 'Revisando objetivos...';
-        await ObjectivesTracker(
-          objectivesRepo: dataManager.objectivesRepository,
-          gameStateRepo: dataManager.gameStateRepository,
-          leagueRepo: dataManager.leagueRepository,
-          playerRepo: dataManager.playerRepository,
-          transactionRepo: dataManager.transactionRepository,
-        ).updateAllObjectives();
-      } catch (e) {
-        debugPrint(
-          '❌ Error cerrando sistemas semanales en fin de temporada: $e',
+        final timeManager = _buildTimeManager(dataManager);
+        await timeManager.advanceGameweek(
+          onProgress: (msg) => progress.value = msg,
         );
+        advanced = true;
+      } catch (e) {
+        debugPrint('❌ Error procesando la última jornada: $e');
+        // Mismo contrato SOFTLOCK-FIX que la ruta normal: sin avanzar no se
+        // navega al resumen; el error persistente ofrece reintento (el guard
+        // R4 se libera en el finally de TimeManager y hasUserPlayed ya es
+        // true, así que el reintento pasa validaciones).
+        if (!mounted) return;
+        setState(() {
+          _advanceError =
+              'Error al procesar la última jornada. La jornada NO fue '
+              'avanzada.\n\nDetalles: $e';
+        });
       } finally {
         if (mounted) {
           Navigator.of(context, rootNavigator: true).pop();
         }
         progress.dispose();
       }
+
+      if (!advanced || !mounted) return;
+
+      // GW38-SIM-FIX: releer el estado tras el avance (currentGameweek pasó
+      // a 39); SeasonEndScreen debe recibir datos frescos.
+      final freshGameState =
+          await dataManager.gameStateRepository.getGameState() ?? gameState;
 
       final entry = await dataManager.leagueRepository.getTeamLeagueEntry(
         leagueId,
@@ -848,7 +854,7 @@ class _LiveMatchScreenState extends State<LiveMatchScreen> {
       Navigator.of(context).push(
         MaterialPageRoute(
           builder: (_) => SeasonEndScreen(
-            gameState: gameState,
+            gameState: freshGameState,
             finalPosition: finalPosition,
             points: points,
             wins: wins,
@@ -895,57 +901,7 @@ class _LiveMatchScreenState extends State<LiveMatchScreen> {
     );
 
     try {
-      final newsGenerator = NewsGeneratorService(dataManager: dataManager);
-      final aiManager = AIManager(dataManager);
-      final teamAIManager = TeamAIManager(
-        dataManager: dataManager,
-        aiManager: aiManager,
-        newsGenerator: newsGenerator,
-      );
-
-      final timeManager = TimeManager(
-        database: dataManager.database,
-        gameStateRepo: dataManager.gameStateRepository,
-        matchRepo: dataManager.matchRepository,
-        leagueRepo: dataManager.leagueRepository,
-        teamRepo: dataManager.teamRepository,
-        playerRepo: dataManager.playerRepository,
-        tacticsRepo: dataManager.tacticsRepository,
-        trainingRepo: dataManager.trainingWeekRepository,
-        teamAIManager: teamAIManager,
-        developmentEngine: PlayerDevelopmentEngine.legacy(dataManager),
-        financialEngine: FinancialEngine.legacy(dataManager),
-        objectivesTracker: ObjectivesTracker(
-          objectivesRepo: dataManager.objectivesRepository,
-          gameStateRepo: dataManager.gameStateRepository,
-          leagueRepo: dataManager.leagueRepository,
-          playerRepo: dataManager.playerRepository,
-          transactionRepo: dataManager.transactionRepository,
-        ),
-        transferResponseService: TransferResponseService(
-          transferRepo: dataManager.transferOfferRepository,
-          messagesRepo: dataManager.messagesRepository,
-          playerRepo: dataManager.playerRepository,
-          gameStateRepo: dataManager.gameStateRepository,
-          teamRepo: dataManager.teamRepository,
-          transactionRepo: dataManager.transactionRepository,
-          playerLoanRepo: dataManager.playerLoanRepository,
-          // FIN-10-FIX: crear contrato al fichar.
-          contractRepo: dataManager.contractRepository,
-        ),
-        youthAcademyManager: YouthAcademyManager(
-          prospectsRepo: dataManager.youthProspectsRepository,
-          playerRepo: dataManager.playerRepository,
-          facilitiesRepo: dataManager.facilitiesRepository,
-          gameStateRepo: dataManager.gameStateRepository,
-        ),
-        aiTransferService: AITransferService.legacy(
-          dataManager: dataManager,
-          newsGenerator: newsGenerator,
-        ),
-        moraleService: TeamMoraleService(dataManager: dataManager),
-        newsGenerator: newsGenerator,
-      );
+      final timeManager = _buildTimeManager(dataManager);
 
       await timeManager.advanceGameweek(
         onProgress: (msg) {
@@ -1322,115 +1278,14 @@ class _LiveMatchScreenState extends State<LiveMatchScreen> {
               textP,
               primary,
             ),
-            _buildCardRow(
-              'Tarjetas',
-              _liveState!.homeYellowCards,
-              _liveState!.homeRedCards,
-              _liveState!.awayYellowCards,
-              _liveState!.awayRedCards,
-              textP,
+            MatchCardRow(
+              homeYellow: _liveState!.homeYellowCards,
+              homeRed: _liveState!.homeRedCards,
+              awayYellow: _liveState!.awayYellowCards,
+              awayRed: _liveState!.awayRedCards,
+              textP: textP,
             ),
           ],
-        ],
-      ),
-    );
-  }
-
-  /// Fila especial para mostrar tarjetas con emojis
-  Widget _buildCardRow(
-    String label,
-    int homeYellow,
-    int homeRed,
-    int awayYellow,
-    int awayRed,
-    Color textP,
-  ) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 8),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          SizedBox(
-            width: r.s(40),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                if (homeYellow > 0) ...[
-                  Text('🟨', style: TextStyle(fontSize: r.sp(14))),
-                  Text(
-                    '$homeYellow',
-                    style: TextStyle(
-                      fontSize: r.sp(12),
-                      fontWeight: FontWeight.bold,
-                      color: textP,
-                    ),
-                  ),
-                ],
-                if (homeRed > 0) ...[
-                  SizedBox(width: r.s(2)),
-                  Text('🟥', style: TextStyle(fontSize: r.sp(14))),
-                  Text(
-                    '$homeRed',
-                    style: TextStyle(
-                      fontSize: r.sp(12),
-                      fontWeight: FontWeight.bold,
-                      color: textP,
-                    ),
-                  ),
-                ],
-                if (homeYellow == 0 && homeRed == 0)
-                  Text(
-                    '-',
-                    style: TextStyle(
-                      fontSize: r.sp(16),
-                      fontWeight: FontWeight.bold,
-                      color: textP,
-                    ),
-                  ),
-              ],
-            ),
-          ),
-          Text(label, style: TextStyle(fontSize: r.sp(14), color: textP)),
-          SizedBox(
-            width: r.s(40),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                if (awayYellow > 0) ...[
-                  Text('🟨', style: TextStyle(fontSize: r.sp(14))),
-                  Text(
-                    '$awayYellow',
-                    style: TextStyle(
-                      fontSize: r.sp(12),
-                      fontWeight: FontWeight.bold,
-                      color: textP,
-                    ),
-                  ),
-                ],
-                if (awayRed > 0) ...[
-                  SizedBox(width: r.s(2)),
-                  Text('🟥', style: TextStyle(fontSize: r.sp(14))),
-                  Text(
-                    '$awayRed',
-                    style: TextStyle(
-                      fontSize: r.sp(12),
-                      fontWeight: FontWeight.bold,
-                      color: textP,
-                    ),
-                  ),
-                ],
-                if (awayYellow == 0 && awayRed == 0)
-                  Text(
-                    '-',
-                    style: TextStyle(
-                      fontSize: r.sp(16),
-                      fontWeight: FontWeight.bold,
-                      color: textP,
-                    ),
-                  ),
-              ],
-            ),
-          ),
         ],
       ),
     );
@@ -2165,4 +2020,5 @@ class _LiveTickerEntry {
     required this.type,
   });
 }
+
 

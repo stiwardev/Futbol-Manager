@@ -98,6 +98,12 @@ class PlayerLoanRepository {
 
     for (final loan in loans) {
       try {
+        // TX-FIX: restaurar al jugador y cerrar el préstamo en UNA
+        // transacción. Antes eran dos escrituras independientes con el
+        // catch tragando errores: si fallaba el cierre, el jugador ya
+        // estaba en el club cedente pero el préstamo seguía activo →
+        // getActiveLoansForPlayer lo seguía reportando cedido, se volvía a
+        // devolver la próxima temporada y MER-04 bloqueaba su venta.
         // LOAN-RETURN-FIX: NO resucitar retirados. Antes se repone al jugador
         // en fromTeamId sin comprobar nada: si el ciclo de vida ya lo había
         // retirado (transferStatus='retired', teamId anulado), la devolución
@@ -107,20 +113,7 @@ class PlayerLoanRepository {
         // retirado/agente libre.
         final player = await _playerRepo.getPlayer(loan.playerId);
         final isRetired = player?.transferStatus == 'retired';
-        if (!isRetired) {
-          await _playerRepo.updatePlayer(
-            loan.playerId,
-            teamId: loan.fromTeamId,
-            salary: loan.originalSalary,
-          );
-        } else {
-          AppLogger.warning(
-            'player_loans: préstamo ${loan.id} cerrado SIN restaurar a '
-            '${loan.playerId} (jugador retirado durante la cesión)',
-          );
-        }
 
-        // Soft delete the loan: mark as inactive with deletion timestamp
         final updated = db.PlayerLoansCompanion(
           id: drift.Value(loan.id),
           deletedAt: drift.Value(DateTime.now()),
@@ -128,9 +121,26 @@ class PlayerLoanRepository {
           version: drift.Value(loan.version + 1),
           updatedAt: drift.Value(DateTime.now()),
         );
-        await (_database.update(
-          _database.playerLoans,
-        )..where((tbl) => tbl.id.equals(loan.id))).write(updated);
+
+        await _database.transaction(() async {
+          if (!isRetired) {
+            await _playerRepo.updatePlayer(
+              loan.playerId,
+              teamId: loan.fromTeamId,
+              salary: loan.originalSalary,
+            );
+          } else {
+            AppLogger.warning(
+              'player_loans: préstamo ${loan.id} cerrado SIN restaurar a '
+              '${loan.playerId} (jugador retirado durante la cesión)',
+            );
+          }
+
+          // Soft delete the loan: mark as inactive with deletion timestamp
+          await (_database.update(
+            _database.playerLoans,
+          )..where((tbl) => tbl.id.equals(loan.id))).write(updated);
+        });
       } catch (e) {
         // Best-effort: do not block season rollover.
         AppLogger.warning(

@@ -478,8 +478,13 @@ class MatchCalculator {
 
   /// Genera minutos aleatorios para ataques (distribuidos en el partido)
   List<int> generateAttackMinutes(int count, int maxMinute) {
+    // LOOP-FIX: los minutos son ÚNICOS (Set) dentro de [1, maxMinute]; pedir
+    // count > maxMinute era un bucle infinito garantizado (el Set nunca
+    // alcanzaría count elementos). Hoy generateAttackCount clampa a 17
+    // ataques vs 45 minutos, pero la API queda blindada.
+    final safeCount = count.clamp(0, maxMinute);
     final minutes = <int>{};
-    while (minutes.length < count) {
+    while (minutes.length < safeCount) {
       minutes.add(1 + _random.nextInt(maxMinute));
     }
     return minutes.toList()..sort();

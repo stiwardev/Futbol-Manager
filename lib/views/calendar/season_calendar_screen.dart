@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/ui/fm_top_bar.dart';
+import '../../core/ui/push_once.dart';
 import '../../core/utils/responsive.dart';
 import '../../data/data_manager.dart';
 import '../../data/local/database.dart' as db;
@@ -37,6 +38,10 @@ class _SeasonCalendarScreenState extends State<SeasonCalendarScreen> {
   String _teamId = '';
   bool _loading = true;
   String? _loadError;
+
+  // DOUBLE-TAP-FIX: evita lanzar dos veces el partido (doble push/pop).
+  bool _launchingMatch = false;
+
   DateTime _seasonStart = DateTime(2024, 8, 15);
   DateTime _currentGameDate = DateTime(2024, 8, 15); // Se recalcula en _load
 
@@ -871,15 +876,23 @@ class _SeasonCalendarScreenState extends State<SeasonCalendarScreen> {
             ),
             if (!isFinished && isCurrentGW && isMyTeam)
               ElevatedButton.icon(
+                // DOUBLE-TAP-FIX: guard anti doble pop (patrón F3-11-FIX).
+                // Antes un 2º toque rápido hacía pop del diálogo Y de la
+                // pantalla debajo, abortando la navegación al partido.
                 onPressed: () async {
-                  Navigator.pop(dialogCtx);
-                  if (!mounted) return;
-                  await Navigator.of(context).push(
-                    MaterialPageRoute(
-                      builder: (_) => LiveMatchScreen(match: match),
-                    ),
-                  );
-                  if (mounted) await _load();
+                  if (_launchingMatch) return;
+                  _launchingMatch = true;
+                  try {
+                    Navigator.pop(dialogCtx);
+                    if (!mounted) return;
+                    await pushScreenOnce(
+                      context,
+                      (_) => LiveMatchScreen(match: match),
+                    );
+                    if (mounted) await _load();
+                  } finally {
+                    _launchingMatch = false;
+                  }
                 },
                 icon: const Icon(Icons.play_arrow_rounded, size: 18),
                 label: const Text('JUGAR'),

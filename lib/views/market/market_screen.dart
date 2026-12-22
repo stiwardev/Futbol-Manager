@@ -172,6 +172,10 @@ class _SellPlayerDialogState extends State<_SellPlayerDialog> {
   _InterestedTeam? _selectedTeam;
   Timer? _searchDelayTimer;
 
+  // DOUBLE-TAP-FIX: guard anti doble pop (un 2º toque cerraba la pantalla
+  // de debajo y la venta se abortaba en silencio).
+  bool _confirmTapped = false;
+
   @override
   void dispose() {
     _searchDelayTimer?.cancel();
@@ -678,12 +682,15 @@ class _SellPlayerDialogState extends State<_SellPlayerDialog> {
                 const SizedBox(width: 8),
                 Expanded(
                   child: ElevatedButton.icon(
-                    onPressed: _selectedTeam == null
+                    onPressed: (_selectedTeam == null || _confirmTapped)
                         ? null
-                        : () => Navigator.pop(ctx, {
-                            'priceM': _askingM,
-                            'buyer': _selectedTeam!.name,
-                          }),
+                        : () {
+                            _confirmTapped = true;
+                            Navigator.pop(ctx, {
+                              'priceM': _askingM,
+                              'buyer': _selectedTeam!.name,
+                            });
+                          },
                     icon: const Icon(Icons.sell_rounded, size: 16),
                     label: Text(
                       _selectedTeam == null
@@ -1298,7 +1305,9 @@ class _MarketScreenState extends State<MarketScreen>
                     ),
                     const SizedBox(height: 8),
                     Text(
-                      'Los préstamos están disponibles para jugadores jóvenes (≤23 años)',
+                      // LOAN-COPY-FIX: alinear el copy con el filtro real
+                      // (MER-15-FIX): edad <= 24 O rating <= 75.
+                      'Los préstamos están disponibles para jugadores jóvenes (≤24 años) o de rating bajo (≤75)',
                       style: TextStyle(
                         color: textS.withValues(alpha: 0.7),
                         fontSize: 12,
@@ -2102,6 +2111,10 @@ class _MarketScreenState extends State<MarketScreen>
     }
 
     // Diálogo de confirmación
+    // DOUBLE-TAP-FIX: guard anti doble pop. Antes un segundo toque rápido
+    // hacía pop de la ruta DEBAJO del diálogo (el propio MarketScreen) y la
+    // compra se abortaba en silencio (mismo patrón que F3-11-FIX).
+    var confirmTapped = false;
     final confirmed = await showDialog<bool>(
       // ignore: use_build_context_synchronously
       context: context,
@@ -2150,7 +2163,11 @@ class _MarketScreenState extends State<MarketScreen>
             child: const Text('Cancelar'),
           ),
           ElevatedButton(
-            onPressed: () => Navigator.pop(context, true),
+            onPressed: () {
+              if (confirmTapped) return;
+              confirmTapped = true;
+              Navigator.pop(context, true);
+            },
             style: ElevatedButton.styleFrom(
               backgroundColor: AppColors.green,
               foregroundColor: Colors.white,

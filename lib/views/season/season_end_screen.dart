@@ -507,7 +507,6 @@ class SeasonEndScreen extends StatelessWidget {
           amount: prizeM.toDouble(),
           description:
               'Premio de fin de temporada (${_getOrdinal(finalPosition)} puesto en liga)',
-          transactionDate: DateTime.now(),
         );
 
         // SEASON-STATS-FIX: resetear goles/asistencias DE TEMPORADA de todo
@@ -521,6 +520,19 @@ class SeasonEndScreen extends StatelessWidget {
         final leagueId = currentState.leagueId ?? '';
         if (leagueId.isNotEmpty) {
           await dataManager.leagueRepository.resetLeague(leagueId);
+        }
+
+        // COMP-SEASON-FIX: sincronizar la temporada de la tabla `competitions`
+        // (pantalla Competiciones). Antes CompetitionRepository.advanceSeason
+        // no tenía NINGÚN llamador → la competición mostraba '2024/2025'
+        // eterno aunque gameState avanzase de temporada.
+        if (leagueId.isNotEmpty &&
+            await dataManager.competitionRepository.getCompetition(leagueId) !=
+                null) {
+          await dataManager.competitionRepository.updateCompetition(
+            leagueId,
+            currentSeason: nextSeason,
+          );
         }
 
         // Limpiar planes de entrenamiento: TrainingWeek no está ligado a temporada.

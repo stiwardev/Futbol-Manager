@@ -68,6 +68,10 @@ class FacilitiesRepository {
 
   // ── Get Facilities By Team ───────────────────────────────────────────────
 
+  /// NOTA: [teamId] no puede filtrarse porque la tabla facilities NO tiene
+  /// columna teamId (esquema v11): las instalaciones se scopean SOLO por
+  /// userId. El parámetro queda documentado como decorativo para que nadie
+  /// asuma un filtrado por club que no existe.
   Future<List<db.Facility>> getFacilities(String teamId) async {
     final userId = _firebaseService.localUserId;
     if (userId == null) return [];

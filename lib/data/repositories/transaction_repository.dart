@@ -1,7 +1,10 @@
+import 'transfer_ledger.dart';
 import '../local/database.dart' as db;
 import '../firebase/firebase_service.dart';
 import 'package:drift/drift.dart' as drift;
 import 'package:uuid/uuid.dart';
+
+import '../../core/services/game_clock.dart';
 
 class TransactionRepository {
   final db.AppDatabase _database;
@@ -30,6 +33,14 @@ class TransactionRepository {
     final transactionId = _uuid.v4();
     final now = DateTime.now();
 
+    // CLOCK-FIX (FIX-AUDIT-RELOJ): sin fecha explícita, usar la FECHA DE
+    // JUEGO derivada de la partida (temporada simulada + jornada), NO el
+    // reloj real del dispositivo. Antes el default era DateTime.now(): la
+    // mitad del ledger quedaba en 2026 real y la otra mitad en la temporada
+    // simulada → gráfico mensual y filtros de Finanzas incoherentes.
+    // Si aún no hay partida, se cae al reloj real (comportamiento previo).
+    final effectiveDate = transactionDate ?? await _gameNow();
+
     final transaction = db.TransactionsCompanion(
       id: drift.Value(transactionId),
       userId: drift.Value(userId),
@@ -38,7 +49,7 @@ class TransactionRepository {
       amount: drift.Value(amount),
       description: drift.Value(description),
       relatedEntityId: drift.Value(relatedEntityId),
-      transactionDate: drift.Value(transactionDate ?? now),
+      transactionDate: drift.Value(effectiveDate),
       createdAt: drift.Value(now),
       isSynced: const drift.Value(false),
     );
@@ -46,6 +57,24 @@ class TransactionRepository {
     await _database.insertTransaction(transaction);
 
     return transactionId;
+  }
+
+  /// Fecha "actual" del juego leída del estado de la partida. Una sola
+  /// consulta; usada como default de [createTransaction].
+  Future<DateTime> _gameNow() async {
+    try {
+      final userId = _firebaseService.localUserId;
+      if (userId != null) {
+        final gs = await _database.getGameState(userId);
+        return GameClock.now(
+          currentSeason: gs?.currentSeason,
+          currentGameweek: gs?.currentGameweek ?? 1,
+        );
+      }
+    } catch (_) {
+      // Sin estado legible → reloj real.
+    }
+    return DateTime.now();
   }
 
   // ── Get Transaction ───────────────────────────────────────────────────────
@@ -122,14 +151,16 @@ class TransactionRepository {
   /// gestionó bien el mercado ("balance de transferencias positivo"), en vez
   /// del balance acumulado total que casi siempre es positivo.
   Future<double> getNetTransferBalance() async {
-    final transfers = await getTransactionsByCategory('transfer');
-    double net = 0;
-    for (final tx in transfers) {
-      net += tx.type == 'income' ? tx.amount : -tx.amount;
-    }
-    return net;
+    final userId = _firebaseService.localUserId;
+    if (userId == null) return 0;
+    final rows =
+        await (_database.select(_database.transactions)..where(
+              (t) =>
+                  t.userId.equals(userId) & t.category.isIn(transferCategories),
+            ))
+            .get();
+    return TransferLedger(rows).net;
   }
-
   // ── Get Recent Transactions ──────────────────────────────────────────────
 
   Future<List<db.Transaction>> getRecentTransactions(int limit) async {

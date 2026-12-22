@@ -601,34 +601,19 @@ class TeamDynamicsScreen extends StatelessWidget {
   Future<List<db.PlayerRelationship>> _getTopFriendships(
     DataManager dataManager,
   ) async {
-    // Get all relationships and sort by highest strength
-    final allRels = await dataManager.playerRelationshipsRepository.database
-        .select(
-          dataManager
-              .playerRelationshipsRepository
-              .database
-              .playerRelationships,
-        )
-        .get();
-
-    allRels.sort((a, b) => b.strength.compareTo(a.strength));
+    // DYNAMICS-FIX: pasar por el repositorio (filtro userId). Antes la query
+    // era a pelo sobre la tabla → podían aparecer relaciones de OTRAS
+    // partidas del dispositivo.
+    final allRels = await dataManager.playerRelationshipsRepository
+        .getTopRelationships(weakestFirst: false, limit: 5);
     return allRels.where((r) => r.strength >= 60).take(5).toList();
   }
 
   Future<List<db.PlayerRelationship>> _getTopRivalries(
     DataManager dataManager,
   ) async {
-    // Get all relationships and sort by lowest strength
-    final allRels = await dataManager.playerRelationshipsRepository.database
-        .select(
-          dataManager
-              .playerRelationshipsRepository
-              .database
-              .playerRelationships,
-        )
-        .get();
-
-    allRels.sort((a, b) => a.strength.compareTo(b.strength));
+    final allRels = await dataManager.playerRelationshipsRepository
+        .getTopRelationships(weakestFirst: true, limit: 10);
     return allRels.where((r) => r.strength < 40).take(3).toList();
   }
 

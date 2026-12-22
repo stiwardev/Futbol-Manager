@@ -82,16 +82,11 @@ void main() {
         final homeSquad = _squadOf16('H');
         final awaySquad = _squadOf16('A');
 
-        // El motor arma los ids de eventos como '${teamId}_Nombre_Con_Guiones'.
-        String eventId(String teamId, db.Player p) =>
-            '${teamId}_${p.name.replaceAll(' ', '_')}';
-
+        // EVENT-ID-FIX: los ids de evento son ahora el id REAL del jugador
+        // (antes 'teamId_Nombre_Con_Guiones', con colisión entre homónimos).
         final homeXI = homeSquad.take(11).map((p) => p.id).toSet();
         final awayXI = awaySquad.take(11).map((p) => p.id).toSet();
-        final validEventPlayerIds = {
-          ...homeSquad.take(11).map((p) => eventId(homeId, p)),
-          ...awaySquad.take(11).map((p) => eventId(awayId, p)),
-        };
+        final validEventPlayerIds = {...homeXI, ...awayXI};
 
         final engine = MatchEngine.legacy(seed: 42);
 

@@ -1,6 +1,8 @@
+import '../../data/repositories/transfer_ledger.dart';
 import 'package:flutter/material.dart';
 import '../../core/constants/game_constants.dart';
 import '../../core/logging/app_logger.dart';
+import '../../core/services/game_clock.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/navigation/fm_main_nav.dart';
 import '../../core/ui/fm_bottom_nav_bar.dart';
@@ -13,15 +15,14 @@ import '../../data/local/database.dart' as db;
 class _FinanceSummary {
   final List<db.Player> players;
   final List<db.Contract> contracts;
-  final List<db.TransferOffer> offers;
+  late final ledger = TransferLedger(transactions);
   final List<db.Transaction> transactions;
   final List<db.Contract> expiringContracts;
   final db.League? leagueEntry;
 
-  const _FinanceSummary({
+  _FinanceSummary({
     required this.players,
     required this.contracts,
-    required this.offers,
     required this.transactions,
     this.expiringContracts = const [],
     this.leagueEntry,
@@ -110,15 +111,10 @@ class _FinanceSummary {
     }
   }
 
-  List<db.TransferOffer> get acceptedSignings => offers
-      .where((o) => o.status == 'accepted' && o.offerType == 'outgoing')
-      .toList();
-  List<db.TransferOffer> get acceptedSales => offers
-      .where((o) => o.status == 'accepted' && o.offerType == 'incoming')
-      .toList();
-  int get transferSpendingM =>
-      acceptedSignings.fold(0, (s, o) => s + o.transferFee);
-  int get transferIncomeM => acceptedSales.fold(0, (s, o) => s + o.transferFee);
+  List<db.Transaction> get acceptedSignings => ledger.purchases;
+  List<db.Transaction> get acceptedSales => ledger.sales;
+  int get transferSpendingM => ledger.spent.round();
+  int get transferIncomeM => ledger.earned.round();
   int get netTransferM => transferIncomeM - transferSpendingM;
 }
 
@@ -151,12 +147,7 @@ class _FinancesScreenState extends State<FinancesScreen> {
   // escriben → filtros siempre vacíos. Los salarios viven dentro de
   // 'weekly_balance' (FIN-08-FIX).
   static const Map<String, Set<String>> _categoryGroups = {
-    'transfer': {
-      'transfer',
-      'transfer_income',
-      'player_purchase',
-      'forced_sale',
-    },
+    'transfer': transferCategories,
     'weekly_balance': {'weekly_balance'},
     'prize': {'prize', 'objectives'},
     'club': {'club_upgrade', 'facilities', 'youth_academy', 'scouting'},
@@ -177,10 +168,9 @@ class _FinancesScreenState extends State<FinancesScreen> {
     // Sin equipo cargado (partida no inicializada): devolver resumen vacío.
     // Evita cargar toda la BD (y resultados incoherentes) en tests o estados iniciales.
     if (teamId == null || teamId.isEmpty) {
-      return const _FinanceSummary(
+      return _FinanceSummary(
         players: [],
         contracts: [],
-        offers: [],
         transactions: [],
         expiringContracts: [],
         leagueEntry: null,
@@ -193,7 +183,6 @@ class _FinancesScreenState extends State<FinancesScreen> {
     // Parallel load of all finance data
     final results = await Future.wait([
       dataManager.contractRepository.getActiveContracts(),
-      dataManager.transferOfferRepository.getAllTransferOffers(),
       dataManager.transactionRepository.getAllTransactions(),
       dataManager.contractRepository.getExpiringContracts(6),
       if (leagueId != null && leagueId.isNotEmpty)
@@ -208,21 +197,16 @@ class _FinancesScreenState extends State<FinancesScreen> {
         .where((c) => playerIds.contains(c.playerId))
         .toList();
 
-    final offers = (results[1] as List<db.TransferOffer>)
-        .where((o) => o.fromClubId == teamId || o.toClubId == teamId)
-        .toList();
-
-    final expiringContracts = (results[3] as List<db.Contract>)
+    final expiringContracts = (results[2] as List<db.Contract>)
         .where((c) => playerIds.contains(c.playerId))
         .toList();
 
     return _FinanceSummary(
       players: players,
       contracts: activeContracts,
-      offers: offers,
-      transactions: results[2] as List<db.Transaction>,
+      transactions: results[1] as List<db.Transaction>,
       expiringContracts: expiringContracts,
-      leagueEntry: results[4] as db.League?,
+      leagueEntry: results[3] as db.League?,
     );
   }
 
@@ -248,37 +232,24 @@ class _FinancesScreenState extends State<FinancesScreen> {
       }
     }
 
-    // Filter by period (improved to use GameState)
-    if (_filterPeriod == 'season' && gameState != null) {
-      // Calculate season start based on current gameweek
-      // Assuming 38 gameweeks per season, ~1 week each
-      final weeksIntoSeason = gameState.currentGameweek;
-      final daysIntoSeason = weeksIntoSeason * 7;
-      final seasonStart = DateTime.now().subtract(
-        Duration(days: daysIntoSeason),
-      );
-
-      filtered = filtered.where((t) {
-        try {
-          final date = t.transactionDate;
-          return date.isAfter(seasonStart);
-        } catch (e) {
-          return true; // Include if parse fails
-        }
-      }).toList();
-    } else if (_filterPeriod == 'month') {
-      // Filter last 30 days
-      final oneMonthAgo = DateTime.now().subtract(const Duration(days: 30));
-      filtered = filtered.where((t) {
-        try {
-          final date = t.transactionDate;
-          return date.isAfter(oneMonthAgo);
-        } catch (e) {
-          return true;
-        }
-      }).toList();
+    final season = _filterPeriod == 'season';
+    if ((season && gameState != null) || _filterPeriod == 'month') {
+      final today = gameState == null
+          ? DateTime.now()
+          : GameClock.now(
+              currentSeason: gameState.currentSeason,
+              currentGameweek: gameState.currentGameweek,
+            );
+      final start = season
+          ? GameClock.seasonStart(gameState?.currentSeason)
+          : null;
+      filtered = filtered
+          .where(
+            (t) =>
+                inFinancePeriod(t.transactionDate, today, seasonStart: start),
+          )
+          .toList();
     }
-
     return filtered;
   }
 
@@ -287,7 +258,9 @@ class _FinancesScreenState extends State<FinancesScreen> {
     if (_filterPeriod == 'month') return 'Este mes';
     if (_filterType == 'income') return 'Solo ingresos';
     if (_filterType == 'expense') return 'Solo gastos';
-    if (_filterCategory != 'all') return _categoryGroupLabels[_filterCategory] ?? 'Filtrado';
+    if (_filterCategory != 'all') {
+      return _categoryGroupLabels[_filterCategory] ?? 'Filtrado';
+    }
     return 'Todas';
   }
 
@@ -513,6 +486,11 @@ class _FinancesScreenState extends State<FinancesScreen> {
                                     borderCol: borderCol,
                                     textP: textP,
                                     textS: textS,
+                                    gameNow: GameClock.now(
+                                      currentSeason: gameState?.currentSeason,
+                                      currentGameweek:
+                                          gameState?.currentGameweek ?? 1,
+                                    ),
                                   ),
                                 ),
                               ],
@@ -582,6 +560,14 @@ class _FinancesScreenState extends State<FinancesScreen> {
                                           borderCol: borderCol,
                                           transactions: filteredTransactions,
                                           budgetM: availableBudgetM,
+                                          // CLOCK-FIX: ventana del gráfico
+                                          // anclada a la fecha de juego.
+                                          referenceDate: GameClock.now(
+                                            currentSeason:
+                                                gameState?.currentSeason,
+                                            currentGameweek:
+                                                gameState?.currentGameweek ?? 1,
+                                          ),
                                         ),
                                       ),
                                     ),
@@ -1147,20 +1133,22 @@ class _FinancesScreenState extends State<FinancesScreen> {
             Container(
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
-                color: (availableBudgetM <= 0
-                        ? danger
-                        : availableBudgetM < 5
-                        ? Colors.orange
-                        : primary)
-                    .withValues(alpha: 0.08),
+                color:
+                    (availableBudgetM <= 0
+                            ? danger
+                            : availableBudgetM < 5
+                            ? Colors.orange
+                            : primary)
+                        .withValues(alpha: 0.08),
                 borderRadius: BorderRadius.circular(12),
                 border: Border.all(
-                  color: (availableBudgetM <= 0
-                          ? danger
-                          : availableBudgetM < 5
-                          ? Colors.orange
-                          : primary)
-                      .withValues(alpha: 0.25),
+                  color:
+                      (availableBudgetM <= 0
+                              ? danger
+                              : availableBudgetM < 5
+                              ? Colors.orange
+                              : primary)
+                          .withValues(alpha: 0.25),
                 ),
               ),
               child: Column(
@@ -1490,7 +1478,7 @@ class _FinancesScreenState extends State<FinancesScreen> {
   }
 
   Widget _transferRow({
-    required db.TransferOffer offer,
+    required db.Transaction offer,
     required bool isExpense,
     required Color surf,
     required Color borderCol,
@@ -1498,9 +1486,6 @@ class _FinancesScreenState extends State<FinancesScreen> {
     required Color textS,
     required Color amountColor,
   }) {
-    final clubName = isExpense
-        ? (offer.toClubName ?? offer.fromClubName)
-        : offer.fromClubName;
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
       decoration: BoxDecoration(
@@ -1531,7 +1516,7 @@ class _FinancesScreenState extends State<FinancesScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  clubName.isNotEmpty ? clubName : 'Club',
+                  offer.description ?? (isExpense ? 'Fichaje' : 'Venta'),
                   style: TextStyle(
                     fontSize: 13,
                     fontWeight: FontWeight.w600,
@@ -1540,14 +1525,14 @@ class _FinancesScreenState extends State<FinancesScreen> {
                   overflow: TextOverflow.ellipsis,
                 ),
                 Text(
-                  offer.offerDate ?? '',
+                  offer.transactionDate.toIso8601String().substring(0, 10),
                   style: TextStyle(fontSize: 11, color: textS),
                 ),
               ],
             ),
           ),
           Text(
-            '${isExpense ? '-' : '+'}€ ${offer.transferFee}M',
+            '${isExpense ? '-' : '+'}€ ${offer.amount.round()}M',
             style: TextStyle(
               fontSize: 14,
               fontWeight: FontWeight.w700,
@@ -1852,6 +1837,7 @@ class _FinancesScreenState extends State<FinancesScreen> {
     required Color borderCol,
     required Color textP,
     required Color textS,
+    required DateTime gameNow,
   }) {
     return Container(
       decoration: BoxDecoration(
@@ -1891,7 +1877,8 @@ class _FinancesScreenState extends State<FinancesScreen> {
             if (endDate != null) {
               try {
                 final exp = DateTime.parse(endDate);
-                final daysLeft = exp.difference(DateTime.now()).inDays;
+                // CLOCK-FIX: días restantes contra la fecha de juego.
+                final daysLeft = exp.difference(gameNow).inDays;
                 if (daysLeft <= 30) {
                   urgencyColor = AppColors.red;
                   expiryLabel = 'Vence en $daysLeft días';
@@ -2041,10 +2028,13 @@ class _FinancesScreenState extends State<FinancesScreen> {
   ) {
     // Start from real transactions
     final categoryMap = <String, double>{};
+    final counts = <String, int>{};
     for (final tx in transactions) {
-      categoryMap[tx.category] =
-          (categoryMap[tx.category] ?? 0.0) +
-          (tx.type == 'income' ? tx.amount : -tx.amount);
+      final category = transferCategories.contains(tx.category)
+          ? (tx.type == 'income' ? 'transfer_income' : 'player_purchase')
+          : tx.category;
+      categoryMap[category] = (categoryMap[category] ?? 0.0) + signedEuros(tx);
+      counts[category] = (counts[category] ?? 0) + 1;
     }
 
     // FIN-08-FIX: los salarios ya están incluidos en los balances semanales
@@ -2060,20 +2050,6 @@ class _FinancesScreenState extends State<FinancesScreen> {
         !hasWeeklyBalances &&
         summary.effectiveWeeklyWageBill > 0) {
       categoryMap['salaries'] = -(summary.annualWageBill.toDouble());
-    }
-
-    // Add computed transfers if no transfer transactions exist.
-    // FIN-08-FIX: idem — no duplicar si ya hay transacciones de traspasos.
-    final hasTransferTxs = transactions.any(
-      (t) =>
-          t.category == 'transfer' ||
-          t.category == 'transfer_income' ||
-          t.category == 'transfers',
-    );
-    if (summary != null && !hasTransferTxs) {
-      final net =
-          (summary.transferIncomeM - summary.transferSpendingM) * 1000000.0;
-      if (net != 0) categoryMap['transfers'] = net;
     }
 
     final categoryData = {
@@ -2221,7 +2197,7 @@ class _FinancesScreenState extends State<FinancesScreen> {
           amountPositive: isPositive,
           change:
               // FIN-14-FIX: condición duplicada (category==category || ...).
-              '${transactions.where((t) => t.category == category).length} transacciones',
+              '${counts[category] ?? 0} transacciones',
           changeColor: textS,
         ),
       );
@@ -2317,20 +2293,21 @@ class _FinancesScreenState extends State<FinancesScreen> {
             itemBuilder: (context, index) {
               final tx = recent[index];
               final isIncome = tx.type == 'income';
-              final dateStr = tx.transactionDate
-                  .toIso8601String()
-                  .substring(0, 10);
+              final dateStr = tx.transactionDate.toIso8601String().substring(
+                0,
+                10,
+              );
 
               IconData iconData = Icons.receipt_rounded;
               Color iconBg = const Color(0xFFF3E8FF);
               Color iconColor = const Color(0xFF9333EA);
 
-              if (tx.category == 'transfer' ||
-                  tx.category == 'player_purchase') {
+              if (transferCategories.contains(tx.category) &&
+                  tx.type == 'expense') {
                 iconData = Icons.person_add_alt_1_rounded;
                 iconBg = const Color(0xFFFEE2E2);
                 iconColor = danger;
-              } else if (tx.category == 'transfer_income') {
+              } else if (transferCategories.contains(tx.category)) {
                 iconData = Icons.person_remove_rounded;
                 iconBg = const Color(0xFFDCFCE7);
                 iconColor = success;
@@ -2360,7 +2337,8 @@ class _FinancesScreenState extends State<FinancesScreen> {
                   ? '${tx.amount.toStringAsFixed(1)}M'
                   : '${(tx.amount * 1000).round()}K';
 
-              final descText = (tx.description != null && tx.description!.isNotEmpty)
+              final descText =
+                  (tx.description != null && tx.description!.isNotEmpty)
                   ? tx.description!
                   : tx.category;
 
@@ -2765,6 +2743,12 @@ class _FinanceChart extends StatelessWidget {
   final List<db.Transaction> transactions;
   final int budgetM;
 
+  /// CLOCK-FIX: fecha de referencia del juego (temporada simulada +
+  /// jornada) para la ventana de 6 "meses" del gráfico. Antes usaba el
+  /// reloj real y con el ledger fechado en tiempo de juego el acumulado
+  /// salía plano/vacío.
+  final DateTime referenceDate;
+
   const _FinanceChart({
     required this.isDark,
     required this.primary,
@@ -2772,6 +2756,7 @@ class _FinanceChart extends StatelessWidget {
     required this.borderCol,
     required this.transactions,
     required this.budgetM,
+    required this.referenceDate,
   });
 
   List<double> _computeMonthlyBalances() {
@@ -2781,8 +2766,8 @@ class _FinanceChart extends StatelessWidget {
       return [b, b, b, b, b, b];
     }
 
-    // Get last 6 months of data
-    final now = DateTime.now();
+    // Get last 6 months of data (CLOCK-FIX: sobre la fecha de juego)
+    final now = referenceDate;
     final monthlyBalances = <double>[];
 
     for (int i = 5; i >= 0; i--) {
@@ -2810,7 +2795,7 @@ class _FinanceChart extends StatelessWidget {
   }
 
   List<String> _getMonthLabels() {
-    final now = DateTime.now();
+    final now = referenceDate;
     const monthNames = [
       'Jan',
       'Feb',

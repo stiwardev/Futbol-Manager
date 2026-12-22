@@ -199,12 +199,15 @@ void main() {
     // ═══════════════════════════════════════════════════════════════════════
 
     group('💰 Validaciones Financieras', () {
-      test('🚫 Fondos nunca deben ser negativos', () async {
-        // Crear equipo con fondos negativos simulados.
-        // La regla de negocio REJECTA el intento con una excepción.
+      test('🚫 Fondos por debajo del suelo de deuda se rechazan', () async {
+        // SOFT-LOCK-FIX: la política cambió — la deuda ACUMULADA es válida
+        // (hasta -99999M, coherente con FIX-FIN-DEUDA del motor financiero;
+        // antes el rechazo absoluto de negativos dejaba el rollover de fin de
+        // temporada en soft-lock si el premio no cubría la deuda). Lo que se
+        // sigue RECHAZANDO es cualquier valor por debajo del suelo.
         await expectLater(
           dataManager.gameStateRepository.saveGameState(
-            fundsMillions: -50, // Intentar establecer fondos negativos
+            fundsMillions: -100000, // Por debajo del suelo (-99999M)
             energyPct: 100,
             approvalPct: 75,
             teamId: 'test_team',
@@ -213,20 +216,29 @@ void main() {
             leagueName: 'Test League',
           ),
           throwsA(isA<GameBusinessException>()),
-          reason: 'El sistema debe rechazar fondos negativos',
+          reason: 'El sistema debe rechazar fondos bajo el suelo de deuda',
         );
 
-        // El estado guardado nunca debe quedar con fondos negativos
+        // Una deuda moderada SÍ se acepta como estado válido
+        await dataManager.gameStateRepository.saveGameState(
+          fundsMillions: -50,
+          energyPct: 100,
+          approvalPct: 75,
+          teamId: 'test_team_debt',
+          teamName: 'Debt FC',
+          leagueId: 'test_league',
+          leagueName: 'Test League',
+        );
         final gameState = await dataManager.gameStateRepository.getGameState();
         if (gameState != null) {
           expect(
             gameState.fundsMillions,
-            greaterThanOrEqualTo(0),
-            reason: 'Fondos no deberían poder ser negativos',
+            greaterThanOrEqualTo(-99999),
+            reason: 'La deuda acumulada es un estado válido',
           );
         }
 
-        print('✅ Validación: Fondos nunca negativos (rechazados por negocio)');
+        print('✅ Validación: suelo de deuda aplicado, deuda moderada válida');
       });
 
       test('🚫 No debe permitir compras sin fondos suficientes', () async {

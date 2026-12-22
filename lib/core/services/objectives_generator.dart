@@ -195,9 +195,14 @@ class ObjectivesGenerator {
       },
       {
         'type': 'financial',
-        'title': '💰 Control de gastos',
+        // OBJ-FIN-FIX: la evaluación real (objectives_tracker) es
+        // "balance neto de traspasos >= 0" (ventas >= compras). El texto
+        // anterior ("No superes el presupuesto") describía OTRA métrica:
+        // quien fichaba respetando su presupuesto FALLABA y quien no
+        // hacía nada cobraba el bonus. Texto ahora coherente con la regla.
+        'title': '💰 Mercado equilibrado',
         'description':
-            'No superes el presupuesto de contrataciones establecido',
+            'Termina la temporada con balance de traspasos positivo o neutro (no gastes más de lo que ingresas vendiendo)',
         'target': 1,
         'priority': 3,
         'reward': '+€3M bonus',

@@ -190,8 +190,12 @@ class ObjectivesTracker {
 
     final isCompleted =
         (points >= targetValue) && (currentGameweek >= deadline);
+    // DIV-GUARD: targetValue <= 0 (dato corrupto) producía NaN que clamp no
+    // corrige y se persistía en progress_pct.
+    final safeTargetPoints = targetValue > 0 ? targetValue : 1;
     final progressPct =
-        (((points.toDouble() / targetValue) * 100).clamp(0, 100)) as double;
+        (((points.toDouble() / safeTargetPoints) * 100).clamp(0, 100))
+            as double;
 
     await _objectivesRepo.updateObjective(
       objective.id,
@@ -258,8 +262,11 @@ class ObjectivesTracker {
 
     // Si targetValue > 1, usamos la métrica real de balance.
     final balance = await _transactionRepo.getBalance();
+    // DIV-GUARD: ver nota en progreso de puntos.
+    final safeTargetBalance = targetValue > 0 ? targetValue : 1;
     final progressPct =
-        (((balance.toDouble() / targetValue) * 100).clamp(0, 100)) as double;
+        (((balance.toDouble() / safeTargetBalance) * 100).clamp(0, 100))
+            as double;
     final isCompleted =
         (balance >= targetValue) && (currentGameweek >= deadline);
 
@@ -444,8 +451,11 @@ class ObjectivesTracker {
     final targetValue = objective.targetValue ?? 1;
     final isCompleted =
         (topPlayers >= targetValue) && (currentGameweek >= deadline);
+    // DIV-GUARD: ver nota en progreso de puntos.
+    final safeTargetSignings = targetValue > 0 ? targetValue : 1;
     final progressPct =
-        (((topPlayers.toDouble() / targetValue) * 100).clamp(0, 100)) as double;
+        (((topPlayers.toDouble() / safeTargetSignings) * 100).clamp(0, 100))
+            as double;
 
     await _objectivesRepo.updateObjective(
       objective.id,
